@@ -34,7 +34,7 @@ img.box,video.box{object-fit:cover}
 .topbar{position:fixed;inset:0 0 auto 0;height:calc(640 * var(--u));z-index:10;color:var(--white);
   transition:background-color .35s ease, color .35s ease;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .topbar[data-theme="intro"]{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
-.topbar[data-theme="chapter1"]{background:rgba(255,255,255,.5);color:var(--black)}
+.topbar[data-theme="chapter1"],.topbar[data-theme="about"]{background:rgba(255,255,255,.5);color:var(--black)}
 .topbar[data-theme="chapter2"]{background:rgba(0,0,0,.5);color:var(--white)}
 .logo{font-size:calc(170 * var(--u));line-height:1.32;letter-spacing:.02em;white-space:nowrap}
 .nav.on{text-decoration:underline;text-underline-offset:.25em;text-decoration-thickness:1px}
@@ -52,6 +52,40 @@ img.box,video.box{object-fit:cover}
 .t.big{font-size:calc(253.05 * var(--u));letter-spacing:.02em;text-transform:uppercase}
 .t.small{font-size:calc(105.2 * var(--u))}
 .t.center{text-align:center;width:calc(var(--w) * var(--u))}
+
+/* 어바웃: 흰 바탕, 큰 선언문, 작은 본문 2단, ▪ 키워드
+   글자 크기는 max(최소px, 피그마 단위) 라서 휴대폰에서도 너무 작아지지 않아요 */
+.about{height:auto;background:var(--white);color:var(--black);
+  --side:max(16px, calc(200 * var(--u)));
+  padding:calc(1300 * var(--u)) var(--side) calc(900 * var(--u))}
+.about .sq{display:inline-block;width:.42em;height:.42em;background:currentColor;margin-right:.6em;vertical-align:.12em}
+.ab-head{display:grid;grid-template-columns:repeat(4, minmax(0,1fr));gap:calc(150 * var(--u));
+  font-size:max(11px, calc(100 * var(--u)));letter-spacing:.03em;line-height:1.32;
+  padding-bottom:calc(120 * var(--u));border-bottom:1px solid var(--black)}
+.ab-head p:nth-child(n+3){color:#8E8E8E}
+.ab-title{font-weight:400;margin:calc(900 * var(--u)) 0 calc(1300 * var(--u));line-height:1.02}
+.ab-title span{display:block}
+.ab-title .ko{font-family:var(--ko);font-size:max(30px, calc(560 * var(--u)));letter-spacing:-.035em;line-height:1.15}
+.ab-title .en{font-size:max(64px, calc(1900 * var(--u)));letter-spacing:-.045em;line-height:.9;margin-left:-.04em}
+.ab-body{display:grid;grid-template-columns:repeat(4, minmax(0,1fr));gap:calc(150 * var(--u));
+  font-family:var(--ko);font-size:max(14px, calc(118 * var(--u)));line-height:1.75;letter-spacing:-.005em;word-break:keep-all}
+.ab-body .ab-label{grid-column:1;font-size:max(11px, calc(100 * var(--u)));letter-spacing:.03em}
+.ab-body p:nth-child(2){grid-column:3}
+.ab-body p:nth-child(3){grid-column:4}
+.ab-keys{list-style:none;display:grid;grid-template-columns:repeat(4, minmax(0,1fr));gap:calc(150 * var(--u));
+  margin-top:calc(1300 * var(--u));border-top:1px solid var(--black);padding-top:calc(120 * var(--u));
+  font-size:max(18px, calc(300 * var(--u)));letter-spacing:-.01em;line-height:1.2}
+.ab-keys li:first-child{grid-column:2}
+.ab-keys .k-no{display:block;font-size:max(11px, calc(100 * var(--u)));letter-spacing:.03em;color:#8E8E8E;margin-bottom:calc(260 * var(--u));font-variant-numeric:tabular-nums}
+@media (max-width:800px){
+  .about{padding-top:120px;padding-bottom:96px}
+  .ab-head{grid-template-columns:1fr 1fr;row-gap:4px}
+  .ab-title{margin:56px 0 64px}
+  .ab-body,.ab-keys{grid-template-columns:1fr;row-gap:16px}
+  .ab-body p:nth-child(n),.ab-keys li:first-child{grid-column:auto}
+  .ab-keys{margin-top:64px;row-gap:24px}
+  .ab-keys .k-no{margin-bottom:6px}
+}
 
 /* 그리드 보기: 챕터 위에 덮이는 화면 */
 .gridview{position:fixed;inset:0;z-index:9;overflow-y:auto;overscroll-behavior:contain;

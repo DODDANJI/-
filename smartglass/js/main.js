@@ -270,12 +270,12 @@ addEventListener('keydown', e => {
 })();
 
 // ---------------------------------------------------------------
-// 7. 인트로 ↔ 갤러리(챕터1): 스크롤을 한 번 하면 다음 화면으로 딱 넘어가요
+// 7. 인트로 ↔ 다음 섹션(어바웃): 스크롤을 한 번 하면 다음 화면으로 딱 넘어가요
 //    인트로 중간에 걸쳐 멈추지 않아요. INTRO_SNAP.duration으로 넘어가는 시간을 바꿔요
 // ---------------------------------------------------------------
 const INTRO_SNAP = { duration: 1.1, ease: 'expo.inOut' };
 (() => {
-  const ch1 = document.getElementById('chapter1');
+  const ch1 = document.querySelector('#intro + section');   // 인트로 바로 다음 섹션(지금은 어바웃)
   if (!ch1) return;
   const root = document.documentElement;
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
