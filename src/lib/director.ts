@@ -36,7 +36,7 @@ type Rect = { l: number; t: number; w: number; h: number };
 type XYS = { x: number; y: number; s: number };
 type Filter = "all" | Category;
 type WorldFilter = "all" | Exclude<World, "shared">;
-type Mode = "grid" | "editorial";
+type Mode = "canvas" | "grid";
 type Place = { x: number; y: number; w: number };
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
@@ -92,7 +92,7 @@ export class Director {
 
   private filter: Filter = "all";
   private world: WorldFilter = "all";
-  private mode: Mode = "grid";
+  private mode: Mode = "canvas";
   private archBusy = false;
   private focus = { open: false, idx: 0, list: [] as string[] };
   private lb = { open: false, idx: 0, list: [] as string[], frames: [] as HTMLElement[] };
@@ -889,7 +889,7 @@ export class Director {
   private centerRegion() {
     const S = this.q("[data-archive-scroll]");
     const x = this.region.w / 2 - S.clientWidth / 2;
-    const y = this.region.h / 2 - S.clientHeight / 2;
+    const y = this.mode === "grid" ? -96 * Math.max(0.55, this.m.W / 1440) : this.region.h / 2 - S.clientHeight / 2;
     this.cam = { x, y, tx: x, ty: y };
     this.drag.vx = this.drag.vy = 0;
     this.applyCanvas();
@@ -934,11 +934,41 @@ export class Director {
     return { out, w: Math.max(cols * cw + cell, W + 2 * pad), h: Math.max(rows * ch + cell, H + 2 * pad), pad };
   }
 
-  private layoutArchive() {
+  /** Grid mode: a contact sheet, every frame fitted to the same cell, in archive order. */
+  private sheet(ids: string[]) {
+    const W = this.m.W;
+    const H = this.q("[data-archive-scroll]").clientHeight || this.m.H - this.m.hh;
+    const k = Math.max(0.55, W / 1440);
+    const pad = 380 * k;
+    const gap = 28 * k;
+    const cell = 168 * k;
+    const imgH = cell * 1.22;
+    const rowH = imgH + 46 * k;
+    const cols = Math.max(2, Math.floor((W - 2 * this.m.margin + gap) / (cell + gap)));
+    const rows = Math.ceil(ids.length / cols);
+    const out = new Map<string, { x: number; y: number; w: number; h: number }>();
+    ids.forEach((id, i) => {
+      const r = ratio(id);
+      const w = Math.min(cell, imgH * r);
+      const h = w / r;
+      const c = i % cols;
+      const row = Math.floor(i / cols);
+      out.set(id, { x: c * (cell + gap) + (cell - w) / 2, y: row * rowH + (imgH - h), w, h });
+    });
+    this.region = { w: cols * (cell + gap) - gap, h: rows * rowH };
+    return { out, w: Math.max(this.region.w + 2 * gap, W + 2 * pad), h: Math.max(this.region.h + rowH, H + 2 * pad), pad };
+  }
+
+  private computeLayout() {
     const ids = this.visibleIds();
-    const { out, w, h, pad } = this.scatter(ids);
+    return { ids, ...(this.mode === "grid" ? this.sheet(ids) : this.scatter(ids)) };
+  }
+
+  private layoutArchive() {
+    const { ids, out, w, h, pad } = this.computeLayout();
     this.place = out;
     this.plane = { w, h, pad };
+    this.q("[data-archive-scroll]").classList.toggle("is-grid", this.mode === "grid");
     for (const id of ARCHIVE_ORDER) {
       const el = this.q(`[data-tile="${id}"]`);
       const p = out.get(id);
@@ -1481,10 +1511,56 @@ export class Director {
     this.relayout(() => (this.world = w), false);
   }
 
+  /** Canvas ⇄ grid: every frame travels from its scattered place to its cell (or back). */
   setMode(mode: Mode) {
-    if (mode === this.mode) return;
-    this.relayout(() => (this.mode = mode), true);
+    if (mode === this.mode || this.archBusy || this.busy || this.focus.open || this.scene !== S_ARCHIVE) return;
+    this.archBusy = true;
+    // Where each frame is on screen now, in plane coordinates (wrap included).
+    const S = this.q("[data-archive-scroll]");
+    const SR = S.getBoundingClientRect();
+    const from = new Map<string, { x: number; y: number; w: number; h: number }>();
+    this.place.forEach((p, id) => {
+      const r = this.q(`[data-tile="${id}"] [data-tile-img]`).getBoundingClientRect();
+      from.set(id, { x: r.left - SR.left + this.cam.x, y: r.top - SR.top + this.cam.y, w: p.w, h: p.h });
+    });
+    this.mode = mode;
+    this.syncArchiveButtons();
+    const { out, w, h, pad } = this.computeLayout();
+    S.classList.toggle("is-grid", mode === "grid");
+    // Aim the camera at the new arrangement, then fly every frame there.
+    const camFrom = { x: this.cam.x, y: this.cam.y };
+    this.place = out;
+    this.centerRegion();
+    const camTo = { x: this.cam.x, y: this.cam.y };
+    this.plane = { w: Math.max(w, 1e6), h: Math.max(h, 1e6), pad }; // no wrapping while frames travel
+    const els = new Map([...out.keys()].map((id) => [id, this.q(`[data-tile="${id}"]`)]));
+    const p = { t: 0 };
+    const render = () => {
+      const e = p.t;
+      this.cam.x = this.cam.tx = camFrom.x + (camTo.x - camFrom.x) * e;
+      this.cam.y = this.cam.ty = camFrom.y + (camTo.y - camFrom.y) * e;
+      out.forEach((to, id) => {
+        const f = from.get(id) ?? to;
+        const el = els.get(id)!;
+        el.style.left = `${r2(f.x + (to.x - f.x) * e)}px`;
+        el.style.top = `${r2(f.y + (to.y - f.y) * e)}px`;
+        el.style.width = `${r2(f.w + (to.w - f.w) * e)}px`;
+        el.style.translate = `${r2(-this.cam.x)}px ${r2(-this.cam.y)}px`;
+      });
+    };
+    gsap.to(p, {
+      t: 1,
+      duration: this.reduced ? 0.01 : 1.2,
+      ease: EASE,
+      onUpdate: render,
+      onComplete: () => {
+        this.layoutArchive();
+        this.centerRegion();
+        this.archBusy = false;
+      },
+    });
   }
+
 
   /* ---------------------------------------------------------------- */
   /* Archive focus view                                                */

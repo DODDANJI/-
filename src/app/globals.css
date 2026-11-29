@@ -756,3 +756,16 @@ html.has-cursor * {
 .arch-filter-sm .arch-filter {
   font-size: 12px;
 }
+
+/* Archive grid mode: a contact sheet, captions always shown and clipped to the cell. */
+[data-canvas].is-grid [data-tile-cap] {
+  opacity: 1;
+  width: auto;
+  max-width: none;
+}
+[data-canvas].is-grid .spec-tile > span:first-child {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

@@ -447,6 +447,30 @@ export default function Experience() {
               Drag to explore · <span data-archive-count>33</span> frames
             </L>
           </div>
+          <div className="absolute right-[var(--m)] top-4 t-idx pointer-events-auto">
+            <L i>
+              <span className="flex gap-5" role="group" aria-label="Archive layout">
+                <button data-mode="canvas" aria-pressed="true" className="mode-btn u-link">
+                  <svg viewBox="0 0 12 12" aria-hidden="true">
+                    <rect x="0.5" y="1" width="4" height="3" />
+                    <rect x="7" y="0.5" width="3" height="4" />
+                    <rect x="2.5" y="7" width="3" height="4.5" />
+                    <rect x="8" y="7.5" width="3.5" height="3" />
+                  </svg>
+                  Canvas
+                </button>
+                <button data-mode="grid" aria-pressed="false" className="mode-btn u-link">
+                  <svg viewBox="0 0 12 12" aria-hidden="true">
+                    <rect x="0.5" y="0.5" width="4.5" height="4.5" />
+                    <rect x="7" y="0.5" width="4.5" height="4.5" />
+                    <rect x="0.5" y="7" width="4.5" height="4.5" />
+                    <rect x="7" y="7" width="4.5" height="4.5" />
+                  </svg>
+                  Grid
+                </button>
+              </span>
+            </L>
+          </div>
           <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-white via-white/80 to-transparent" />
           <div className="arch-filters absolute inset-x-0 bottom-[var(--m)] flex flex-col items-center gap-2">
             <L>
