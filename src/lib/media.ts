@@ -73,6 +73,7 @@ export const MEDIA: Media[] = [
   { id: "v31", w: 928, h: 1152, cat: "mood", world: "cyber", title: "Vertical City", desc: "A craft drifting between neon towers." },
   { id: "v32", w: 816, h: 1451, cat: "mood", world: "cyber", title: "Canyon of Light", desc: "Looking down through the city at night." },
   { id: "v33", w: 832, h: 1248, cat: "mood", world: "post", title: "Crossing", desc: "A lone figure and a machine on the dunes." },
+  { id: "v34", w: 1440, h: 922, cat: "campaign", world: "post", title: "Into the Wind", desc: "Close in the desert wind, the frame catching the light." },
 ];
 
 export const MEDIA_BY_ID: Record<string, Media> = Object.fromEntries(MEDIA.map((m) => [m.id, m]));
@@ -94,11 +95,11 @@ export const src = (id: string, size: "lg" | "md" = "lg") => `/media/${id}-${siz
 /**
  * Campaign compositions. Model images are stand-ins from the supplied set until the
  * final model references (32 / 33) arrive: replace the ids here and nothing else.
- *  - About hands its product image (v06) to the Post-Apocalypse "product" frame.
  *  - The Cyberpunk "portrait" frame hands its image to the archive tile of the same id.
  */
 export const CAMPAIGN = {
-  post: { env: "v22", model: "v18", product: "v06", reel: ["v33", "v14", "v20", "v04", "v19", "v21"] },
+  // Post-Apocalypse is laid out as a free canvas (POST_CANVAS in Experience.tsx, from Figma).
+  post: { product: "v28" },
   // The last reel image of Cyberpunk flies into its archive tile.
   cyber: { portrait: "v26", product: "v24", detail: "v08", city: "v32", reel: ["v31", "v10", "v09", "v25"] },
 } as const;

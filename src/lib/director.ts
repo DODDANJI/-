@@ -27,6 +27,7 @@ const OUT = "expo.out";
 const IN = "power3.in";
 const BASE = 1000;
 const LAST = 6;
+const INK = "#191919";
 const S_POST = 3;
 const S_CYBER = 4;
 const S_ARCHIVE = 5;
@@ -252,7 +253,7 @@ export class Director {
 
     // Sample the contours (from the real logotype paths) in screen space.
     const pts: { x: number; y: number; tx: number; ty: number }[] = [];
-    (Array.from(this.logo.querySelectorAll("svg path")) as SVGPathElement[]).forEach((p) => {
+    (Array.from(this.logo.querySelectorAll("svg:not([data-logo-light]) path")) as SVGPathElement[]).forEach((p) => {
       const len = p.getTotalLength();
       const n = 480;
       for (let k = 0; k < n; k++) {
@@ -387,6 +388,10 @@ export class Director {
 
         show(this.sceneEl(2), 0.05);
         show(this.q("[data-header]"), 0);
+        tl.fromTo(this.q("[data-about-bg]"), { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power2.inOut" }, 0.05);
+        // On the dark About the logotype and header turn white.
+        tl.fromTo(this.q("[data-logo-light]"), { opacity: 0 }, { opacity: 1, duration: 0.01, immediateRender: false }, 0.55);
+        tl.fromTo(this.q("[data-header]"), { color: INK }, { color: "#ffffff", duration: 0.6 }, 0.4);
         linesOut(this.lines(1), 0, 0.03, 0.55);
         tl.fromTo(logo, { ...this.gs(this.logoHero()), opacity: 1 }, { ...this.gs(this.logoHero()), opacity: 0, duration: 0.5, ease: IN }, 0);
         tl.fromTo(logo, this.gs(this.logoHero()), { ...this.gs(about), duration: 0.01, immediateRender: false }, 0.55);
@@ -410,6 +415,8 @@ export class Director {
         const frames = this.frames(S_POST);
 
         tl.fromTo(logo, this.gs(this.logoAbout()), { ...this.gs(header), duration: 1.3 }, 0);
+        tl.fromTo(this.q("[data-logo-light]"), { opacity: 1 }, { opacity: 0, duration: 0.9, ease: "power2.inOut" }, 0.1);
+        tl.fromTo(this.q("[data-header]"), { color: "#ffffff" }, { color: INK, duration: 0.7 }, 0.2);
         show(this.sceneEl(S_POST), 0);
         linesOut(this.lines(2), 0, 0.025, 0.6);
         tl.fromTo(frames, { autoAlpha: 1, clipPath: "inset(100% 0% 0% 0%)" }, { autoAlpha: 1, clipPath: "inset(0% 0% 0% 0%)", duration: 1.2, stagger: 0.12 }, 0.35);
@@ -677,6 +684,8 @@ export class Director {
 
   private prepare(from: number, to: number) {
     const pair = Math.min(from, to);
+    // About's background film runs whenever About is on screen, including its transitions.
+    if (from === 2 || to === 2) void this.q<HTMLVideoElement>("[data-about-video]")?.play().catch(() => {});
     // Each campaign is entered/left at the reel end that faces the neighbouring scene:
     // About ↔ start of Post-Apocalypse, Post end ↔ Cyber start, Cyber end ↔ Archive.
     if (pair === 2) this.setTrack(S_POST, 0);
@@ -767,6 +776,7 @@ export class Director {
 
   private arrive(i: number) {
     if (i !== 0) this.film.pause();
+    if (i !== 2) this.q<HTMLVideoElement>("[data-about-video]")?.pause();
     if (i === 1 && !this.reduced) {
       gsap.fromTo(
         this.q("[data-logo-sheen]"),
@@ -1024,6 +1034,10 @@ export class Director {
     this.setTrack(S_CYBER, this.hx[S_CYBER]);
     if (this.scene === S_ARCHIVE && W !== this.m.W) this.q("[data-archive-scroll]").scrollTop = 0;
     if (this.indexOpen && (this.scene === 2 || this.scene === LAST)) gsap.set(this.logo, this.gs(this.logoHeader()));
+    if (this.indexOpen && this.scene === 2) {
+      gsap.set(this.q("[data-logo-light]"), { opacity: 0 });
+      gsap.set(this.q("[data-header]"), { color: INK });
+    }
   }
 
   /* ---------------------------------------------------------------- */
@@ -1385,6 +1399,11 @@ export class Director {
     tl.set(nav, { autoAlpha: 1 }, 0);
     tl.fromTo(nav, { clipPath: "inset(0% 0% 100% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.05 }, 0);
     if (this.scene === 2 || this.scene === LAST) tl.to(this.logo, { ...this.gs(this.logoHeader()), duration: 1.05 }, 0);
+    if (this.scene === 2) {
+      // The index is white: show the dark logotype and header over it.
+      tl.to(this.q("[data-logo-light]"), { opacity: 0, duration: 0.6 }, 0.1);
+      tl.to(this.q("[data-header]"), { color: INK, duration: 0.6 }, 0.1);
+    }
     tl.fromTo(this.qa("[data-line]", nav), { yPercent: 110 }, { yPercent: 0, duration: 1, ease: OUT, stagger: 0.04 }, 0.35);
     tl.to(label, { yPercent: -110, duration: 0.3, ease: IN }, 0);
     tl.add(() => void (label.textContent = "Close (−)"), 0.3);
@@ -1412,6 +1431,10 @@ export class Director {
     tl.to(this.qa("[data-line]", nav), { yPercent: -110, duration: 0.45, ease: IN, stagger: 0.015, overwrite: "auto" }, 0);
     tl.to(nav, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.9 }, 0.2);
     if (this.scene === 2 || this.scene === LAST) tl.to(this.logo, { ...this.gs(this.logoRest(this.scene)), duration: 1.05 }, 0.15);
+    if (this.scene === 2) {
+      tl.to(this.q("[data-logo-light]"), { opacity: 1, duration: 0.6 }, 0.3);
+      tl.to(this.q("[data-header]"), { color: "#ffffff", duration: 0.6 }, 0.3);
+    }
     tl.to(label, { yPercent: -110, duration: 0.3, ease: IN }, 0);
     tl.add(() => void (label.textContent = "Index (+)"), 0.3);
     tl.fromTo(label, { yPercent: 110 }, { yPercent: 0, duration: 0.6, ease: OUT, immediateRender: false }, 0.32);
@@ -1425,7 +1448,6 @@ export class Director {
 class Film {
   private video: HTMLVideoElement | null;
   private tl: gsap.core.Timeline | null = null;
-  private muted = true;
   private onEnded: () => void;
   private endedHandler = () => this.onEnded();
 
@@ -1450,9 +1472,33 @@ class Film {
     this.tl = tl;
   }
 
+  /**
+   * Plays with sound when the browser allows it. Browsers block audible autoplay until the
+   * visitor has interacted with the page, so the film then starts muted and its sound comes
+   * on with the first click, tap or key press.
+   */
   play() {
-    if (this.video) void this.video.play().catch(() => {});
-    else this.tl?.play();
+    const v = this.video;
+    if (!v) return void this.tl?.play();
+    v.muted = false;
+    v.play().catch(() => {
+      v.muted = true;
+      void v.play().catch(() => {});
+      this.unmuteOnGesture();
+    });
+  }
+  private unlock: (() => void) | null = null;
+  private unmuteOnGesture() {
+    if (this.unlock) return;
+    const v = this.video;
+    if (!v) return;
+    const events = ["pointerdown", "keydown", "touchstart"] as const;
+    this.unlock = () => {
+      events.forEach((e) => window.removeEventListener(e, this.unlock!, true));
+      this.unlock = null;
+      v.muted = false;
+    };
+    events.forEach((e) => window.addEventListener(e, this.unlock!, true));
   }
   pause() {
     if (this.video) this.video.pause();
@@ -1461,15 +1507,11 @@ class Film {
   restart() {
     if (this.video) {
       this.video.currentTime = 0;
-      void this.video.play().catch(() => {});
+      this.play();
     } else this.tl?.restart();
   }
-  toggleMute() {
-    this.muted = !this.muted;
-    if (this.video) this.video.muted = this.muted;
-    return this.muted;
-  }
   destroy() {
+    this.unlock?.();
     this.video?.removeEventListener("ended", this.endedHandler);
     this.tl?.kill();
   }

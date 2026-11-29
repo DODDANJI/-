@@ -432,3 +432,43 @@ button {
     font-size: max(12px, 0.95vw);
   }
 }
+
+/* Post-Apocalypse canvas: Figma positions (1440 px frame) scaled to the viewport width on
+   desktop; a simple stack on mobile. */
+.canvas {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 7svh;
+  padding: calc(var(--hh) + 12px) var(--m) calc(var(--m) + 8px);
+}
+.canvas > .place {
+  margin: 0;
+}
+.place-box {
+  width: calc(var(--mw) * 1%);
+  aspect-ratio: calc(var(--w)) / calc(var(--h));
+  align-self: var(--ma);
+}
+.place-bleed {
+  width: calc(100% + var(--m) * 2);
+  margin-inline: calc(var(--m) * -1) !important;
+}
+@media (min-width: 768px) {
+  .canvas {
+    display: block;
+    padding: 0;
+    height: calc(var(--ch) * 100vw / 1440);
+  }
+  .canvas > .place {
+    position: absolute;
+    left: calc(var(--x) * 100vw / 1440);
+    top: calc(var(--y) * 100vw / 1440);
+  }
+  .canvas > .place-box {
+    width: calc(var(--w) * 100vw / 1440);
+    height: calc(var(--h) * 100vw / 1440);
+    aspect-ratio: auto;
+    margin: 0 !important;
+  }
+}

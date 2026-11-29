@@ -34,7 +34,15 @@ function L({ children, className = "", i = false }: { children: React.ReactNode;
 }
 
 /** The supplied VESPER logotype, rendered verbatim from 타이포.svg. */
-function Logotype() {
+function Logotype({ light = false }: { light?: boolean }) {
+  // A white copy sits on top for dark backgrounds (About); the director fades it in and out.
+  if (light)
+    return (
+      <svg data-logo-light viewBox={LOGO_VIEWBOX} className="absolute inset-0 opacity-0" fill="#ffffff" aria-hidden="true" focusable="false">
+        <path d={LOGO_PATHS[0]} />
+        <path d={LOGO_PATHS[1]} />
+      </svg>
+    );
   return (
     <svg viewBox={LOGO_VIEWBOX} fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
       <path d={LOGO_PATHS[0]} fill="url(#vesper_g0)" />
@@ -64,7 +72,7 @@ function Weave({ about = false }: { about?: boolean }) {
   return (
     <svg
       data-weave={about ? "about" : "film"}
-      className={`absolute inset-0 w-full h-full pointer-events-none ${about ? "text-[#3f3927]" : "text-white mix-blend-difference"}`}
+      className={`absolute inset-0 w-full h-full pointer-events-none ${about ? "text-white/85" : "text-white mix-blend-difference"}`}
       aria-hidden="true"
       focusable="false"
     >
@@ -95,16 +103,28 @@ function Frame({ k, id, className, style }: { k: string; id: string; className: 
  * proportions; width, side and spacing are art-directed per position.
  * The last frame is "last": the Cyberpunk one hands its image to the archive.
  */
+/**
+ * Post-Apocalypse as a free canvas, positioned exactly as in the Figma frame
+ * "03 Post-Apocalypse" (1440 px wide). On desktop every value scales with the viewport
+ * width; on mobile the items stack in this order (mw: width in %, ma: which side).
+ */
+type Placed = { k: string; id: string; x: number; y: number; w: number; h: number; mw: number; ma?: "flex-start" | "center" | "flex-end"; bleed?: boolean };
+const POST_CANVAS: { h: number; images: Placed[] } = {
+  h: 4952,
+  images: [
+    { k: "product", id: "v28", x: 40, y: 96, w: 553, h: 597, mw: 100 },
+    { k: "lead", id: "v17", x: 627, y: 177, w: 336, h: 602, mw: 62, ma: "flex-end" },
+    { k: "wide", id: "v34", x: 0, y: 1193, w: 1440, h: 922, mw: 100, bleed: true },
+    { k: "r0", id: "v18", x: 449, y: 2349, w: 542, h: 855, mw: 78 },
+    { k: "r1", id: "v21", x: 887, y: 2920, w: 513, h: 684, mw: 70, ma: "flex-end" },
+    { k: "r2", id: "v19", x: 160, y: 3577, w: 520, h: 282, mw: 80 },
+    { k: "last", id: "v22", x: 453, y: 3796, w: 820, h: 410, mw: 100 },
+  ],
+};
+const pos = (x: number, y: number) => ({ "--x": x, "--y": y }) as React.CSSProperties;
+
 /** w: share of the content width (desktop); a: which side the image sits on; gap: space above it. */
 type ReelStyle = { w: number; a: "flex-start" | "center" | "flex-end"; gap: string };
-const POST_REEL: ReelStyle[] = [
-  { w: 0.62, a: "flex-end", gap: "10svh" },
-  { w: 0.38, a: "flex-start", gap: "12svh" },
-  { w: 0.78, a: "center", gap: "8svh" },
-  { w: 0.34, a: "flex-end", gap: "14svh" },
-  { w: 0.5, a: "flex-start", gap: "10svh" },
-  { w: 0.66, a: "flex-end", gap: "12svh" },
-];
 const CYBER_REEL: ReelStyle[] = [
   { w: 0.7, a: "flex-start", gap: "10svh" },
   { w: 0.36, a: "flex-end", gap: "12svh" },
@@ -235,6 +255,11 @@ export default function Experience() {
       {/* 02 — ABOUT                                                    */}
       {/* ============================================================ */}
       <section data-scene="2" className="scene" aria-label="About VESPER">
+        {/* The opening film keeps playing behind About, under a dark veil. */}
+        <div data-about-bg className="absolute inset-0 bg-black" aria-hidden="true">
+          {PROLOGUE_FILM && <video data-about-video src={PROLOGUE_FILM} muted loop playsInline preload="auto" className="w-full h-full object-cover" />}
+          <div className="absolute inset-0 bg-black/60" />
+        </div>
         {/* Organic curves run in from the edges and draw the logotype outline where it settles. */}
         <Weave about />
 
@@ -242,11 +267,11 @@ export default function Experience() {
           {/* The logotype docks here. */}
           <div data-about-slot className="w-[82vw] md:w-[44vw] shrink-0" style={{ aspectRatio: "4300 / 664" }} />
 
-          <svg data-about-rule viewBox="0 0 100 4" className="w-[22vw] md:w-[8vw] h-auto mt-[5svh] md:mt-[6svh] shrink-0" aria-hidden="true" focusable="false">
+          <svg data-about-rule viewBox="0 0 100 4" className="w-[22vw] md:w-[8vw] h-auto mt-[5svh] md:mt-[6svh] shrink-0 text-white" aria-hidden="true" focusable="false">
             <path d="M0 2Q50 -0.4 100 2Q50 4.4 0 2Z" fill="currentColor" />
           </svg>
 
-          <div data-scroll className="min-h-0 overflow-y-auto mt-[4svh] md:mt-[4.5svh] w-full flex flex-col items-center gap-[3.2svh] text-center text-mute">
+          <div data-scroll className="min-h-0 overflow-y-auto mt-[4svh] md:mt-[4.5svh] w-full flex flex-col items-center gap-[3.2svh] text-center text-white/70">
             <L className="max-w-[34rem] md:max-w-[44vw] t-about-ko">
               <p lang="ko">VESPER는 유려한 곡선과 정교한 금속 구조가 조화를 이루는 퓨처리스틱 아이웨어 브랜드이다. 얼굴의 윤곽을 따라 흐르는 실버 메탈 프레임과 무한한 연결을 상징하는 인피니티 힌지를 통해 독창적인 실루엣을 완성했다. 은은한 그라데이션 렌즈와 서로 다른 소재의 대비는 미래적인 감각에 우아함을 더하며, 기능을 넘어 하나의 조형적 오브제로서 새로운 아이웨어의 가능성을 제안한다.</p>
             </L>
@@ -256,8 +281,8 @@ export default function Experience() {
           </div>
         </div>
 
-        {/* Product strip on a grey band. */}
-        <div data-about-band className="absolute inset-x-0 bottom-0 h-[var(--band)] bg-[#ededed] overflow-hidden">
+        {/* Product strip on a translucent band. */}
+        <div data-about-band className="absolute inset-x-0 bottom-0 h-[var(--band)] bg-white/10 overflow-hidden">
           <div className="h-full flex justify-center gap-[1.4vw] px-[var(--m)] pt-[0.8svh]">
             {ABOUT_STRIP.map((id) => (
               <div key={id} data-about-tile className="h-full aspect-square bg-white overflow-hidden shrink min-w-0">
@@ -269,35 +294,39 @@ export default function Experience() {
       </section>
 
       {/* ============================================================ */}
-      {/* 03 — CAMPAIGN 01 · POST-APOCALYPSE (vertical reel, environmental) */}
+      {/* 03 — CAMPAIGN 01 · POST-APOCALYPSE (free canvas from Figma)      */}
       {/* ============================================================ */}
       <section data-scene="3" className="scene" aria-label="Campaign 01, Post-Apocalypse">
         {/* The reel scrolls beneath the header line, never under it. */}
         <div className="absolute inset-0 overflow-hidden [clip-path:inset(var(--hh)_0_0_0)]">
         <div data-track className="absolute left-0 top-0 w-full flex flex-col will-change-transform">
-        <div data-comp className="relative shrink-0 w-full h-svh grid12 grid-rows-12 gap-y-[var(--g)] pt-[calc(var(--hh)+12px)] pb-[var(--m)]">
-          <Frame k="env" id={CAMPAIGN.post.env} className="col-start-1 col-end-13 row-start-1 row-end-6 md:col-end-9 md:row-end-8" />
-          <Frame k="model" id={CAMPAIGN.post.model} className="col-start-7 col-end-13 row-start-6 row-end-11 md:col-start-10 md:row-start-1 md:row-end-9" />
-          <Frame k="product" id={CAMPAIGN.post.product} className="col-start-1 col-end-6 row-start-6 row-end-11 md:col-start-7 md:col-end-9 md:row-start-8 md:row-end-13" />
-          <div className="col-start-1 col-end-13 row-start-11 row-end-13 md:col-end-7 md:row-start-9 self-end">
-            <div className="t-idx">
-              <L>01 / Campaign</L>
-            </div>
-            <h2 className="t-campaign mt-2 md:mt-4">
-              <L>Post-Apocalypse</L>
-            </h2>
+        <div className="canvas" style={{ "--ch": POST_CANVAS.h } as React.CSSProperties}>
+          {POST_CANVAS.images.map((p) => (
+            <Frame
+              key={p.id}
+              k={p.k}
+              id={p.id}
+              className={`place place-box ${p.bleed ? "place-bleed" : ""}`}
+              style={{ "--x": p.x, "--y": p.y, "--w": p.w, "--h": p.h, "--mw": p.mw, "--ma": p.ma ?? "flex-start" } as React.CSSProperties}
+            />
+          ))}
+          <div className="place t-idx" style={pos(40, 749)}>
+            <L>01 / Campaign</L>
           </div>
-          <div className="hidden md:flex col-start-10 col-end-13 row-start-9 row-end-13 flex-col justify-end items-start gap-4 t-idx">
+          <h2 className="place t-campaign" style={pos(40, 779)}>
+            <L>Chapter 01</L>
+          </h2>
+          <div className="place flex flex-col items-start gap-4 t-idx" style={pos(627, 814)}>
             <L>One form. Two perspectives.</L>
             <L className="text-mute">Scroll ↓</L>
           </div>
+          <div className="place flex flex-col items-start gap-3 t-idx" style={pos(40, 4866)}>
+            <L>01 / Post-Apocalypse — End</L>
+            <button data-goto-scene="4" className="u-link self-start">
+              <L i>Next — 02 / Cyberpunk →</L>
+            </button>
+          </div>
         </div>
-        <Reel ids={CAMPAIGN.post.reel} styles={POST_REEL}>
-          <L>01 / Post-Apocalypse — End</L>
-          <button data-goto-scene="4" className="u-link self-start">
-            <L i>Next — 02 / Cyberpunk →</L>
-          </button>
-        </Reel>
         </div>
         </div>
         <ReelProgress />
@@ -599,6 +628,7 @@ export default function Experience() {
 
       <div data-logo className="logo" aria-hidden="true">
         <Logotype />
+        <Logotype light />
         <div data-logo-sheen className="logo-sheen" />
       </div>
     </main>
