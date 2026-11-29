@@ -455,6 +455,13 @@ export class Director {
         const hidden = tiles.filter((t) => !vis.includes(t));
 
         show(this.sceneEl(S_OUTRO), 0);
+        // The page goes dark; a lens opens from a slit onto the film; logotype and header turn white.
+        const lens = this.q("[data-outro-lens]");
+        tl.fromTo(this.q("[data-outro-bg]"), { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power2.inOut" }, 0.1);
+        tl.fromTo(lens, { scaleX: 0, scaleY: 0.03 }, { scaleX: 1, scaleY: 0.03, duration: 0.7, ease: "power3.out" }, 0.55);
+        tl.fromTo(lens, { scaleY: 0.03 }, { scaleY: 1, duration: 1.3, ease: EASE, immediateRender: false }, 1.15);
+        tl.fromTo(this.q("[data-logo-light]"), { opacity: 0 }, { opacity: 1, duration: 0.7 }, 0.5);
+        tl.fromTo(this.q("[data-header]"), { color: INK }, { color: "#ffffff", duration: 0.6 }, 0.3);
         if (vis.length)
           tl.fromTo(
             inner(vis),
@@ -483,6 +490,8 @@ export class Director {
         show(sec, 0.15);
         linesOut(this.lines(S_OUTRO), 0, 0.03, 0.55);
         tl.fromTo(logo, this.gs(this.logoOutro()), { ...this.gs(header), duration: 1.2 }, 0);
+        tl.fromTo(this.q("[data-logo-light]"), { opacity: 1 }, { opacity: 0, duration: 0.7 }, 0.2);
+        tl.fromTo(this.q("[data-header]"), { color: "#ffffff" }, { color: INK, duration: 0.6 }, 0.2);
         linesIn(headLines, 0.45, 0.06);
         if (path) tl.fromTo(path, dash(1), { ...dash(0), duration: 2.4, ease: "power2.inOut" }, 0.6);
         steps.forEach((st, k) => {
@@ -698,6 +707,7 @@ export class Director {
     const pair = Math.min(from, to);
     // About's background film runs whenever About is on screen, including its transitions.
     if (Math.max(from, to) >= 1 && Math.min(from, to) <= 2) void this.q<HTMLVideoElement>("[data-about-video]")?.play().catch(() => {});
+    if (from === S_OUTRO || to === S_OUTRO) void this.q<HTMLVideoElement>("[data-outro-video]")?.play().catch(() => {});
     // Each campaign is entered/left at the reel end that faces the neighbouring scene:
     // About ↔ start of Post-Apocalypse, Post end ↔ Cyber start, Cyber end ↔ Archive.
     if (pair === 2) this.setTrack(S_POST, 0);
@@ -794,6 +804,7 @@ export class Director {
     }
     if (i !== 0) this.film.pause();
     if (i !== 2) this.q<HTMLVideoElement>("[data-about-video]")?.pause();
+    if (i !== S_OUTRO) this.q<HTMLVideoElement>("[data-outro-video]")?.pause();
     if (i === 1 && !this.reduced) {
       gsap.fromTo(
         this.q("[data-logo-sheen]"),
@@ -985,17 +996,17 @@ export class Director {
       return ((h >>> 0) % 1000) / 1000;
     };
     const out = new Map<string, { x: number; y: number; w: number; h: number }>();
-    const PATTERN = [2, 3, 1, 2, 3, 2, 1, 3];
+    const PATTERN = [3, 4, 2, 4, 3, 4];
     let y = 0;
     let i = 0;
     let row = 0;
     while (i < ids.length) {
       const n = Math.min(PATTERN[row % PATTERN.length], ids.length - i);
       const group = ids.slice(i, i + n);
-      const share = n === 1 ? [0.24, 0.36] : n === 2 ? [0.16, 0.26] : [0.11, 0.18];
+      const share = n <= 2 ? [0.17, 0.26] : n === 3 ? [0.12, 0.19] : [0.1, 0.15];
       const ws = group.map((id) => {
         let w = content * (share[0] + rnd(id, 21) * (share[1] - share[0]));
-        if (w / ratio(id) > H * 0.6) w = H * 0.6 * ratio(id); // tall frames stay within a screen
+        if (w / ratio(id) > H * 0.42) w = H * 0.42 * ratio(id); // tall frames stay well within a screen
         return w;
       });
       // Spread the leftover width into uneven gaps, so the row sits freely across the page.
@@ -1008,12 +1019,12 @@ export class Director {
       group.forEach((id, j) => {
         const w = ws[j];
         const h = w / ratio(id);
-        const dy = rnd(id, 31) * H * 0.16;
+        const dy = rnd(id, 31) * H * 0.08;
         out.set(id, { x, y: y + dy, w, h });
         rowH = Math.max(rowH, dy + h + cap);
         x += w + gap + (free * cuts[j + 1]) / sum;
       });
-      y += rowH + gap * 1.6;
+      y += rowH + gap * 0.9;
       i += n;
       row += 1;
     }
@@ -1145,8 +1156,10 @@ export class Director {
       (e: WheelEvent) => {
         e.preventDefault();
         if (this.focus.open) return;
-        this.cam.tx += e.deltaX;
-        this.cam.ty += e.deltaY;
+        // One notch travels further, so the archive takes fewer scrolls to cross.
+        const boost = e.deltaMode === 1 ? 40 : 1;
+        this.cam.tx += e.deltaX * boost * 1.8;
+        this.cam.ty += e.deltaY * boost * 1.8;
       },
       { passive: false },
     );
@@ -1301,6 +1314,11 @@ export class Director {
       c.classList.toggle("is-link", !view && !canvas && !this.drag.on && !!t?.closest("button, a"));
     });
     this.listen(document.documentElement, "pointerleave", () => gsap.set(c, { opacity: 0 }));
+    // Outro: the lens drifts gently against the pointer.
+    this.listen(w, "pointermove", (e: PointerEvent) => {
+      if (this.scene !== S_OUTRO || this.busy) return;
+      gsap.to(this.q("[data-outro-lens]"), { x: (this.m.W / 2 - e.clientX) * 0.035, y: (this.m.H / 2 - e.clientY) * 0.035, duration: 1.2, ease: "power3.out", overwrite: "auto" });
+    });
     this.listen(w, "pointerdown", () => c.classList.add("is-down"));
     this.listen(w, "pointerup", () => c.classList.remove("is-down"));
   }

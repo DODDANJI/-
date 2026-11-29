@@ -599,27 +599,39 @@ export default function Experience() {
       {/* ============================================================ */}
       {/* 06 — OUTRO                                                    */}
       {/* ============================================================ */}
-      <section data-scene="6" className="scene" aria-label="Closing">
+      <section data-scene="6" className="scene text-white" aria-label="Closing">
+        <div data-outro-bg className="absolute inset-0 bg-black" aria-hidden="true" />
+        {/* A lens-shaped window onto the film: it opens from a slit and drifts with the pointer. */}
+        <div data-outro-lens className="outro-lens" aria-hidden="true">
+          {PROLOGUE_FILM && <video data-outro-video src={PROLOGUE_FILM} muted loop playsInline preload="none" />}
+        </div>
         <div className="absolute inset-0 flex flex-col pt-[var(--hh)] pb-[var(--m)]">
           <div className="flex-1 flex flex-col justify-center">
-            <div data-outro-slot className="mx-auto w-[88vw] md:w-[74vw]" style={{ aspectRatio: "4300 / 664" }} />
-            <div className="grid12 mt-8 md:mt-12">
-              <p className="col-span-12 md:col-start-2 md:col-span-6 t-h1">
-                <L>Beyond the way</L>
-                <L>we see.</L>
-              </p>
-            </div>
+            <div data-outro-slot className="mx-auto w-[88vw] md:w-[80vw]" style={{ aspectRatio: "4300 / 664" }} />
           </div>
-          <div className="grid12 gap-y-3 border-t border-line pt-4 mx-[var(--m)] !px-0 t-idx">
+          <div className="grid12 items-end mb-8 md:mb-10">
+            <p className="col-span-12 md:col-span-7 t-display">
+              <L>Beyond the way</L>
+              <L>we see.</L>
+            </p>
+            <p className="col-span-12 md:col-start-9 md:col-span-4 t-idx text-white/60 md:text-right">
+              <L>N°005 / End of film</L>
+              <L>One frame · Two worlds · AGORA 26</L>
+            </p>
+          </div>
+          <div className="grid12 gap-y-3 border-t border-white/20 pt-4 mx-[var(--m)] !px-0 t-idx">
             <span className="col-span-6 md:col-span-4">
               <L>AGORA / 2026</L>
             </span>
             <span className="col-span-6 md:col-span-4 text-right md:text-left">
               <L>VESPER — Eyewear Project</L>
             </span>
-            <span className="col-span-12 md:col-span-4 md:text-right">
+            <span className="col-span-12 md:col-span-4 md:text-right flex md:justify-end gap-6">
               <button data-restart className="u-link t-idx">
                 <L i>Back to beginning ↺</L>
+              </button>
+              <button data-goto-scene="7" className="u-link t-idx">
+                <L i>Process →</L>
               </button>
             </span>
           </div>
@@ -646,11 +658,11 @@ export default function Experience() {
           </div>
 
           {/* The flow: a fluid line runs through every stage. */}
-          <div data-process className="relative flex-1 min-h-0 mt-[5svh]">
+          <div data-process className="relative flex-1 min-h-0 mt-[7svh]">
             <svg data-process-line className="absolute inset-0 w-full h-full overflow-visible pointer-events-none" aria-hidden="true">
               <path fill="none" stroke="currentColor" strokeWidth="1" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1} />
             </svg>
-            <ol className="relative h-full grid grid-cols-5 gap-[var(--g)]">
+            <ol className="relative grid grid-cols-5 gap-[var(--g)] content-start">
               {PROCESS.map((p) => (
                 <li key={p.n} data-step className="relative flex flex-col min-h-0">
                   <span data-node className="process-node" />
@@ -670,12 +682,12 @@ export default function Experience() {
                       </span>
                     ))}
                   </div>
-                  <div data-step-img className="relative mt-4 flex-1 min-h-0 flex gap-1.5 overflow-hidden">
+                  <div data-step-img className="relative mt-4 aspect-[4/3] flex gap-1.5 overflow-hidden">
                     {p.imgs.map((im) => (
                       <img key={im} src={im} alt="" className="min-w-0 flex-1 h-full object-cover bg-tint" draggable={false} />
                     ))}
                   </div>
-                  <p className="t-body text-[14px] leading-[1.45] mt-4 max-w-[22rem]">
+                  <p className="t-body text-[15px] leading-[1.5] mt-4 max-w-[22rem]">
                     <L>{p.text}</L>
                   </p>
                 </li>
