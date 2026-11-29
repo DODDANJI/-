@@ -74,6 +74,18 @@ export const MEDIA: Media[] = [
   { id: "v32", w: 816, h: 1451, cat: "mood", world: "cyber", title: "Canyon of Light", desc: "Looking down through the city at night." },
   { id: "v33", w: 832, h: 1248, cat: "mood", world: "post", title: "Crossing", desc: "A lone figure and a machine on the dunes." },
   { id: "v34", w: 1440, h: 922, cat: "campaign", world: "post", title: "Into the Wind", desc: "Close in the desert wind, the frame catching the light." },
+  { id: "v35", w: 1542, h: 1488, cat: "mood", world: "post", title: "Red Ridge", desc: "Wind-cut rock under a low sun." },
+  { id: "v36", w: 1600, h: 893, cat: "mood", world: "post", title: "Buried Hulls", desc: "Machines half under the dunes, in haze." },
+  { id: "v37", w: 1200, h: 1600, cat: "campaign", world: "cyber", title: "Machine Hands", desc: "Robotic hands set the frame in blue light." },
+  { id: "v38", w: 1200, h: 1600, cat: "campaign", world: "cyber", title: "Gloved Frame", desc: "Black gloves, violet light, the silver line across the eyes." },
+  { id: "v39", w: 852, h: 1134, cat: "mood", world: "cyber", title: "Blue Beam", desc: "A lone figure under a column of light." },
+  { id: "v40", w: 1200, h: 1600, cat: "campaign", world: "cyber", title: "Low Signal", desc: "Crouched on wet black floor, neon at the horizon." },
+  { id: "v41", w: 861, h: 1149, cat: "campaign", world: "cyber", title: "Seated in Blue", desc: "At rest on a steel block, the frame held in place." },
+  { id: "v42", w: 1202, h: 1600, cat: "campaign", world: "cyber", title: "Halo Rings", desc: "Arms raised inside rings of neon." },
+  { id: "v43", w: 1353, h: 552, cat: "details", world: "cyber", title: "Silver Brow", desc: "The infinity line resting along the brow." },
+  { id: "v44", w: 1202, h: 1600, cat: "campaign", world: "cyber", title: "Mirror Pair", desc: "Two profiles face to face across a line of light." },
+  { id: "v45", w: 1179, h: 1572, cat: "mood", world: "cyber", title: "Rain City", desc: "Towers in the rain, seen from a balcony." },
+  { id: "v46", w: 1179, h: 1101, cat: "mood", world: "cyber", title: "Neon Corridor", desc: "Pink and blue lines running into fog." },
 ];
 
 export const MEDIA_BY_ID: Record<string, Media> = Object.fromEntries(MEDIA.map((m) => [m.id, m]));
@@ -86,7 +98,7 @@ export const ARCHIVE_ORDER = [
   "v25", "v06", "v26", "v13", "v09", "v22", "v02", "v18", "v12", "v31",
   "v11", "v04", "v24", "v07", "v19", "v15", "v01", "v33", "v29", "v10",
   "v21", "v28", "v05", "v17", "v23", "v08", "v14", "v32", "v20", "v16",
-  "v30", "v03", "v27",
+  "v30", "v03", "v27", "v37", "v35", "v42", "v43", "v36", "v40", "v45", "v38", "v39", "v44", "v41", "v46",
 ];
 
 /** Keyframes of the opening film, one per ~second, in order (public/film/keys). */
@@ -101,13 +113,13 @@ export const src = (id: string, size: "lg" | "md" = "lg") => `/media/${id}-${siz
  *  - The Cyberpunk "portrait" frame hands its image to the archive tile of the same id.
  */
 export const CAMPAIGN = {
-  // Post-Apocalypse is laid out as a free canvas (POST_CANVAS in Experience.tsx, from Figma).
+  // Both chapters are laid out as free canvases (POST_CANVAS / CYBER_CANVAS in Experience.tsx, from Figma).
   post: { product: "v28" },
-  // The last reel image of Cyberpunk flies into its archive tile.
-  cyber: { portrait: "v26", product: "v24", detail: "v08", city: "v32", reel: ["v31", "v10", "v09", "v25"] },
+  cyber: { last: "v46" },
 } as const;
 
-export const HANDOFF_TILE = CAMPAIGN.cyber.reel[CAMPAIGN.cyber.reel.length - 1];
+/** The last Cyberpunk frame flies into its tile in the archive. */
+export const HANDOFF_TILE = CAMPAIGN.cyber.last;
 
 export const SCENES = [
   { name: "Prologue", note: "Opening film", preview: "v33" },

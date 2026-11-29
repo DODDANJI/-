@@ -616,9 +616,7 @@ html.has-cursor * {
   left: 14px;
   top: 0;
 }
-.deco-tl::before {
-  content: "(" counter(frame, decimal-leading-zero) ")";
-}
+
 .deco-tr {
   right: 14px;
   top: 0;

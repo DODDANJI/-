@@ -148,7 +148,7 @@ function Weave({ about = false }: { about?: boolean }) {
 
 
 /** A campaign image frame. `k` names its role in the composition. */
-function Frame({ k, id, className, style, cap: showCap = true }: { k: string; id: string; className: string; style?: React.CSSProperties; cap?: boolean }) {
+function Frame({ k, id, n, className, style, cap: showCap = true }: { k: string; id: string; n?: number; className: string; style?: React.CSSProperties; cap?: boolean }) {
   const cap = specCaption(id);
   return (
     <div data-cframe={k} data-media={id} className={`relative min-h-0 ${className}`} style={style}>
@@ -157,7 +157,7 @@ function Frame({ k, id, className, style, cap: showCap = true }: { k: string; id
       </div>
       {/* Viewfinder marks and small captions, like notes on a contact sheet. */}
       <span className="deco" aria-hidden="true">
-        <span className="deco-tl" />
+        <span className="deco-tl">{n ? `(${String(n).padStart(2, "0")})` : ""}</span>
         <span className="deco-tr">{id.toUpperCase()} — VSP/26</span>
         <span className="deco-bl">{MEDIA_BY_ID[id].title}</span>
         <span className="deco-br">{MEDIA_BY_ID[id].world === "shared" ? "AGORA 26" : `${WORLD_LABEL[MEDIA_BY_ID[id].world]} · AGORA 26`}</span>
@@ -176,73 +176,65 @@ function Frame({ k, id, className, style, cap: showCap = true }: { k: string; id
 }
 
 /**
- * Vertical reel that follows a campaign composition. Each image keeps its own
- * proportions; width, side and spacing are art-directed per position.
- * The last frame is "last": the Cyberpunk one hands its image to the archive.
- */
-/**
- * Post-Apocalypse as a free canvas, positioned exactly as in the Figma frame
- * "03 Post-Apocalypse" (1440 px wide). On desktop every value scales with the viewport
+ * Chapters as free canvases, positioned exactly as in their Figma frames
+ * (1440 px wide). The frame keyed "last" in Cyberpunk hands its image to the archive. On desktop every value scales with the viewport
  * width; on mobile the items stack in this order (mw: width in %, ma: which side).
  */
 type Placed = { k: string; id: string; x: number; y: number; w: number; h: number; mw: number; ma?: "flex-start" | "center" | "flex-end"; bleed?: boolean };
 const POST_CANVAS: { h: number; images: Placed[] } = {
-  h: 4952,
+  h: 6946,
   images: [
-    { k: "product", id: "v28", x: 40, y: 96, w: 553, h: 597, mw: 100 },
-    { k: "lead", id: "v17", x: 627, y: 177, w: 336, h: 602, mw: 62, ma: "flex-end" },
-    { k: "wide", id: "v34", x: 0, y: 1193, w: 1440, h: 922, mw: 100, bleed: true },
     { k: "r0", id: "v18", x: 449, y: 2349, w: 542, h: 855, mw: 78 },
-    { k: "r1", id: "v21", x: 887, y: 2920, w: 513, h: 684, mw: 70, ma: "flex-end" },
     { k: "r2", id: "v19", x: 160, y: 3577, w: 520, h: 282, mw: 80 },
-    { k: "last", id: "v22", x: 453, y: 3796, w: 820, h: 410, mw: 100 },
+    { k: "r1", id: "v21", x: 887, y: 2920, w: 513, h: 684, mw: 70, ma: "flex-end" },
+    { k: "wide", id: "v34", x: 0, y: 1193, w: 1440, h: 922, mw: 100, bleed: true },
+    { k: "product", id: "v28", x: 40, y: 96, w: 553, h: 597, mw: 100 },
+    { k: "r3", id: "v22", x: 453, y: 3796, w: 820, h: 410, mw: 100 },
+    { k: "lead", id: "v17", x: 627, y: 177, w: 336, h: 602, mw: 62, ma: "flex-end" },
+    { k: "r5", id: "v35", x: 86, y: 4585, w: 514, h: 496, mw: 76 },
+    { k: "r6", id: "v36", x: 724, y: 4684, w: 534, h: 298, mw: 86, ma: "flex-end" },
+    { k: "last", id: "v33", x: 89, y: 5124, w: 402, h: 394, mw: 64 },
   ],
 };
-const pos = (x: number, y: number) => ({ "--x": x, "--y": y }) as React.CSSProperties;
-
-/** w: share of the content width (desktop); a: which side the image sits on; gap: space above it. */
-type ReelStyle = { w: number; a: "flex-start" | "center" | "flex-end"; gap: string };
-const CYBER_REEL: ReelStyle[] = [
-  { w: 0.7, a: "flex-start", gap: "10svh" },
-  { w: 0.36, a: "flex-end", gap: "12svh" },
-  { w: 0.52, a: "flex-start", gap: "10svh" },
-  { w: 0.6, a: "center", gap: "14svh" },
-];
-
-/** The campaign reel: a vertical run of images under the composition. The end note sits beside the last one. */
-function Reel({ ids, styles, children }: { ids: readonly string[]; styles: ReelStyle[]; children: React.ReactNode }) {
+/** Cyberpunk as a free canvas, from the Figma frame "04 Cyberpunk" (stacking order kept). */
+const CYBER_CANVAS: { h: number; images: Placed[] } = {
+  h: 6640,
+  images: [
+    { k: "r8", id: "v37", x: 735, y: 4810, w: 584, h: 779, mw: 70, ma: "flex-end" },
+    { k: "r9", id: "v38", x: 120, y: 4810, w: 584, h: 779, mw: 70 },
+    { k: "portrait", id: "v26", x: 777, y: 238, w: 559, h: 701, mw: 100 },
+    { k: "r0", id: "v31", x: 238, y: 409, w: 290, h: 360, mw: 62 },
+    { k: "r1", id: "v39", x: 833, y: 1199, w: 284, h: 378, mw: 56, ma: "flex-end" },
+    { k: "r2", id: "v40", x: 175, y: 1418, w: 510, h: 680, mw: 84 },
+    { k: "r3", id: "v41", x: 339, y: 2770, w: 287, h: 383, mw: 58 },
+    { k: "r4", id: "v42", x: 833, y: 2267, w: 434, h: 578, mw: 78, ma: "flex-end" },
+    { k: "r5", id: "v43", x: 281, y: 4066, w: 451, h: 184, mw: 90 },
+    { k: "r6", id: "v44", x: 852, y: 3604, w: 485, h: 646, mw: 80, ma: "flex-end" },
+    { k: "r7", id: "v45", x: 233, y: 5918, w: 393, h: 524, mw: 66 },
+    { k: "last", id: "v46", x: 664, y: 6115, w: 393, h: 367, mw: 70, ma: "flex-end" },
+  ],
+};
+/** The free canvas a chapter is laid out on (positions from its Figma frame). */
+function Canvas({ spec, children }: { spec: { h: number; images: Placed[] }; children: React.ReactNode }) {
+  // Numbered in reading order (top to bottom, then left to right), whatever the stacking order.
+  const order = spec.images.slice().sort((a, b) => a.y - b.y || a.x - b.x).map((p) => p.id);
   return (
-    <div data-reel className="relative shrink-0 w-full flex flex-col px-[var(--m)] pb-[var(--m)]">
-      {ids.map((id, i) => {
-        const s = styles[i % styles.length];
-        const m = MEDIA_BY_ID[id];
-        const last = i === ids.length - 1;
-        const frame = (
-          <Frame
-            k={last ? "last" : `r${i}`}
-            id={id}
-            className="reel-item shrink-0"
-            style={{ "--f": s.w, "--ar": m.w / m.h } as React.CSSProperties}
-          />
-        );
-        return last ? (
-          <div
-            key={id}
-            className={`flex flex-col gap-8 md:items-end md:justify-between md:gap-[var(--g)] ${s.a === "flex-end" ? "md:flex-row-reverse" : "md:flex-row"}`}
-            style={{ marginTop: s.gap }}
-          >
-            {frame}
-            <div className="shrink-0 md:w-[22vw] flex flex-col justify-end items-start gap-3 t-idx pb-1">{children}</div>
-          </div>
-        ) : (
-          <div key={id} className="flex flex-col" style={{ alignItems: s.a, marginTop: s.gap }}>
-            {frame}
-          </div>
-        );
-      })}
+    <div className="canvas" style={{ "--ch": spec.h } as React.CSSProperties}>
+      {spec.images.map((p) => (
+        <Frame
+          key={p.id}
+          k={p.k}
+          id={p.id}
+          n={order.indexOf(p.id) + 1}
+          className={`place place-box ${p.bleed ? "place-bleed" : ""}`}
+          style={{ "--x": p.x, "--y": p.y, "--w": p.w, "--h": p.h, "--mw": p.mw, "--ma": p.ma ?? "flex-start" } as React.CSSProperties}
+        />
+      ))}
+      {children}
     </div>
   );
 }
+const pos = (x: number, y: number) => ({ "--x": x, "--y": y }) as React.CSSProperties;
 
 /** Thin vertical progress line for a campaign reel. */
 function ReelProgress() {
@@ -388,16 +380,7 @@ export default function Experience() {
         {/* The reel scrolls beneath the header line, never under it. */}
         <div className="absolute inset-0 overflow-hidden [clip-path:inset(var(--hh)_0_0_0)]">
         <div data-track className="absolute left-0 top-0 w-full flex flex-col will-change-transform">
-        <div className="canvas" style={{ "--ch": POST_CANVAS.h } as React.CSSProperties}>
-          {POST_CANVAS.images.map((p) => (
-            <Frame
-              key={p.id}
-              k={p.k}
-              id={p.id}
-              className={`place place-box ${p.bleed ? "place-bleed" : ""}`}
-              style={{ "--x": p.x, "--y": p.y, "--w": p.w, "--h": p.h, "--mw": p.mw, "--ma": p.ma ?? "flex-start" } as React.CSSProperties}
-            />
-          ))}
+        <Canvas spec={POST_CANVAS}>
           <div className="place t-idx" style={pos(40, 749)}>
             <L>N°001 / Campaign</L>
           </div>
@@ -408,52 +391,47 @@ export default function Experience() {
             <L>One form. Two perspectives.</L>
             <L className="text-mute">Scroll ↓</L>
           </div>
-          <div className="place flex flex-col items-start gap-3 t-idx" style={pos(40, 4866)}>
+          <div className="place flex flex-col items-start gap-3 t-idx" style={pos(40, 6752)}>
             <L>01 / Post-Apocalypse — End</L>
             <button data-goto-scene="4" className="u-link self-start">
               <L i>Next — 02 / Cyberpunk →</L>
             </button>
           </div>
-        </div>
+        </Canvas>
         </div>
         </div>
         <ReelProgress />
       </section>
 
       {/* ============================================================ */}
-      {/* 04 — CAMPAIGN 02 · CYBERPUNK (asymmetric, portrait-led)        */}
+      {/* 04 — CAMPAIGN 02 · CYBERPUNK (free canvas from Figma)           */}
       {/* ============================================================ */}
       <section data-scene="4" className="scene" aria-label="Campaign 02, Cyberpunk">
         {/* The reel scrolls beneath the header line, never under it. */}
         <div className="absolute inset-0 overflow-hidden [clip-path:inset(var(--hh)_0_0_0)]">
         <div data-track className="absolute left-0 top-0 w-full flex flex-col will-change-transform">
-        <div data-comp className="relative shrink-0 w-full h-svh grid12 grid-rows-12 gap-y-[var(--g)] pt-[calc(var(--hh)+12px)] pb-[var(--m)]">
-          <div className="col-start-1 col-end-13 row-start-1 row-end-3 md:col-end-5 md:row-end-4">
-            <div className="t-idx">
-              <L>N°002 / Campaign</L>
-            </div>
-            <h2 className="t-campaign mt-2 md:mt-4">
-              <L>Cyberpunk</L>
-            </h2>
+        <Canvas spec={CYBER_CANVAS}>
+          <div className="place t-idx" style={pos(40, 76)}>
+            <L>N°002 / Campaign</L>
           </div>
-          <Frame k="portrait" id={CAMPAIGN.cyber.portrait} className="col-start-1 col-end-9 row-start-3 row-end-13 md:col-start-5 md:col-end-10 md:row-start-1" />
-          <Frame k="product" id={CAMPAIGN.cyber.product} cap={false} className="col-start-9 col-end-13 row-start-3 row-end-6 md:col-start-10 md:row-start-1 md:row-end-5" />
-          <Frame k="detail" id={CAMPAIGN.cyber.detail} className="col-start-9 col-end-13 row-start-6 row-end-13 md:col-start-2 md:col-end-5 md:row-start-6" />
-          <Frame k="city" id={CAMPAIGN.cyber.city} className="hidden md:block md:col-start-11 md:col-end-13 md:row-start-6 md:row-end-13" />
-          <div className="hidden md:flex col-start-10 col-end-13 row-start-5 row-end-6 flex-col justify-center items-start gap-2 t-idx">
+          <h2 className="place t-campaign" style={pos(40, 106)}>
+            <L>Chapter 02</L>
+          </h2>
+          <div className="place flex flex-col items-start gap-1 t-idx" style={pos(238, 803)}>
             <L>One form. Two perspectives.</L>
             <button data-goto-scene="3" className="u-link">
               <L i>← 01 / Post-Apocalypse</L>
             </button>
             <L className="text-mute">Scroll ↓</L>
           </div>
-        </div>
-        <Reel ids={CAMPAIGN.cyber.reel} styles={CYBER_REEL}>
-          <L>02 / Cyberpunk — End</L>
-          <button data-goto-scene="5" className="u-link self-start">
-            <L i>Next — Archive →</L>
-          </button>
-        </Reel>
+          {/* Set over the photograph, as in the Figma frame: difference keeps it legible. */}
+          <div className="place flex flex-col items-start gap-3 t-idx text-white mix-blend-difference" style={pos(1057, 4949)}>
+            <L>02 / Cyberpunk — End</L>
+            <button data-goto-scene="5" className="u-link self-start">
+              <L i>Next — Archive →</L>
+            </button>
+          </div>
+        </Canvas>
         </div>
         </div>
         <ReelProgress />
