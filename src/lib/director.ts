@@ -154,7 +154,7 @@ export class Director {
     gsap.set(this.q("[data-header]"), { autoAlpha: 0 });
 
     this.film = new Film(this.q("[data-film]"), this.reduced, () => {
-      if (this.scene === 0 && !this.busy) this.goTo(1, { then: 2 });
+      if (this.scene === 0 && !this.busy) this.goTo(2);
     });
 
     this.applyRest(0);
@@ -349,51 +349,24 @@ export class Director {
     const header = this.logoHeader();
 
     switch (i) {
-      /* 00 → 01 : as the film ends, curves run in from the frame edges and become the
-         outlines of the logotype; the film gives way to white and the logotype fills in. */
+      /* 00 → 02 : the film dissolves straight into About, whose background is the same film
+         under a dark veil; organic curves run in from the edges and draw the logotype's outline
+         where it settles, then it fills in over the rule, copy and keyframe strip.
+         (01, the white VESPER scene, is no longer part of the flow: see goTo.) */
       case 0: {
-        const hero = this.logoHero();
-        const L = { l: hero.x, t: hero.y, w: hero.s * BASE, h: hero.s * BASE * LOGO_RATIO };
-        const { leads, outlines } = this.weave(L, "film");
-        const full = "inset(0% 0% 0% 0%)";
-        show(this.sceneEl(1), 0);
-        // The logotype sits above the prologue for the hand-over, then returns to its layer.
-        tl.fromTo(logo, { ...this.gs(hero), clipPath: full, opacity: 0, zIndex: 61 }, { ...this.gs(hero), clipPath: full, opacity: 0, zIndex: 61, duration: 0.01 }, 0);
-        linesOut(this.lines(0), 0, 0.04, 0.55);
-        tl.fromTo(leads, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, 0.1);
-        // Dash offsets are tweened as attributes: CSS px values would be rounded to whole pixels.
-        const dash = (v: number) => ({ attr: { "stroke-dashoffset": v } });
-        tl.fromTo(leads, dash(1), { ...dash(0), duration: 1.6, stagger: 0.07 }, 0.1);
-        tl.fromTo(this.q("[data-film]"), { autoAlpha: 1 }, { autoAlpha: 0, duration: 1.5, ease: "power2.inOut" }, 0.5);
-        tl.fromTo(this.q("[data-prologue-bg]"), { backgroundColor: "#000000" }, { backgroundColor: "#FFFFFF", duration: 1.5, ease: "power2.inOut" }, 0.5);
-        tl.fromTo(outlines, { ...dash(1), autoAlpha: 1 }, { ...dash(0), autoAlpha: 1, duration: 1.7 }, 1.25);
-        tl.fromTo(leads, dash(0), { ...dash(-1), duration: 1.2, stagger: 0.05, ease: IN, immediateRender: false }, 2.25);
-        tl.fromTo(logo, { opacity: 0 }, { opacity: 1, duration: 0.9, immediateRender: false }, 2.75);
-        tl.fromTo(outlines, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.6, immediateRender: false }, 3.2);
-        linesIn(this.lines(1), 3.0, 0.08);
-        show(this.sceneEl(0), 3.85, false);
-        tl.fromTo(logo, { zIndex: 61 }, { zIndex: 46, duration: 0.01, immediateRender: false }, 3.85);
-        break;
-      }
-
-      /* 01 → 02 : the hero logotype dissolves; organic curves run in from the edges and draw
-         its outline where it settles in About, then it fills in over the rule, copy and band. */
-      case 1: {
         const about = this.logoAbout();
         const L = { l: about.x, t: about.y, w: about.s * BASE, h: about.s * BASE * LOGO_RATIO };
         const { leads, outlines } = this.weave(L, "about");
         const dash = (v: number) => ({ attr: { "stroke-dashoffset": v } });
         const tiles = this.qa("[data-about-tile]");
 
-        show(this.sceneEl(2), 0.05);
+        show(this.sceneEl(2), 0);
         show(this.q("[data-header]"), 0);
-        tl.fromTo(this.q("[data-about-bg]"), { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power2.inOut" }, 0.05);
-        // On the dark About the logotype and header turn white.
-        tl.fromTo(this.q("[data-logo-light]"), { opacity: 0 }, { opacity: 1, duration: 0.01, immediateRender: false }, 0.55);
-        tl.fromTo(this.q("[data-header]"), { color: INK }, { color: "#ffffff", duration: 0.6 }, 0.4);
-        linesOut(this.lines(1), 0, 0.03, 0.55);
-        tl.fromTo(logo, { ...this.gs(this.logoHero()), opacity: 1 }, { ...this.gs(this.logoHero()), opacity: 0, duration: 0.5, ease: IN }, 0);
-        tl.fromTo(logo, this.gs(this.logoHero()), { ...this.gs(about), duration: 0.01, immediateRender: false }, 0.55);
+        tl.fromTo(this.sceneEl(0), { autoAlpha: 1 }, { autoAlpha: 0, duration: 1.3, ease: "power2.inOut" }, 0);
+        tl.fromTo(this.q("[data-about-bg]"), { opacity: 0 }, { opacity: 1, duration: 1.3, ease: "power2.inOut" }, 0);
+        tl.fromTo(logo, { ...this.gs(about), opacity: 0, zIndex: 46, clipPath: "inset(0% 0% 0% 0%)" }, { ...this.gs(about), opacity: 0, zIndex: 46, clipPath: "inset(0% 0% 0% 0%)", duration: 0.01 }, 0);
+        tl.fromTo(this.q("[data-logo-light]"), { opacity: 1 }, { opacity: 1, duration: 0.01 }, 0);
+        tl.fromTo(this.q("[data-header]"), { color: "#ffffff" }, { color: "#ffffff", duration: 0.01 }, 0);
         tl.fromTo(leads, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, 0.35);
         tl.fromTo(leads, dash(1), { ...dash(0), duration: 1.5, stagger: 0.07 }, 0.35);
         tl.fromTo(outlines, { ...dash(1), autoAlpha: 1 }, { ...dash(0), autoAlpha: 1, duration: 1.5 }, 1.2);
@@ -405,7 +378,12 @@ export class Director {
         tl.fromTo(this.q("[data-about-band]"), { yPercent: 100 }, { yPercent: 0, duration: 1.1, ease: OUT }, 2.6);
         tl.fromTo(tiles, { yPercent: 40, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.9, ease: OUT, stagger: { amount: 0.7 } }, 2.8);
         linesIn(this.qa("[data-nav-line]"), 2.6, 0.06, 0.9);
-        show(this.sceneEl(1), 1.0, false);
+        break;
+      }
+
+      /* 01 → 02 : a pass-through; 01 shares About's state. */
+      case 1: {
+        tl.to({}, { duration: 0.01 });
         break;
       }
 
@@ -605,7 +583,8 @@ export class Director {
       return;
     }
     if (i === S_ARCHIVE) this.ensureHandoffTile();
-    const tl = i === 0 ? this.build(0).progress(0) : this.build(i === S_ARCHIVE ? S_CYBER : i - 1).progress(1);
+    const prev = i === S_ARCHIVE ? S_CYBER : i <= 2 ? 0 : i - 1; // About's state comes from 00 → 02
+    const tl = i === 0 ? this.build(0).progress(0) : this.build(prev).progress(1);
     tl.kill();
     if (i > 0) this.settleVisibility(i);
   }
@@ -616,12 +595,15 @@ export class Director {
 
   goTo(target: number, opts: { speed?: number; then?: number } = {}) {
     target = Math.max(0, Math.min(LAST, target));
+    // 01 (the white VESPER scene) is skipped: the film runs straight into About.
+    if (target === 1) target = this.scene >= 2 ? 0 : 2;
     if (this.busy || this.archBusy || target === this.scene) return;
     if (this.focus.open) this.closeFocus(true);
 
     this.busy = true;
     const dir = target > this.scene ? 1 : -1;
-    const steps = Math.abs(target - this.scene);
+    const crosses1 = Math.min(target, this.scene) < 1 && Math.max(target, this.scene) > 1;
+    const steps = Math.abs(target - this.scene) - (crosses1 ? 1 : 0);
     let ts = (steps > 1 ? 1.5 + steps * 0.45 : 1) * (opts.speed ?? 1);
     if (this.reduced) ts *= 5;
     this.setNav(target);
@@ -668,6 +650,7 @@ export class Director {
 
   /** Guarantee layer visibility at rest (fast reversed chains can skip near-zero-length set tweens). */
   private settleVisibility(i: number) {
+    if (i === 1) i = 2; // 01 is a pass-through that shows About
     for (let k = 0; k <= LAST; k++) gsap.set(this.sceneEl(k), { autoAlpha: k === i ? 1 : 0 });
     gsap.set(this.q("[data-header]"), { autoAlpha: i >= 2 ? 1 : 0 });
     gsap.set(this.q("[data-flyer]"), { autoAlpha: 0 });
@@ -680,7 +663,7 @@ export class Director {
   private prepare(from: number, to: number) {
     const pair = Math.min(from, to);
     // About's background film runs whenever About is on screen, including its transitions.
-    if (from === 2 || to === 2) void this.q<HTMLVideoElement>("[data-about-video]")?.play().catch(() => {});
+    if (Math.max(from, to) >= 1 && Math.min(from, to) <= 2) void this.q<HTMLVideoElement>("[data-about-video]")?.play().catch(() => {});
     // Each campaign is entered/left at the reel end that faces the neighbouring scene:
     // About ↔ start of Post-Apocalypse, Post end ↔ Cyber start, Cyber end ↔ Archive.
     if (pair === 2) this.setTrack(S_POST, 0);
@@ -824,12 +807,21 @@ export class Director {
     const t = (v.currentTime / v.duration) * n; // position in frames
     const cur = Math.min(n - 1, Math.floor(t));
     gsap.set(strip, { x: this.m.W / 2 - (n + t) * step });
+    gsap.set(this.q("[data-about-progress]"), { scaleX: v.currentTime / v.duration });
+    const sec = Math.floor(v.currentTime);
+    if (sec !== this.stripSec) {
+      this.stripSec = sec;
+      const mmss = (x: number) => `${String(Math.floor(x / 60)).padStart(2, "0")}:${String(Math.floor(x % 60)).padStart(2, "0")}`;
+      this.q("[data-about-time]").textContent = mmss(sec);
+      this.q("[data-about-length]").textContent = mmss(v.duration);
+    }
     if (cur !== this.stripCur) {
       this.stripCur = cur;
       for (let k = 0; k < tiles.length; k++) tiles[k].classList.toggle("is-on", k % n === cur);
     }
   };
   private stripCur = -1;
+  private stripSec = -1;
 
   /** Lights the current scene in the header menu (01 belongs to the logotype, 00 to "Intro"). */
   private setNav(i: number) {
@@ -917,7 +909,7 @@ export class Director {
     this.listen(w, "keydown", (e: KeyboardEvent) => this.onKey(e));
 
     this.on("[data-restart]", () => this.goTo(0));
-    this.on("[data-home]", () => this.goTo(1));
+    this.on("[data-home]", () => this.goTo(2));
     this.qa("[data-goto-scene]").forEach((b) => this.listen(b, "click", () => this.goTo(Number(b.dataset.gotoScene))));
     this.qa("[data-nav-goto]").forEach((b) => this.listen(b, "click", () => this.goTo(Number(b.dataset.navGoto))));
     this.qa("[data-filter]").forEach((b) => this.listen(b, "click", () => this.setFilter(b.dataset.filter as Filter)));
@@ -1017,10 +1009,10 @@ export class Director {
         return;
       }
       this.prev();
-    } else if (k === "Home") this.goTo(1);
+    } else if (k === "Home") this.goTo(0);
     else if (k === "End") this.goTo(LAST);
     else if (/^[0-6]$/.test(k)) this.goTo(Number(k));
-    else if (k === "Enter" && this.scene === 0 && !onButton) this.goTo(1);
+    else if (k === "Enter" && this.scene === 0 && !onButton) this.goTo(2);
   }
 
   private onResize() {

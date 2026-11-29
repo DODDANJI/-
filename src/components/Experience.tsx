@@ -285,7 +285,7 @@ export default function Experience() {
 
         {/* Keyframes of the background film: the strip runs with playback, the current frame centred and lit. */}
         <div data-about-band className="absolute inset-x-0 bottom-0 h-[var(--band)] bg-black/30 overflow-hidden">
-          <div data-about-strip className="absolute left-0 top-[0.9svh] bottom-[0.9svh] flex gap-[6px] will-change-transform">
+          <div data-about-strip className="absolute left-0 top-[8px] bottom-[34px] flex gap-[5px] will-change-transform">
             {[0, 1, 2].flatMap((copy) =>
               FILM_KEYS.map((k, i) => (
                 <div key={`${copy}-${i}`} data-about-tile={i} className="key-frame h-full aspect-video shrink-0 overflow-hidden bg-white/5">
@@ -294,7 +294,15 @@ export default function Experience() {
               )),
             )}
           </div>
-          <div className="absolute left-1/2 top-0 bottom-0 w-px bg-white/80 pointer-events-none" aria-hidden="true" />
+          <div className="absolute left-1/2 top-0 bottom-[30px] w-px bg-white/80 pointer-events-none" aria-hidden="true" />
+          {/* Film timeline: elapsed, progress, length. */}
+          <div className="absolute inset-x-0 bottom-0 h-[30px] px-[var(--m)] flex items-center gap-4 t-cap text-white/80" aria-hidden="true">
+            <span data-about-time className="tabular-nums">00:00</span>
+            <span className="relative flex-1 h-px bg-white/20">
+              <span data-about-progress className="absolute inset-0 bg-white/80 origin-left" style={{ transform: "scaleX(0)" }} />
+            </span>
+            <span data-about-length className="tabular-nums text-white/50">00:00</span>
+          </div>
         </div>
       </section>
 

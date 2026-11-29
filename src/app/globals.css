@@ -423,7 +423,7 @@ button {
 }
 @media (min-width: 768px) {
   [data-scene="2"] {
-    --band: 17.5svh;
+    --band: max(104px, 12svh);
   }
   .t-about-ko {
     font-size: max(11px, 0.86vw);
