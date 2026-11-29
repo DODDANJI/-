@@ -261,3 +261,127 @@ a:focus-visible{outline:2px solid var(--cobalt);outline-offset:3px}
 /* ---------- pixel reveal: a band of square cells sweeps down and uncovers the image ---------- */
 canvas.reveal{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .hero canvas.reveal{z-index:0}
+
+/* =====================================================================
+   검정 챕터 (Cosmos 무드): 칠흑 바탕, 화면 밖으로 잘리는 큰 글자,
+   흩어진 썸네일, 반투명 카드 콜라주, 검정 위의 흰 스프레드.
+   아래 값만 바꿔도 분위기가 달라져요.
+   ===================================================================== */
+:root{
+  --night:#0B0B0B;                 /* 검정 챕터 바탕색 */
+  --night-ink:#F2F2F0;             /* 검정 챕터 글자색 */
+  --night-mute:#8E8E8E;            /* 검정 챕터 회색 글자 */
+  --lime:#C9FF3B;                  /* + 표시에만 쓰는 형광 연두 */
+  --split-size: 23vw;              /* LEANING / BODIES 글자 크기 */
+  --split-width: 130;              /* 글자 폭 (50 좁게 ~ 150 넓게) */
+  --scatter-height: 92vh;          /* 썸네일 인덱스 높이 */
+  --corner-num: 9vw;               /* 네 귀퉁이 숫자 크기 */
+  --collage-height: 120vh;         /* 콜라주 높이 */
+  --stretch-amount: .22;           /* 빠르게 스크롤할 때 사진이 옆으로 늘어나는 정도 */
+  --stretch-blur: 7px;             /* 그때 흐려지는 정도 */
+}
+
+/* 바탕 반전: js/main.js 가 검정 챕터에 들어오면 html 에 .dark 를 붙여요 */
+body{transition:background-color .9s cubic-bezier(.2,.7,.2,1),color .9s cubic-bezier(.2,.7,.2,1)}
+html.dark{--paper:var(--night);--ink:var(--night-ink);--mute:var(--night-mute);--rule:rgba(255,255,255,.16);scrollbar-color:var(--night-ink) var(--night);color-scheme:dark}
+
+.chapter{background:var(--night);margin-top:clamp(120px,14vw,240px);margin-inline:calc(50% - 50vw);padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));color:var(--night-ink);overflow:hidden}
+.chapter .cap span{color:var(--night-mute)}
+.chapter .util{color:inherit}
+
+/* 1. 잘리는 큰 제목 */
+.split{position:relative;padding-block:clamp(40px,6vw,100px)}
+.split-title{margin:0;font-family:var(--display);font-weight:800;text-transform:uppercase;line-height:.78;letter-spacing:-.03em;font-size:var(--split-size);font-variation-settings:"wdth" var(--split-width)}
+.split-title span{display:block;white-space:nowrap;will-change:transform}
+.split-title .w1{margin-left:-4vw}
+.split-title .w2{text-align:right;margin-right:-9vw}
+.split-cap{position:absolute;right:0;top:clamp(8px,2vw,32px);margin:0;display:grid;gap:2px;max-width:14em;mix-blend-mode:difference;color:#fff}
+.split-cap b{font-weight:600;text-transform:uppercase}
+.split-cap b::before{content:"+";color:var(--lime);margin-right:8px;font-weight:400}
+
+/* 2. 흩어진 썸네일 인덱스 */
+.scatter{position:relative;height:var(--scatter-height);min-height:560px;margin-top:clamp(40px,6vw,100px);border-block:1px solid rgba(255,255,255,.14);
+  /* 형광 연두 + 표시가 8칸 × 5줄로 깔려요 */
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cpath d='M60 55v10M55 60h10' stroke='%23C9FF3B' stroke-opacity='.6' stroke-width='1'/%3E%3C/svg%3E");
+  background-size:12.5% 20%;background-repeat:repeat}
+.scatter .num{position:absolute;font-family:var(--display);font-weight:300;font-variation-settings:"wdth" 100;font-size:clamp(56px,var(--corner-num),160px);line-height:.8;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--night-ink);pointer-events:none}
+.scatter .tl{left:0;top:18px}.scatter .tr{right:0;top:18px}
+.scatter .bl{left:0;bottom:18px}.scatter .br{right:0;bottom:18px}
+.scatter-note{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;text-align:center;text-transform:uppercase;font-weight:600}
+.scatter-note span{font-weight:400;text-transform:none;color:var(--night-mute)}
+.dots{list-style:none;margin:0;padding:0}
+.dots li{position:absolute;left:var(--x);top:var(--y);width:clamp(64px,var(--w),180px)}
+.dots a{display:block;outline-offset:4px}
+.dots img{width:100%;aspect-ratio:3/4;object-fit:cover;filter:grayscale(1) contrast(1.15);transition:filter .4s,transform .5s cubic-bezier(.2,.7,.2,1)}
+.dots a:hover img,.dots a:focus-visible img{filter:none;transform:scale(1.06)}
+.dots a::after{content:attr(data-title);display:block;margin-top:6px;font-family:var(--util);font-size:11px;line-height:1.3;color:var(--night-mute);opacity:0;transition:opacity .3s}
+.dots a:hover::after,.dots a:focus-visible::after{opacity:1}
+
+/* 커서를 따라다니는 큰 사진 */
+.peek{position:fixed;left:0;top:0;z-index:50;width:clamp(220px,24vw,380px);pointer-events:none;opacity:0;transform:translate3d(-999px,-999px,0);transition:opacity .25s}
+.peek.on{opacity:1}
+.peek img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+.peek-t{display:block;margin-top:8px;color:#fff;mix-blend-mode:difference;text-transform:uppercase;font-weight:600}
+
+/* 3. 반투명 카드 콜라주 */
+.collage{position:relative;height:var(--collage-height);min-height:620px;margin-top:clamp(80px,10vw,180px)}
+.collage-bg{position:absolute;inset:0 12% 0 12%;margin:0;overflow:hidden}
+.collage-bg img{width:100%;height:100%;object-fit:cover;filter:grayscale(.35) contrast(1.05)}
+.glass{position:absolute;padding:10px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);will-change:transform}
+.glass img{width:100%;aspect-ratio:3/4;object-fit:cover}
+.glass .cap{color:#fff;margin-top:10px}
+.glass .cap span{color:rgba(255,255,255,.7)}
+.g1{left:4%;top:14%;width:clamp(150px,17vw,280px)}
+.g2{right:6%;top:42%;width:clamp(130px,14vw,230px)}
+.g3{left:44%;bottom:8%;width:clamp(150px,13vw,220px)}
+
+/* 4. 검정 위의 흰 스프레드 */
+.sheets{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--col-gap);padding-block:clamp(100px,12vw,200px)}
+.sheet{background:#F4F3EF;color:#0B0B0B;padding:clamp(16px,2vw,32px);position:relative;min-height:clamp(420px,46vw,760px);display:flex;flex-direction:column}
+.sheet-type{grid-column:2/7;overflow:hidden}
+.sheet-photo{grid-column:7/12;margin-top:clamp(40px,8vw,140px)}
+.sheet-num{margin:0;font-family:var(--display);font-weight:300;font-size:clamp(80px,12vw,220px);line-height:.8;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.sheet-word{margin:auto 0 0 -.06em;font-family:var(--display);font-weight:800;text-transform:uppercase;font-variation-settings:"wdth" 150;font-size:clamp(64px,10vw,180px);line-height:.8;letter-spacing:-.03em;white-space:nowrap}
+.sheet-text{margin:24px 0 0;max-width:20em;font-size:var(--s3);line-height:1.6;font-weight:300}
+.sheet-foot{margin:16px 0 0;color:#6E6E6E}
+.sheet-photo .media{flex:1;min-height:0}
+.sheet-photo img{width:100%;height:100%;object-fit:cover}
+.sheet-photo .cap{color:#0B0B0B}
+.sheet-photo .cap span{color:#6E6E6E}
+
+/* 빠른 스크롤에 사진이 옆으로 늘어나며 흐려지는 효과 (--v 는 js/main.js 가 0~1 로 넣어요) */
+.stretch{overflow:hidden}
+.stretch img,.stretch canvas{transform:scaleX(calc(1 + var(--v,0) * var(--stretch-amount)));filter:blur(calc(var(--v,0) * var(--stretch-blur)))}
+.collage-bg.stretch img{filter:grayscale(.35) contrast(1.05) blur(calc(var(--v,0) * var(--stretch-blur)))}
+
+@media (max-width:1000px){
+  .sheet-type{grid-column:1/8}
+  .sheet-photo{grid-column:6/13;margin-top:-60px}
+  .collage-bg{inset:0}
+}
+@media (max-width:640px){
+  :root{--split-size:31vw;--scatter-height:auto}
+  .split-cap{position:static;transform:none;margin-top:24px}
+  .scatter{height:auto;padding:120px 0}
+  .scatter .num{font-size:64px}
+  .scatter-note{position:static;transform:none;margin:0 0 32px;text-align:left}
+  .dots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 16px}
+  .dots li{position:static;width:auto}
+  .dots li:nth-child(3n+2){transform:translateY(40px)}
+  .dots li:nth-child(3n){transform:translateY(-14px)}
+  .dots a::after{opacity:1}
+  .collage{height:auto;min-height:0;display:grid;gap:16px}
+  .collage-bg{position:relative;inset:auto;aspect-ratio:3/4}
+  .glass{position:relative;left:auto;right:auto;top:auto;bottom:auto;width:62%}
+  .g2{justify-self:end;margin-top:-40%}
+  .g3{width:48%;margin-left:20%}
+  .sheet-type,.sheet-photo{grid-column:1/13}
+  .sheet-photo{margin-top:16px}
+  .sheet{min-height:0}
+  .sheet-photo .media{aspect-ratio:4/5;flex:none}
+  .peek{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  body{transition:none}
+  .stretch img,.stretch canvas{transform:none;filter:none}
+}
