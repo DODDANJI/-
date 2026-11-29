@@ -889,8 +889,12 @@ export class Director {
   private centerRegion() {
     const S = this.q("[data-archive-scroll]");
     const x = this.region.w / 2 - S.clientWidth / 2;
-    const y = this.mode === "grid" ? -96 * Math.max(0.55, this.m.W / 1440) : this.region.h / 2 - S.clientHeight / 2;
+    const y = this.region.h / 2 - S.clientHeight / 2;
     this.cam = { x, y, tx: x, ty: y };
+    if (this.mode === "grid") {
+      const L = this.camLimits();
+      this.cam = { x: L.x, y: L.top, tx: L.x, ty: L.top };
+    }
     this.drag.vx = this.drag.vy = 0;
     this.applyCanvas();
   }
@@ -925,38 +929,69 @@ export class Director {
       const c = i % cols;
       const r = Math.floor(i / cols);
       const big = rnd(id, 3) > 0.86;
-      const w = (big ? 240 + rnd(id, 5) * 60 : 90 + rnd(id, 5) * 110) * k;
+      // Each frame stays inside its own cell (less a margin), so nothing overlaps.
+      const gap = 28 * k;
+      let w = (big ? 240 + rnd(id, 5) * 60 : 90 + rnd(id, 5) * 110) * k;
+      w = Math.min(w, cw - gap, (ch - gap - 40 * k) * ratio(id));
       const h = w / ratio(id);
-      const x = c * cw + rnd(id, 11) * Math.max(0, cw - w) * 0.9 + (r % 2) * cw * 0.35;
-      const y = r * ch + rnd(id, 13) * Math.max(0, ch - h) * 0.9;
+      const x = c * cw + rnd(id, 11) * Math.max(0, cw - gap - w);
+      const y = r * ch + rnd(id, 13) * Math.max(0, ch - gap - 40 * k - h);
       out.set(id, { x, y, w, h });
     });
     return { out, w: Math.max(cols * cw + cell, W + 2 * pad), h: Math.max(rows * ch + cell, H + 2 * pad), pad };
   }
 
-  /** Grid mode: a contact sheet, every frame fitted to the same cell, in archive order. */
+  /**
+   * Sorted mode: one long page read top to bottom. Each row holds one to three frames at
+   * free sizes, sides and heights; rows never share space, so nothing overlaps.
+   */
   private sheet(ids: string[]) {
     const W = this.m.W;
     const H = this.q("[data-archive-scroll]").clientHeight || this.m.H - this.m.hh;
     const k = Math.max(0.55, W / 1440);
-    const pad = 380 * k;
-    const gap = 28 * k;
-    const cell = 168 * k;
-    const imgH = cell * 1.22;
-    const rowH = imgH + 46 * k;
-    const cols = Math.max(2, Math.floor((W - 2 * this.m.margin + gap) / (cell + gap)));
-    const rows = Math.ceil(ids.length / cols);
+    const content = W - 2 * this.m.margin;
+    const gap = 36 * k;
+    const cap = 44 * k;
+    const rnd = (id: string, salt: number) => {
+      let h = 2166136261 ^ salt;
+      for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+      return ((h >>> 0) % 1000) / 1000;
+    };
     const out = new Map<string, { x: number; y: number; w: number; h: number }>();
-    ids.forEach((id, i) => {
-      const r = ratio(id);
-      const w = Math.min(cell, imgH * r);
-      const h = w / r;
-      const c = i % cols;
-      const row = Math.floor(i / cols);
-      out.set(id, { x: c * (cell + gap) + (cell - w) / 2, y: row * rowH + (imgH - h), w, h });
-    });
-    this.region = { w: cols * (cell + gap) - gap, h: rows * rowH };
-    return { out, w: Math.max(this.region.w + 2 * gap, W + 2 * pad), h: Math.max(this.region.h + rowH, H + 2 * pad), pad };
+    const PATTERN = [2, 3, 1, 2, 3, 2, 1, 3];
+    let y = 0;
+    let i = 0;
+    let row = 0;
+    while (i < ids.length) {
+      const n = Math.min(PATTERN[row % PATTERN.length], ids.length - i);
+      const group = ids.slice(i, i + n);
+      const share = n === 1 ? [0.24, 0.36] : n === 2 ? [0.16, 0.26] : [0.11, 0.18];
+      const ws = group.map((id) => {
+        let w = content * (share[0] + rnd(id, 21) * (share[1] - share[0]));
+        if (w / ratio(id) > H * 0.6) w = H * 0.6 * ratio(id); // tall frames stay within a screen
+        return w;
+      });
+      // Spread the leftover width into uneven gaps, so the row sits freely across the page.
+      const free = Math.max(0, content - ws.reduce((a, b) => a + b, 0) - gap * (n - 1));
+      const cuts = group.map((id) => 0.2 + rnd(id, 23));
+      cuts.push(0.2 + rnd(group[0], 29));
+      const sum = cuts.reduce((a, b) => a + b, 0);
+      let x = (free * cuts[0]) / sum;
+      let rowH = 0;
+      group.forEach((id, j) => {
+        const w = ws[j];
+        const h = w / ratio(id);
+        const dy = rnd(id, 31) * H * 0.16;
+        out.set(id, { x, y: y + dy, w, h });
+        rowH = Math.max(rowH, dy + h + cap);
+        x += w + gap + (free * cuts[j + 1]) / sum;
+      });
+      y += rowH + gap * 1.6;
+      i += n;
+      row += 1;
+    }
+    this.region = { w: content, h: y };
+    return { out, w: W, h: Math.max(y, H), pad: 0 };
   }
 
   private computeLayout() {
@@ -981,6 +1016,8 @@ export class Director {
       el.style.top = `${r2(p.y)}px`;
       el.style.width = `${r2(p.w)}px`;
     }
+    const hint = this.q("[data-archive-hint]");
+    if (hint) hint.textContent = this.mode === "grid" ? "Scroll to explore" : "Drag to explore";
     const count = this.q("[data-archive-count]");
     if (count) count.textContent = String(ids.length).padStart(2, "0");
     this.applyCanvas();
@@ -990,10 +1027,11 @@ export class Director {
   private applyCanvas() {
     const { w, h, pad } = this.plane;
     const mod = (v: number, m: number) => ((v % m) + m) % m;
+    const flat = this.mode === "grid"; // the sorted page has a top and a bottom: no wrapping
     this.place.forEach((p, id) => {
       const el = this.q(`[data-tile="${id}"]`);
-      const sx = mod(p.x - this.cam.x + pad, w) - pad;
-      const sy = mod(p.y - this.cam.y + pad, h) - pad;
+      const sx = flat ? p.x - this.cam.x : mod(p.x - this.cam.x + pad, w) - pad;
+      const sy = flat ? p.y - this.cam.y : mod(p.y - this.cam.y + pad, h) - pad;
       el.style.translate = `${r2(sx - p.x)}px ${r2(sy - p.y)}px`;
     });
   }
@@ -1006,7 +1044,28 @@ export class Director {
     const x = p.x + p.w / 2 - S.clientWidth * fx;
     const y = p.y + p.h / 2 - S.clientHeight * fy;
     this.cam = { x, y, tx: x, ty: y };
+    if (this.mode === "grid") {
+      const L = this.camLimits();
+      const cy = Math.max(L.top, Math.min(L.bottom, y));
+      this.cam = { x: L.x, y: cy, tx: L.x, ty: cy };
+    }
     this.applyCanvas();
+  }
+
+  /** Sorted mode scrolls vertically only, between the top of the page and its end. */
+  private camLimits() {
+    const S = this.q("[data-archive-scroll]");
+    const k = Math.max(0.55, this.m.W / 1440);
+    const top = -150 * k;
+    const bottom = Math.max(top, this.region.h - S.clientHeight + 190 * k);
+    return { x: -this.m.margin, top, bottom };
+  }
+  private clampCam() {
+    if (this.mode !== "grid") return;
+    const L = this.camLimits();
+    const c = this.cam;
+    c.tx = c.x = L.x;
+    c.ty = Math.max(L.top, Math.min(L.bottom, c.ty));
   }
 
   private canvasTick = () => {
@@ -1018,6 +1077,7 @@ export class Director {
       this.drag.vx *= 0.92;
       this.drag.vy *= 0.92;
     }
+    if (this.mode === "grid" && !this.archBusy) this.clampCam();
     const dx = c.tx - c.x;
     const dy = c.ty - c.y;
     if (Math.abs(dx) < 0.05 && Math.abs(dy) < 0.05) return;
@@ -1204,7 +1264,8 @@ export class Director {
       const t = e.target as Element | null;
       const view = !!t?.closest("[data-cframe], [data-tile], [data-about-tile]") && !this.lb.open && !this.focus.open;
       const canvas = !view && !!t?.closest("[data-canvas]") && !this.focus.open;
-      const label = this.drag.on ? "Drag" : view ? "View" : canvas ? "Drag" : "";
+      const pan = this.mode === "grid" ? "Scroll" : "Drag";
+      const label = this.drag.on ? pan : view ? "View" : canvas ? pan : "";
       if (c.dataset.label !== label) {
         c.dataset.label = label;
         (c.querySelector(".cursor-label") as HTMLElement).textContent = label;

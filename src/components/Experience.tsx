@@ -444,7 +444,7 @@ export default function Experience() {
           <div className="absolute left-[var(--m)] top-4 t-idx space-y-1">
             <L>N°003 / Archive</L>
             <L className="text-mute">
-              Drag to explore · <span data-archive-count>33</span> frames
+              <span data-archive-hint>Drag to explore</span> · <span data-archive-count>33</span> frames
             </L>
           </div>
           <div className="absolute right-[var(--m)] top-4 t-idx pointer-events-auto">
