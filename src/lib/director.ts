@@ -213,6 +213,15 @@ export class Director {
   private logoHero() {
     return this.logoFromRect(rectOf(this.q("[data-hero-slot]")));
   }
+  private logoAbout() {
+    return this.logoFromRect(rectOf(this.q("[data-about-slot]")));
+  }
+  /** Where the logotype rests while scene i is showing (index closed). */
+  private logoRest(i: number): XYS {
+    if (i === 2) return this.logoAbout();
+    if (i === LAST) return this.logoOutro();
+    return i <= 1 ? this.logoHero() : this.logoHeader();
+  }
   private logoOutro() {
     return this.logoFromRect(rectOf(this.q("[data-outro-slot]")));
   }
@@ -367,42 +376,27 @@ export class Director {
         break;
       }
 
-      /* 01 → 02 : the logotype docks in the header; the product image opens where it stood. */
+      /* 01 → 02 : the logotype rises from the centre and settles, full width, at the top of About. */
       case 1: {
-        const hero = this.logoHero();
-        const frame = this.q("[data-about-frame]");
-        const F = rectOf(frame);
-        const Lh = hero.s * BASE * LOGO_RATIO;
-        const top = Math.max(0, Math.min(1, (hero.y - F.t) / F.h)) * 100;
-        const bot = Math.max(0, Math.min(1, (F.t + F.h - (hero.y + Lh)) / F.h)) * 100;
-
         show(this.sceneEl(2), 0.05);
         show(this.q("[data-header]"), 0);
         linesOut(this.lines(1), 0, 0.03, 0.55);
-        tl.fromTo(logo, { ...this.gs(hero), clipPath: "inset(0% 0% 0% 0%)" }, { ...this.gs(header), clipPath: "inset(0% 0% 0% 0%)", duration: 1.3 }, 0);
-        tl.fromTo(frame, { clipPath: `inset(${top}% 0% ${bot}% 0%)` }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.3 }, 0.12);
-        tl.fromTo(this.q("[data-about-img]"), { scale: 1.32 }, { scale: 1, duration: 1.5 }, 0.12);
-        tl.fromTo(frame, { autoAlpha: 1 }, { autoAlpha: 1, duration: 0.01 }, 0);
+        tl.fromTo(logo, { ...this.gs(this.logoHero()), clipPath: "inset(0% 0% 0% 0%)" }, { ...this.gs(this.logoAbout()), clipPath: "inset(0% 0% 0% 0%)", duration: 1.3 }, 0);
         linesIn(this.lines(2), 0.55, 0.07);
         linesIn(this.qa("[data-header-label],[data-index-label]"), 0.7, 0.08, 0.9);
         show(this.sceneEl(1), 1.2, false);
         break;
       }
 
-      /* 02 → 03 : the About product image flies into its place in the Post-Apocalypse composition. */
+      /* 02 → 03 : the logotype docks in the header; the Post-Apocalypse composition opens beneath it. */
       case 2: {
-        const about = this.q("[data-about-frame]");
-        const product = this.frame(S_POST, "product");
-        const rest = this.frames(S_POST).filter((f) => f !== product);
+        const frames = this.frames(S_POST);
 
-        tl.fromTo(logo, this.gs(header), { ...this.gs(header), duration: 0.01 }, 0);
+        tl.fromTo(logo, this.gs(this.logoAbout()), { ...this.gs(header), duration: 1.3 }, 0);
         show(this.sceneEl(S_POST), 0);
         linesOut(this.lines(2), 0, 0.025, 0.6);
-        this.flight(tl, CAMPAIGN.post.product, rectOf(about), rectOf(product), 0.05, 1.3);
-        tl.fromTo(about, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.01, immediateRender: false }, 0.06);
-        tl.fromTo(product, { autoAlpha: 0, clipPath: "inset(0% 0% 0% 0%)" }, { autoAlpha: 1, clipPath: "inset(0% 0% 0% 0%)", duration: 0.01 }, 1.35);
-        tl.fromTo(rest, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.2, stagger: 0.12 }, 0.4);
-        tl.fromTo(rest.map((f) => f.querySelector("img")), { scale: 1.25 }, { scale: 1, duration: 1.5, stagger: 0.12 }, 0.4);
+        tl.fromTo(frames, { autoAlpha: 1, clipPath: "inset(100% 0% 0% 0%)" }, { autoAlpha: 1, clipPath: "inset(0% 0% 0% 0%)", duration: 1.2, stagger: 0.12 }, 0.35);
+        tl.fromTo(frames.map((f) => f.querySelector("img")), { scale: 1.25 }, { scale: 1, duration: 1.5, stagger: 0.12 }, 0.35);
         linesIn(this.lines(S_POST), 0.8, 0.08);
         show(this.sceneEl(2), 1.4, false);
         break;
@@ -659,7 +653,6 @@ export class Director {
     gsap.set(this.q("[data-header]"), { autoAlpha: i >= 2 ? 1 : 0 });
     gsap.set(this.q("[data-flyer]"), { autoAlpha: 0 });
     gsap.set(this.q("[data-glitch]"), { autoAlpha: 0 });
-    if (i === 2) gsap.set(this.q("[data-about-frame]"), { autoAlpha: 1 });
     if (i === S_POST) gsap.set(this.frame(S_POST, "product"), { autoAlpha: 1 });
     if (i === S_CYBER) gsap.set(this.frame(S_CYBER, "last"), { autoAlpha: 1 });
     if (i === 0) gsap.set(this.logo, { opacity: 0, zIndex: 61 });
@@ -888,13 +881,6 @@ export class Director {
 
     this.listen(w, "keydown", (e: KeyboardEvent) => this.onKey(e));
 
-    this.on("[data-enter]", () => this.goTo(1, { then: 2 }));
-    this.on("[data-skip]", () => this.goTo(1, { speed: 2.2, then: 2 }));
-    this.on("[data-sound]", (el) => {
-      const muted = this.film.toggleMute();
-      el.setAttribute("aria-pressed", String(!muted));
-      this.q("[data-sound-label]").textContent = muted ? "Sound off" : "Sound on";
-    });
     this.on("[data-restart]", () => this.goTo(0));
     this.on("[data-home]", () => this.goTo(1));
     this.on("[data-index-toggle]", () => (this.indexOpen ? this.closeIndex() : this.openIndex()));
@@ -1020,7 +1006,7 @@ export class Director {
     this.setTrack(S_POST, this.hx[S_POST]);
     this.setTrack(S_CYBER, this.hx[S_CYBER]);
     if (this.scene === S_ARCHIVE && W !== this.m.W) this.q("[data-archive-scroll]").scrollTop = 0;
-    if (this.indexOpen && this.scene === LAST) gsap.set(this.logo, this.gs(this.logoHeader()));
+    if (this.indexOpen && (this.scene === 2 || this.scene === LAST)) gsap.set(this.logo, this.gs(this.logoHeader()));
   }
 
   /* ---------------------------------------------------------------- */
@@ -1381,7 +1367,7 @@ export class Director {
     tl.add(() => void (this.busy = false), 0.9); // rows are usable while they settle
     tl.set(nav, { autoAlpha: 1 }, 0);
     tl.fromTo(nav, { clipPath: "inset(0% 0% 100% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.05 }, 0);
-    if (this.scene === LAST) tl.to(this.logo, { ...this.gs(this.logoHeader()), duration: 1.05 }, 0);
+    if (this.scene === 2 || this.scene === LAST) tl.to(this.logo, { ...this.gs(this.logoHeader()), duration: 1.05 }, 0);
     tl.fromTo(this.qa("[data-line]", nav), { yPercent: 110 }, { yPercent: 0, duration: 1, ease: OUT, stagger: 0.04 }, 0.35);
     tl.to(label, { yPercent: -110, duration: 0.3, ease: IN }, 0);
     tl.add(() => void (label.textContent = "Close (−)"), 0.3);
@@ -1408,7 +1394,7 @@ export class Director {
     if (this.reduced) tl.timeScale(5);
     tl.to(this.qa("[data-line]", nav), { yPercent: -110, duration: 0.45, ease: IN, stagger: 0.015, overwrite: "auto" }, 0);
     tl.to(nav, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.9 }, 0.2);
-    if (this.scene === LAST) tl.to(this.logo, { ...this.gs(this.logoOutro()), duration: 1.05 }, 0.15);
+    if (this.scene === 2 || this.scene === LAST) tl.to(this.logo, { ...this.gs(this.logoRest(this.scene)), duration: 1.05 }, 0.15);
     tl.to(label, { yPercent: -110, duration: 0.3, ease: IN }, 0);
     tl.add(() => void (label.textContent = "Index (+)"), 0.3);
     tl.fromTo(label, { yPercent: 110 }, { yPercent: 0, duration: 0.6, ease: OUT, immediateRender: false }, 0.32);

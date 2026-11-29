@@ -195,14 +195,16 @@ export default function Experience() {
       {/* 02 — ABOUT                                                    */}
       {/* ============================================================ */}
       <section data-scene="2" className="scene" aria-label="About VESPER">
-        <div className="absolute inset-0 grid12 gap-y-6 pt-[calc(var(--hh)+16px)] md:pt-[calc(var(--hh)+20px)] pb-[var(--m)] grid-rows-[34svh_minmax(0,1fr)] md:grid-rows-1">
-          <div data-about-frame className="relative overflow-hidden col-span-12 md:col-span-5 bg-tint">
-            <img data-about-img src={src("v06")} alt="VESPER silver frame resting on desert sandstone" className="absolute inset-0 w-full h-full object-cover" />
-          </div>
+        <div className="absolute inset-0 grid12 gap-y-8 pt-[calc(var(--hh)+24px)] md:pt-[calc(var(--hh)+40px)] pb-[var(--m)] grid-rows-[auto_minmax(0,1fr)]">
+          {/* The logotype docks here, full width, in place of a product image. */}
+          <div data-about-slot className="col-span-12" style={{ aspectRatio: "4300 / 664" }} />
 
-          <div data-scroll className="col-span-12 md:col-start-7 md:col-span-6 min-h-0 overflow-y-auto md:overflow-visible flex flex-col justify-between gap-10">
-            <div>
-              <div className="flex justify-between items-start t-cap">
+          <div
+            data-scroll
+            className="col-span-12 self-end max-h-full min-h-0 overflow-y-auto md:overflow-visible grid grid-cols-1 md:grid-cols-12 gap-x-[var(--g)] gap-y-8 border-t border-line pt-5"
+          >
+            <div className="md:col-span-6">
+              <div className="flex justify-between items-start t-cap md:pr-[var(--g)]">
                 <L>Form / Material / Continuity</L>
                 <L className="text-mute">(02)</L>
               </div>
@@ -212,8 +214,8 @@ export default function Experience() {
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-[var(--g)] gap-y-8 border-t border-line pt-5">
-              <div className="space-y-4 t-body">
+            <div className="md:col-span-6 grid grid-cols-1 md:grid-cols-2 gap-x-[var(--g)] gap-y-8">
+              <div className="space-y-4 t-body text-mute">
                 <L className="t-cap text-mute">EN</L>
                 <L>
                   <p className="pb-3">
@@ -228,7 +230,7 @@ export default function Experience() {
                   </p>
                 </L>
               </div>
-              <div className="space-y-4 t-ko" lang="ko">
+              <div className="space-y-4 t-ko text-mute" lang="ko">
                 <L className="t-cap text-mute">KR</L>
                 <L>
                   <p className="pb-3">
@@ -512,35 +514,6 @@ export default function Experience() {
             ))}
           </g>
         </svg>
-
-        <div className="absolute inset-0 text-white flex flex-col justify-between p-[var(--m)]">
-          <div className="flex justify-between items-start t-idx">
-            <div>
-              <L>AGORA / 2026</L>
-              {!PROLOGUE_FILM && (
-                <L className="t-cap opacity-70 mt-2">Placeholder film — opening film not supplied</L>
-              )}
-            </div>
-            <button data-sound className="u-link t-idx" aria-pressed="false">
-              <L i>
-                <span data-sound-label>Sound off</span>
-              </L>
-            </button>
-          </div>
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
-            <p className="t-h1">
-              <L>Beyond the familiar.</L>
-            </p>
-            <div className="flex items-end gap-8">
-              <button data-enter className="t-nav u-link">
-                <L i>Enter experience →</L>
-              </button>
-              <button data-skip className="t-idx u-link opacity-70">
-                <L i>Skip intro</L>
-              </button>
-            </div>
-          </div>
-        </div>
       </section>
 
       {/* ============================================================ */}
