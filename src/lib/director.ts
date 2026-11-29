@@ -832,7 +832,11 @@ export class Director {
   /* Chapters: images rise into view as the reel scrolls               */
   /* ---------------------------------------------------------------- */
 
-  /** Off-screen images wait masked and slightly enlarged until they scroll into view. */
+  /**
+   * Off-screen images wait closed, like a lens: a slit of nothing, out of focus. When they
+   * scroll into view the slit opens across, the lens opens up to the full frame, focus pulls
+   * in and a band of amber light crosses the glass (the gradient lens).
+   */
   private armReveals(i: number) {
     if (this.reduced) return;
     const H = this.m.H;
@@ -840,22 +844,31 @@ export class Director {
       const r = f.getBoundingClientRect();
       if (r.top < H && r.bottom > this.m.hh) return; // already on screen
       const img = f.querySelector("[data-cimg]") as HTMLElement;
-      const below = r.top >= H;
-      gsap.set(img, { clipPath: below ? "inset(100% 0% 0% 0%)" : "inset(0% 0% 100% 0%)", scale: 1.18, yPercent: below ? 6 : -6 });
-      gsap.set(f, { backgroundColor: "transparent" }); // no empty grey box before the image rises
+      gsap.set(img, { clipPath: "ellipse(0% 0% at 50% 50%)", scale: 1.16, filter: "blur(14px)" });
+      gsap.set(f, { backgroundColor: "transparent", "--sheen": "-60%" }); // no empty grey box before the lens opens
       f.dataset.pending = "";
     });
   }
   private revealTick = () => {
-    if (!this.isCampaign() || this.busy) return;
+    if (!this.isCampaign()) return;
     const H = this.m.H;
-    this.qa("[data-cframe][data-pending]", this.sceneEl(this.scene)).forEach((f) => {
+    const frames = this.qa("[data-cframe]", this.sceneEl(this.scene));
+    for (const f of frames) {
       const r = f.getBoundingClientRect();
-      if (r.top > H * 0.92 || r.bottom < H * 0.08) return;
+      if (r.bottom < 0 || r.top > H) continue;
+      // Depth: each image drifts inside its frame as it travels through the viewport.
+      const p = (r.top + r.height / 2 - H / 2) / H;
+      (f.querySelector("[data-cimg]") as HTMLElement).style.translate = `0 ${(-p * 5).toFixed(2)}%`;
+      if (!("pending" in f.dataset) || this.busy || r.top > H * 0.9 || r.bottom < H * 0.1) continue;
       delete f.dataset.pending;
-      gsap.set(f, { clearProps: "backgroundColor" });
-      gsap.to(f.querySelector("[data-cimg]"), { clipPath: "inset(0% 0% 0% 0%)", scale: 1, yPercent: 0, duration: 1.3, ease: EASE, overwrite: true });
-    });
+      const img = f.querySelector("[data-cimg]") as HTMLElement;
+      const tl = gsap.timeline({ onComplete: () => void gsap.set([img, f], { clearProps: "clipPath,filter,backgroundColor" }) });
+      tl.to(img, { clipPath: "ellipse(70% 3% at 50% 50%)", duration: 0.5, ease: "power3.out" }, 0);
+      tl.to(img, { clipPath: "ellipse(80% 80% at 50% 50%)", duration: 1.1, ease: EASE }, 0.38);
+      tl.to(img, { filter: "blur(0px)", duration: 1.3, ease: "power2.out" }, 0.25);
+      tl.to(img, { scale: 1, duration: 1.7, ease: EASE }, 0);
+      tl.fromTo(f, { "--sheen": "-60%" }, { "--sheen": "160%", duration: 1.5, ease: "power2.inOut" }, 0.55);
+    }
   };
 
   /* ---------------------------------------------------------------- */

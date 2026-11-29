@@ -564,3 +564,23 @@ html.has-cursor * {
 [data-cframe] {
   cursor: pointer;
 }
+
+/* Chapter images: room for the scroll drift, and the light band that crosses the
+   glass as an image opens (moved by --sheen). */
+[data-scene="3"] [data-cimg],
+[data-scene="4"] [data-cimg] {
+  scale: 1.08;
+}
+[data-cframe]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent calc(var(--sheen, -60%) - 22%),
+    rgba(255, 214, 170, 0.55) var(--sheen, -60%),
+    transparent calc(var(--sheen, -60%) + 22%)
+  );
+  mix-blend-mode: soft-light;
+}
