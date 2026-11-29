@@ -189,22 +189,22 @@ button {
   display: none;
 }
 
-/* Persistent logotype. Base box is 1000px wide; position and size come from transforms. */
+/* Persistent logotype. Position comes from a translate; size from its width (never a scale,
+   so the vector is redrawn crisp at every size instead of a stretched bitmap). */
 .logo {
   position: absolute;
   left: 0;
   top: 0;
   width: 1000px;
-  height: calc(1000px * 664 / 4300);
+  aspect-ratio: 4300 / 664;
   transform-origin: 0 0;
   z-index: 46;
   pointer-events: none;
-  will-change: transform;
 }
 .logo svg {
   display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
 }
 .logo-sheen {
   position: absolute;

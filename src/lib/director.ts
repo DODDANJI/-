@@ -221,8 +221,9 @@ export class Director {
     const h = w * LOGO_RATIO;
     return { x: this.m.margin, y: (this.m.hh - h) / 2, s: w / BASE };
   }
+  /** Size by width, not scale: a scaled layer is rasterised once and stretched, which blurs/breaks the vector logotype. */
   private gs(v: XYS) {
-    return { x: v.x, y: v.y, scale: v.s };
+    return { x: v.x, y: v.y, width: v.s * BASE };
   }
 
   /**
