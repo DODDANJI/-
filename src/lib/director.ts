@@ -26,7 +26,8 @@ const EASE = "vesper";
 const OUT = "expo.out";
 const IN = "power3.in";
 const BASE = 1000;
-const LAST = 6;
+const LAST = 7;
+const S_OUTRO = 6;
 const INK = "#191919";
 const S_POST = 3;
 const S_CYBER = 4;
@@ -227,7 +228,7 @@ export class Director {
   /** Where the logotype rests while scene i is showing (index closed). */
   private logoRest(i: number): XYS {
     if (i === 2) return this.logoAbout();
-    if (i === LAST) return this.logoOutro();
+    if (i === S_OUTRO) return this.logoOutro();
     return i <= 1 ? this.logoHero() : this.logoHeader();
   }
   private logoOutro() {
@@ -453,7 +454,7 @@ export class Director {
         });
         const hidden = tiles.filter((t) => !vis.includes(t));
 
-        show(this.sceneEl(LAST), 0);
+        show(this.sceneEl(S_OUTRO), 0);
         if (vis.length)
           tl.fromTo(
             inner(vis),
@@ -464,8 +465,34 @@ export class Director {
         if (hidden.length) tl.fromTo(inner(hidden), { clipPath: "inset(0% 0% 0% 0%)", y: 0 }, { clipPath: "inset(0% 0% 100% 0%)", y: 0, duration: 0.01 }, 0);
         linesOut(this.qa("[data-archive-head] [data-line]"), 0, 0.02, 0.5);
         tl.fromTo(logo, this.gs(header), { ...this.gs(this.logoOutro()), duration: 1.4 }, 0.3);
-        linesIn(this.lines(LAST), 0.95, 0.08);
+        linesIn(this.lines(S_OUTRO), 0.95, 0.08);
         show(this.sceneEl(S_ARCHIVE), 1.25, false);
+        break;
+      }
+
+      /* 06 → 07 : the logotype docks in the header; a fluid line runs through the five
+         stages of the process and each stage appears as the line reaches it. */
+      case S_OUTRO: {
+        const sec = this.sceneEl(LAST);
+        const path = this.layoutProcessLine();
+        const steps = this.qa("[data-step]", sec);
+        const stepLines = new Set(steps.flatMap((st) => this.qa("[data-line]", st)));
+        const headLines = this.lines(LAST).filter((l) => !stepLines.has(l));
+        const dash = (v: number) => ({ attr: { "stroke-dashoffset": v } });
+
+        show(sec, 0.15);
+        linesOut(this.lines(S_OUTRO), 0, 0.03, 0.55);
+        tl.fromTo(logo, this.gs(this.logoOutro()), { ...this.gs(header), duration: 1.2 }, 0);
+        linesIn(headLines, 0.45, 0.06);
+        if (path) tl.fromTo(path, dash(1), { ...dash(0), duration: 2.4, ease: "power2.inOut" }, 0.6);
+        steps.forEach((st, k) => {
+          const at = 0.75 + k * 0.42;
+          tl.fromTo(st.querySelector("[data-node]"), { scale: 0 }, { scale: 1, duration: 0.5, ease: "back.out(2)" }, at);
+          linesIn(this.qa("[data-line]", st), at + 0.05, 0.05, 0.8);
+          tl.fromTo(this.qa("[data-chip]", st), { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.05 }, at + 0.15);
+          tl.fromTo(st.querySelector("[data-step-img]"), { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.0 }, at + 0.2);
+        });
+        show(this.sceneEl(S_OUTRO), 1.0, false);
         break;
       }
     }
@@ -1276,6 +1303,31 @@ export class Director {
     this.listen(document.documentElement, "pointerleave", () => gsap.set(c, { opacity: 0 }));
     this.listen(w, "pointerdown", () => c.classList.add("is-down"));
     this.listen(w, "pointerup", () => c.classList.remove("is-down"));
+  }
+
+  /** A fluid curve through the stage nodes, from the left edge to the right edge of the flow. */
+  private layoutProcessLine() {
+    const box = this.q("[data-process]");
+    const svg = box?.querySelector("[data-process-line]") as SVGSVGElement | null;
+    const path = svg?.querySelector("path") as SVGPathElement | null;
+    if (!box || !svg || !path) return null;
+    const B = box.getBoundingClientRect();
+    const pts = this.qa("[data-node]", box).map((n) => {
+      const r = n.getBoundingClientRect();
+      return { x: r.left + r.width / 2 - B.left, y: r.top + r.height / 2 - B.top };
+    });
+    if (!pts.length) return null;
+    const all = [{ x: -this.m.margin, y: pts[0].y }, ...pts, { x: B.width + this.m.margin, y: pts[0].y }];
+    let d = `M${r2(all[0].x)} ${r2(all[0].y)}`;
+    for (let i = 1; i < all.length; i++) {
+      const a = all[i - 1];
+      const b = all[i];
+      const lift = (i % 2 ? -1 : 1) * 26; // the line swells between stages, like the logotype's curves
+      const dx = (b.x - a.x) / 2;
+      d += `C${r2(a.x + dx)} ${r2(a.y + lift)} ${r2(b.x - dx)} ${r2(b.y + lift)} ${r2(b.x)} ${r2(b.y)}`;
+    }
+    path.setAttribute("d", d);
+    return path;
   }
 
   /** Lights the current scene in the header menu (01 belongs to the logotype, 00 to "Intro"). */

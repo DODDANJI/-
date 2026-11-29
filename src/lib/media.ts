@@ -117,6 +117,7 @@ export const SCENES = [
   { name: "Cyberpunk", note: "02 / Campaign", preview: "v26" },
   { name: "Archive", note: "Form, detail and visual identity", preview: "v07" },
   { name: "Outro", note: "Beyond the way we see", preview: "v28" },
+  { name: "Process", note: "From prompt to page", preview: "v07" },
 ];
 
 /* ------------------------------------------------------------------ */

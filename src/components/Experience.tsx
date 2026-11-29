@@ -22,6 +22,55 @@ import {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
+/** The making of VESPER: five stages, left to right. Images are outputs of each stage. */
+const PROCESS = [
+  {
+    n: "01",
+    stage: "Concept",
+    ko: "기획",
+    tools: ["Brief", "Moodboard"],
+    imgs: [src("v13", "md"), src("v26", "md")],
+    text: "One silver frame, two worlds. A brief and a moodboard set the desert and the neon city.",
+    out: "Brief",
+  },
+  {
+    n: "02",
+    stage: "Image",
+    ko: "이미지",
+    tools: ["ChatGPT Image", "Krea"],
+    imgs: [src("v07", "md"), src("v18", "md")],
+    text: "Product renders and model portraits, generated and refined so the frame stays true in both worlds.",
+    out: "Stills",
+  },
+  {
+    n: "03",
+    stage: "Film",
+    ko: "영상",
+    tools: ["Seedance"],
+    imgs: [FILM_KEYS[5], FILM_KEYS[18]],
+    text: "Stills set in motion: the opening film and the Cyberpunk trailer.",
+    out: "Films",
+  },
+  {
+    n: "04",
+    stage: "Design",
+    ko: "디자인",
+    tools: ["Figma"],
+    imgs: ["/process/design.jpg"],
+    text: "Logotype, type, layouts and every scene composed as frames.",
+    out: "Frames",
+  },
+  {
+    n: "05",
+    stage: "Web",
+    ko: "웹",
+    tools: ["Claude Code", "Next.js", "GSAP"],
+    imgs: ["/process/web.jpg"],
+    text: "Built with Claude as an interactive site — scenes, transitions, the archive canvas — and synced back to Figma.",
+    out: "",
+  },
+];
+
 /** Header clocks: the desert and the neon city. */
 const CLOCKS = [
   { city: "Seoul", coord: "37.56°N 126.97°E", tz: "Asia/Seoul", label: "KST" },
@@ -29,7 +78,7 @@ const CLOCKS = [
 ];
 
 /** Scenes listed in the header (01, the logotype, is the VESPER mark on the left). */
-const NAV = [0, 2, 3, 4, 5, 6];
+const NAV = [0, 2, 3, 4, 5, 6, 7];
 
 /** Each closed contour of the logotype (all commands are absolute, so splitting at M is exact). */
 const WEAVE_CONTOURS = LOGO_PATHS.flatMap((d) => d.split(/(?=M)/));
@@ -573,6 +622,72 @@ export default function Experience() {
                 <L i>Back to beginning ↺</L>
               </button>
             </span>
+          </div>
+        </div>
+      </section>
+
+      {/* ============================================================ */}
+      {/* 07 — PROCESS                                                  */}
+      {/* ============================================================ */}
+      <section data-scene="7" className="scene" aria-label="Process">
+        <div className="absolute inset-0 flex flex-col pt-[calc(var(--hh)+20px)] pb-[var(--m)] px-[var(--m)]">
+          <div className="flex items-end justify-between gap-10">
+            <div>
+              <div className="t-idx">
+                <L>N°004 / Process</L>
+              </div>
+              <h2 className="t-h1 mt-3">
+                <L>From prompt to page.</L>
+              </h2>
+            </div>
+            <p className="t-body text-mute max-w-[26rem]">
+              <L>How VESPER was made: five stages, from a brief to a working site, with AI at every step.</L>
+            </p>
+          </div>
+
+          {/* The flow: a fluid line runs through every stage. */}
+          <div data-process className="relative flex-1 min-h-0 mt-[5svh]">
+            <svg data-process-line className="absolute inset-0 w-full h-full overflow-visible pointer-events-none" aria-hidden="true">
+              <path fill="none" stroke="currentColor" strokeWidth="1" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1} />
+            </svg>
+            <ol className="relative h-full grid grid-cols-5 gap-[var(--g)]">
+              {PROCESS.map((p) => (
+                <li key={p.n} data-step className="relative flex flex-col min-h-0">
+                  <span data-node className="process-node" />
+                  <div className="flex items-baseline justify-between t-idx mt-6">
+                    <L>{p.n}</L>
+                    {p.out && <L className="text-mute">{p.out} →</L>}
+                  </div>
+                  <h3 className="t-h3 mt-2">
+                    <L>
+                      {p.stage} <span className="text-mute">{p.ko}</span>
+                    </L>
+                  </h3>
+                  <div className="flex flex-wrap gap-1.5 mt-3">
+                    {p.tools.map((t) => (
+                      <span key={t} data-chip className="process-chip">
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                  <div data-step-img className="relative mt-4 flex-1 min-h-0 flex gap-1.5 overflow-hidden">
+                    {p.imgs.map((im) => (
+                      <img key={im} src={im} alt="" className="min-w-0 flex-1 h-full object-cover bg-tint" draggable={false} />
+                    ))}
+                  </div>
+                  <p className="t-body text-[14px] leading-[1.45] mt-4 max-w-[22rem]">
+                    <L>{p.text}</L>
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </div>
+
+          <div className="flex justify-between items-end mt-6 border-t border-line pt-4 t-idx">
+            <L>Image · Film · Design · Web — AGORA 2026</L>
+            <button data-goto-scene="6" className="u-link">
+              <L i>← Outro</L>
+            </button>
           </div>
         </div>
       </section>

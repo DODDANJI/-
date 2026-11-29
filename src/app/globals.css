@@ -772,3 +772,27 @@ html.has-cursor * {
 [data-canvas].is-grid {
   cursor: default;
 }
+
+/* Process: stage nodes on the line, and tool chips. */
+.process-node {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-ink);
+  transform: translate(-1px, -4px);
+}
+.process-chip {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 4px 8px 3px;
+  border: 1px solid var(--color-line);
+  border-radius: 999px;
+}
+[data-process-line] {
+  color: var(--color-ink);
+}
