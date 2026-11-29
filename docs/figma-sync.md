@@ -8,8 +8,8 @@ there and applied back to the code.
 
 | Frame | Node | Size | Code |
 | --- | --- | --- | --- |
-| 02 About | `2789:810` | 1440 × 900 | `Experience.tsx` scene 2, `director.ts` case 1 |
-| 03 Post-Apocalypse | `2790:810` | 1440 × 4952 (composition + vertical reel) | scene 3, `POST_REEL` |
+| 02 About | `2796:810` | 1440 × 900 (film frame at 0:09 behind a 60% veil) | `Experience.tsx` scene 2, `director.ts` case 0 |
+| 03 Post-Apocalypse | `2790:810` | 1440 × 4952 (free canvas) | scene 3, `POST_CANVAS` |
 | 04 Cyberpunk | `2790:831` | 1440 × 3834 (composition + vertical reel) | scene 4, `CYBER_REEL` |
 | 05 Archive | `2791:810` | 1440 × 4449 (grid mode) | scene 5, `masonry()` |
 | 06 Outro | `2790:852` | 1440 × 900 | scene 6 |
@@ -23,6 +23,8 @@ measurements as editable layers.
 - Archive tiles are auto-layout frames `Tile / <id>` (image + caption row).
 - Text uses Inter / IBM Plex Mono as on the site; Korean is set in Noto Sans KR
   in Figma (the site uses Pretendard, which the Figma file does not have).
+- The header is the scene menu (`Nav / <scene>` layers); the current scene is at full
+  opacity, the others at 45%. About's keyframes are `key/kNN` (public/film/keys).
 - The archive frame shows grid mode only; editorial mode is generated in code.
 - Campaign frames show the whole reel unrolled; on the site it scrolls inside
   one viewport under a fixed header.
