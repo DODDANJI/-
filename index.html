@@ -63,7 +63,7 @@
     <!-- installation view -->
     <section class="grid spread" id="s-room" aria-label="전시 전경">
       <figure class="room">
-        <div class="media"><img data-reveal src="img/room.jpg" width="1800" height="1125" alt="흰 벽의 전시장. 왼쪽에 검은 펠트 판이 벽에 비스듬히 기대어 있고, 오른쪽 벽에 코발트색 정사각 캔버스, 바닥에 흰 좌대가 놓여 있다">
+        <div class="media stretch"><img data-reveal src="img/room.jpg" width="1800" height="1125" alt="흰 벽의 전시장. 왼쪽에 검은 펠트 판이 벽에 비스듬히 기대어 있고, 오른쪽 벽에 코발트색 정사각 캔버스, 바닥에 흰 좌대가 놓여 있다">
           <div class="tc" aria-hidden="true"><span>A001_C022</span><span>00:00:31:12</span><span>설치 전경, 제2전시실</span><span>25 fps</span></div></div>
       </figure>
       <div class="label">
@@ -99,6 +99,76 @@
       </aside>
     </section>
 
+    <!-- ===================================================================
+         검정 챕터: 스크롤해서 이 구간에 들어오면 페이지 바탕이 검정으로 바뀌어요.
+         사진을 바꾸려면 img/ 폴더에 넣고 src="img/파일이름.jpg" 만 고치면 돼요.
+         =================================================================== -->
+    <section class="chapter" id="s-chapter" aria-labelledby="chapter-title">
+
+      <!-- 1. 화면 밖으로 잘리는 큰 제목. 스크롤하면 두 단어가 서로 반대로 흘러요 -->
+      <div class="split">
+        <h2 class="split-title" id="chapter-title">
+          <span class="w1" data-drift="-1">Leaning</span>
+          <span class="w2" data-drift="1">Bodies</span>
+        </h2>
+        <p class="split-cap util"><b>챕터 02</b><span>기대어 선 몸들</span><span>룩 24벌, 셔터 2초</span></p>
+      </div>
+
+      <!-- 2. 흩어진 썸네일 인덱스. 마우스를 올리면 커서 옆에 큰 사진이 떠요.
+           --x, --y 는 위치(%), --w 는 썸네일 너비예요. -->
+      <div class="scatter" id="index" aria-label="룩 인덱스">
+        <span class="num tl" data-count="20">20</span>
+        <span class="num tr" data-count="26">26</span>
+        <span class="num bl">—<span data-count="20">20</span></span>
+        <span class="num br" data-count="27">27</span>
+        <p class="scatter-note util">룩 인덱스 01—24<br><span>사진 위에 마우스를 올려보세요</span></p>
+        <ul class="dots">
+          <li style="--x:9%;--y:16%;--w:7vw"><a href="#s-show" data-title="룩 01, 펠트 코트"><img src="img/look.jpg" alt="룩 01, 펠트 코트"></a></li>
+          <li style="--x:31%;--y:8%;--w:10vw"><a href="#s-show" data-title="룩 03, 실크 드레이프"><img src="img/silk.jpg" alt="룩 03, 실크 드레이프"></a></li>
+          <li style="--x:44%;--y:9%;--w:8vw"><a href="#s-show" data-title="룩 05, 2초 노출"><img src="img/blur.jpg" alt="룩 05, 2초 노출"></a></li>
+          <li style="--x:22%;--y:62%;--w:9vw"><a href="#s-show" data-title="룩 08, 니트 레이어"><img src="img/knit.jpg" alt="룩 08, 니트 레이어"></a></li>
+          <li style="--x:74%;--y:58%;--w:9vw"><a href="#s-show" data-title="설치 전경, 제2전시실"><img src="img/room.jpg" alt="설치 전경, 제2전시실"></a></li>
+          <li style="--x:66%;--y:20%;--w:6vw"><a href="#s-show" data-title="룩 14, 커버"><img src="img/hero.jpg" alt="룩 14, 커버"></a></li>
+          <li style="--x:50%;--y:70%;--w:6vw"><a href="#s-show" data-title="룩 19, 흐려진 코트"><img src="img/look.jpg" alt="룩 19, 흐려진 코트"></a></li>
+          <li style="--x:85%;--y:30%;--w:7vw"><a href="#s-show" data-title="룩 22, 새틴 디테일"><img src="img/silk.jpg" alt="룩 22, 새틴 디테일"></a></li>
+        </ul>
+      </div>
+
+      <!-- 3. 콜라주: 큰 사진 위에 반투명 카드가 각자 다른 속도로 떠 있어요.
+           data-speed 숫자가 클수록 스크롤할 때 더 많이 움직여요. -->
+      <div class="collage">
+        <figure class="collage-bg stretch"><img src="img/blur.jpg" alt="장노출로 흐려진 인물 여러 명이 어두운 방을 가로지른다"></figure>
+        <div class="glass g1" data-speed="0.18">
+          <img src="img/look.jpg" alt="">
+          <p class="cap"><span class="ttl"><b>2초 동안의 초상</b></span><span>필름 사진 41점 중</span></p>
+        </div>
+        <div class="glass g2" data-speed="-0.12">
+          <img src="img/knit.jpg" alt="">
+          <p class="cap"><span class="ttl"><b>손의 온도</b></span><span>울 펠트, 손뜨개</span></p>
+        </div>
+        <div class="glass g3" data-speed="0.3">
+          <p class="cap"><span class="ttl"><b>A001_C044</b></span><span>00:02:10:00</span><span>마지막 컷</span></p>
+        </div>
+      </div>
+
+      <!-- 4. 검정 위에 펼친 매거진 스프레드 두 장 -->
+      <div class="sheets">
+        <article class="sheet sheet-type">
+          <p class="sheet-num" data-count="24">24</p>
+          <p class="sheet-word">Looks</p>
+          <p class="sheet-text">스물네 벌의 옷은 걷지 않고 기대었다. 우리는 셔터를 2초 동안 열어 두고, 몸이 사라진 자리에 남는 색만 받아 적었다.</p>
+          <p class="util mute sheet-foot">아고라 제7호, 34—41쪽</p>
+        </article>
+        <article class="sheet sheet-photo">
+          <div class="media stretch"><img src="img/room.jpg" alt="흰 벽의 전시장에 펠트 판과 코발트 캔버스가 놓여 있다"></div>
+          <p class="cap"><span class="ttl"><b>제2전시실 <span class="x">✕</span> 룩 14</b></span><span>설치 다음 날 밤 촬영</span></p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 사진 크게 보기 (커서를 따라다녀요) -->
+    <div class="peek" aria-hidden="true"><img alt=""><span class="peek-t util"></span></div>
+
     <!-- exhibition -->
     <section class="grid show" id="s-show" aria-labelledby="show-title">
       <div class="show-info">
@@ -112,7 +182,7 @@
         </dl>
       </div>
       <figure class="look">
-        <div class="media"><img data-reveal src="img/look.jpg" width="900" height="1200" alt="장노출로 흐려진 인물. 분홍빛 코트와 검은 안감이 번져 보인다">
+        <div class="media stretch"><img data-reveal src="img/look.jpg" width="900" height="1200" alt="장노출로 흐려진 인물. 분홍빛 코트와 검은 안감이 번져 보인다">
           <div class="tc" aria-hidden="true"><span>A001_C031</span><span>00:01:52:04</span><span>셔터 2초</span><span>룩 14</span></div></div>
         <figcaption class="cap"><span class="ttl"><b>룩 14 <span class="x">✕</span> 2초 노출</b></span><span>겨울 컬렉션 24벌 중, 제2전시실</span><span>모션, 스틸</span></figcaption>
       </figure>
