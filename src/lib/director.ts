@@ -165,7 +165,7 @@ export class Director {
     this.film.play();
     gsap.ticker.add(this.stripTick);
     gsap.ticker.add(this.revealTick);
-    gsap.ticker.add(this.spaceTick);
+    gsap.ticker.add(this.canvasTick);
     this.initCursor();
     this.startClocks();
 
@@ -199,7 +199,7 @@ export class Director {
     this.film?.destroy();
     gsap.ticker.remove(this.stripTick);
     gsap.ticker.remove(this.revealTick);
-    gsap.ticker.remove(this.spaceTick);
+    gsap.ticker.remove(this.canvasTick);
     window.clearInterval(this.clockTimer);
     gsap.killTweensOf("*");
   }
@@ -415,8 +415,7 @@ export class Director {
       case S_CYBER: {
         const portrait = this.frame(S_CYBER, "last"); // last reel image (track is at its end)
         const rest = this.frames(S_CYBER).filter((f) => f !== portrait);
-        const scroller = this.q("[data-archive-scroll]");
-        scroller.scrollTop = 0;
+        this.centerOn(HANDOFF_TILE, 0.32, 0.42);
         const tile = this.q(`[data-tile="${HANDOFF_TILE}"]`);
         const tileImg = tile.querySelector("[data-tile-img]") as HTMLElement;
         const tiles = this.qa("[data-tile]").filter((t) => t.style.display !== "none" && t !== tile);
@@ -683,7 +682,7 @@ export class Director {
       this.setTrack(S_CYBER, Infinity);
       // The reel ↔ tile hand-off needs its tile laid out at the top of the archive.
       this.ensureHandoffTile();
-      this.q("[data-archive-scroll]").scrollTop = 0;
+      this.centerOn(HANDOFF_TILE, 0.32, 0.42);
     }
     if (from === 1 && to === 0) this.film.restart();
   }
@@ -881,52 +880,160 @@ export class Director {
   };
 
   /* ---------------------------------------------------------------- */
-  /* Archive: one perspective space                                    */
+  /* Archive: an endless canvas                                        */
   /* ---------------------------------------------------------------- */
 
-  /**
-   * Every tile sits at its own depth. The eye follows the viewport (perspective origin at
-   * its centre), so deeper tiles drift more slowly as you scroll; tiles come forward as they
-   * pass the middle and fall back and tilt away towards the top and bottom edges.
-   */
-  private space = new Map<string, { z: number; rx: number; ry: number }>();
-  /** Lays the space flat (focus view measures and animates flat tiles). */
-  private flattenSpace() {
-    this.qa("[data-tile-space]").forEach((el) => (el.style.transform = "none"));
-    this.space.forEach((_, id) => this.space.set(id, { z: 0, rx: 0, ry: 0 }));
+  private place = new Map<string, { x: number; y: number; w: number; h: number }>();
+  private region = { w: 1, h: 1 };
+  /** Points the camera at the middle of the scattered region. */
+  private centerRegion() {
+    const S = this.q("[data-archive-scroll]");
+    const x = this.region.w / 2 - S.clientWidth / 2;
+    const y = this.region.h / 2 - S.clientHeight / 2;
+    this.cam = { x, y, tx: x, ty: y };
+    this.drag.vx = this.drag.vy = 0;
+    this.applyCanvas();
   }
-  private spaceTick = () => {
-    const sec = this.sceneEl(S_ARCHIVE);
-    if (this.reduced || this.focus.open || sec.style.visibility === "hidden") return;
-    const scroller = this.q("[data-archive-scroll]");
-    const grid = this.q("[data-archive-grid]");
-    const S = scroller.getBoundingClientRect();
-    const G = grid.getBoundingClientRect();
-    const cy = S.top + S.height / 2;
-    const cx = G.left + G.width / 2;
-    grid.style.perspectiveOrigin = `50% ${(cy - G.top).toFixed(1)}px`;
-    const DEPTH = [0, -300, -140, -460, -70, -380, -220];
-    let k = 0;
+  private plane = { w: 1, h: 1, pad: 0 };
+  private cam = { x: 0, y: 0, tx: 0, ty: 0 };
+  private drag = { on: false, moved: false, x: 0, y: 0, vx: 0, vy: 0, t: 0 };
+
+  /** Frames scattered over a jittered grid that tiles the plane; sizes vary, a few run large. */
+  private scatter(ids: string[]) {
+    const W = this.m.W;
+    const H = this.q("[data-archive-scroll]").clientHeight || this.m.H - this.m.hh;
+    const k = Math.max(0.55, W / 1440);
+    const pad = 380 * k;
+    const cell = 330 * k;
+    const n = ids.length;
+    // Frames fill a region sized to their number (never smaller than most of the screen);
+    // the plane that repeats is at least a screen plus a margin, so the wrap stays off screen.
+    const cols = Math.max(2, Math.round(Math.sqrt(n * 1.8)));
+    const rows = Math.ceil(n / cols);
+    const cw = Math.max(cell, (W * 0.92) / cols);
+    const ch = Math.max(cell, (H * 0.82) / rows);
+    this.region = { w: cols * cw, h: rows * ch };
+    // Deterministic pseudo-random per frame, so the layout is stable between visits.
+    const rnd = (id: string, salt: number) => {
+      let h = 2166136261 ^ salt;
+      for (const c of id) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+      return ((h >>> 0) % 1000) / 1000;
+    };
+    const order = ids.slice().sort((a, b) => rnd(a, 7) - rnd(b, 7));
+    const out = new Map<string, { x: number; y: number; w: number; h: number }>();
+    order.forEach((id, i) => {
+      const c = i % cols;
+      const r = Math.floor(i / cols);
+      const big = rnd(id, 3) > 0.86;
+      const w = (big ? 240 + rnd(id, 5) * 60 : 90 + rnd(id, 5) * 110) * k;
+      const h = w / ratio(id);
+      const x = c * cw + rnd(id, 11) * Math.max(0, cw - w) * 0.9 + (r % 2) * cw * 0.35;
+      const y = r * ch + rnd(id, 13) * Math.max(0, ch - h) * 0.9;
+      out.set(id, { x, y, w, h });
+    });
+    return { out, w: Math.max(cols * cw + cell, W + 2 * pad), h: Math.max(rows * ch + cell, H + 2 * pad), pad };
+  }
+
+  private layoutArchive() {
+    const ids = this.visibleIds();
+    const { out, w, h, pad } = this.scatter(ids);
+    this.place = out;
+    this.plane = { w, h, pad };
     for (const id of ARCHIVE_ORDER) {
-      const tile = this.q(`[data-tile="${id}"]`);
-      if (tile.style.display === "none") continue;
-      const i = k++;
-      const space = tile.firstElementChild as HTMLElement;
-      // Layout position (untransformed), so the effect never feeds back on itself.
-      const ty = G.top + tile.offsetTop + tile.offsetHeight / 2;
-      const tx = G.left + tile.offsetLeft + tile.offsetWidth / 2;
-      if (ty < S.top - S.height || ty > S.bottom + S.height) continue;
-      const d = Math.max(-1.3, Math.min(1.3, (ty - cy) / S.height));
-      const base = id === HANDOFF_TILE ? 0 : DEPTH[i % DEPTH.length];
-      const goal = { z: base - Math.abs(d) * 320, rx: -d * 12, ry: ((tx - cx) / G.width) * -8 };
-      // Ease towards the goal, so scrolling feels weighted and the space settles back smoothly.
-      const cur = this.space.get(id) ?? goal;
-      const ease = 0.14;
-      const v = { z: cur.z + (goal.z - cur.z) * ease, rx: cur.rx + (goal.rx - cur.rx) * ease, ry: cur.ry + (goal.ry - cur.ry) * ease };
-      this.space.set(id, v);
-      space.style.transform = `translateZ(${v.z.toFixed(1)}px) rotateX(${v.rx.toFixed(2)}deg) rotateY(${v.ry.toFixed(2)}deg)`;
+      const el = this.q(`[data-tile="${id}"]`);
+      const p = out.get(id);
+      if (!p) {
+        el.style.display = "none";
+        continue;
+      }
+      el.style.display = "block";
+      el.style.left = `${r2(p.x)}px`;
+      el.style.top = `${r2(p.y)}px`;
+      el.style.width = `${r2(p.w)}px`;
     }
+    const count = this.q("[data-archive-count]");
+    if (count) count.textContent = String(ids.length).padStart(2, "0");
+    this.applyCanvas();
+  }
+
+  /** Places every frame at its wrapped position around the camera (the plane repeats). */
+  private applyCanvas() {
+    const { w, h, pad } = this.plane;
+    const mod = (v: number, m: number) => ((v % m) + m) % m;
+    this.place.forEach((p, id) => {
+      const el = this.q(`[data-tile="${id}"]`);
+      const sx = mod(p.x - this.cam.x + pad, w) - pad;
+      const sy = mod(p.y - this.cam.y + pad, h) - pad;
+      el.style.translate = `${r2(sx - p.x)}px ${r2(sy - p.y)}px`;
+    });
+  }
+
+  /** Moves the camera so frame `id` sits at the given point of the canvas (default: centre). */
+  private centerOn(id: string, fx = 0.5, fy = 0.45) {
+    const p = this.place.get(id);
+    if (!p) return;
+    const S = this.q("[data-archive-scroll]");
+    const x = p.x + p.w / 2 - S.clientWidth * fx;
+    const y = p.y + p.h / 2 - S.clientHeight * fy;
+    this.cam = { x, y, tx: x, ty: y };
+    this.applyCanvas();
+  }
+
+  private canvasTick = () => {
+    if (this.focus.open || this.sceneEl(S_ARCHIVE).style.visibility === "hidden") return;
+    const c = this.cam;
+    if (!this.drag.on) {
+      c.tx += this.drag.vx;
+      c.ty += this.drag.vy;
+      this.drag.vx *= 0.92;
+      this.drag.vy *= 0.92;
+    }
+    const dx = c.tx - c.x;
+    const dy = c.ty - c.y;
+    if (Math.abs(dx) < 0.05 && Math.abs(dy) < 0.05) return;
+    c.x += dx * (this.reduced ? 1 : 0.16);
+    c.y += dy * (this.reduced ? 1 : 0.16);
+    this.applyCanvas();
   };
+
+  private bindCanvas() {
+    const el = this.q("[data-archive-scroll]");
+    this.listen(el, "pointerdown", (e: PointerEvent) => {
+      if (e.button !== 0 || this.focus.open || this.busy) return;
+      this.drag = { on: true, moved: false, x: e.clientX, y: e.clientY, vx: 0, vy: 0, t: performance.now() };
+      el.classList.add("is-dragging");
+    });
+    this.listen(window, "pointermove", (e: PointerEvent) => {
+      const d = this.drag;
+      if (!d.on) return;
+      const mx = e.clientX - d.x;
+      const my = e.clientY - d.y;
+      if (!d.moved && Math.hypot(mx, my) > 6) d.moved = true;
+      d.x = e.clientX;
+      d.y = e.clientY;
+      this.cam.tx -= mx;
+      this.cam.ty -= my;
+      d.vx = -mx * 0.9;
+      d.vy = -my * 0.9;
+    });
+    this.listen(window, "pointerup", () => {
+      if (!this.drag.on) return;
+      this.drag.on = false;
+      el.classList.remove("is-dragging");
+    });
+    // Wheel and trackpad pan the canvas in both directions.
+    this.listen(
+      el,
+      "wheel",
+      (e: WheelEvent) => {
+        e.preventDefault();
+        if (this.focus.open) return;
+        this.cam.tx += e.deltaX;
+        this.cam.ty += e.deltaY;
+      },
+      { passive: false },
+    );
+  }
 
   /* ---------------------------------------------------------------- */
   /* Chapters: image detail view                                       */
@@ -964,6 +1071,7 @@ export class Director {
     this.busy = true;
     const frames = this.qa("[data-cframe]", this.sceneEl(scene));
     this.lb = { open: true, frames, list: frames.map((f) => f.dataset.media!), idx: frames.indexOf(frame) };
+    this.resetCursor();
     const id = this.lb.list[this.lb.idx];
     this.lbFill(id);
     const box = this.q("[data-lb-img]");
@@ -1043,6 +1151,14 @@ export class Director {
   /* Cursor                                                            */
   /* ---------------------------------------------------------------- */
 
+  /** Back to the plain lens (e.g. when a detail view opens under a still pointer). */
+  private resetCursor() {
+    const c = this.q("[data-cursor]");
+    if (!c) return;
+    c.classList.remove("is-view", "is-link");
+    c.dataset.label = "";
+    (c.querySelector(".cursor-label") as HTMLElement).textContent = "";
+  }
   private initCursor() {
     if (!window.matchMedia("(pointer: fine)").matches) return;
     const c = this.q("[data-cursor]");
@@ -1056,9 +1172,15 @@ export class Director {
       toY(e.clientY);
       gsap.set(c, { opacity: 1 });
       const t = e.target as Element | null;
-      const view = !!t?.closest("[data-cframe], [data-tile], [data-about-tile]") && !this.lb.open;
-      c.classList.toggle("is-view", view);
-      c.classList.toggle("is-link", !view && !!t?.closest("button, a"));
+      const view = !!t?.closest("[data-cframe], [data-tile], [data-about-tile]") && !this.lb.open && !this.focus.open;
+      const canvas = !view && !!t?.closest("[data-canvas]") && !this.focus.open;
+      const label = this.drag.on ? "Drag" : view ? "View" : canvas ? "Drag" : "";
+      if (c.dataset.label !== label) {
+        c.dataset.label = label;
+        (c.querySelector(".cursor-label") as HTMLElement).textContent = label;
+      }
+      c.classList.toggle("is-view", view || canvas || this.drag.on);
+      c.classList.toggle("is-link", !view && !canvas && !this.drag.on && !!t?.closest("button, a"));
     });
     this.listen(document.documentElement, "pointerleave", () => gsap.set(c, { opacity: 0 }));
     this.listen(w, "pointerdown", () => c.classList.add("is-down"));
@@ -1097,7 +1219,7 @@ export class Director {
       tolerance: 12,
       lockAxis: true,
       preventDefault: true,
-      ignore: "[data-scroll], [data-focus], [data-lb]",
+      ignore: "[data-scroll], [data-focus], [data-lb], [data-canvas]",
       onPress: () => {
         // A touch that starts at a reel end may change scene; one that arrives there may not.
         if (!this.isCampaign()) return;
@@ -1157,7 +1279,8 @@ export class Director {
     this.qa("[data-filter]").forEach((b) => this.listen(b, "click", () => this.setFilter(b.dataset.filter as Filter)));
     this.qa("[data-world]").forEach((b) => this.listen(b, "click", () => this.setWorld(b.dataset.world as WorldFilter)));
     this.qa("[data-mode]").forEach((b) => this.listen(b, "click", () => this.setMode(b.dataset.mode as Mode)));
-    this.qa("[data-tile]").forEach((b) => this.listen(b, "click", () => this.openFocus(b.dataset.tile!)));
+    this.qa("[data-tile]").forEach((b) => this.listen(b, "click", () => !this.drag.moved && this.openFocus(b.dataset.tile!)));
+    this.bindCanvas();
     this.on("[data-focus-close]", () => this.closeFocus());
     [S_POST, S_CYBER].forEach((i) =>
       this.qa("[data-cframe]", this.sceneEl(i)).forEach((f) => this.listen(f, "click", () => this.openLightbox(i, f))),
@@ -1251,17 +1374,9 @@ export class Director {
     }
     if (k === "ArrowDown" || k === "PageDown" || (k === " " && !onButton && !e.shiftKey)) {
       e.preventDefault();
-      if (this.scene === S_ARCHIVE && !this.edges(scroller).bottom) {
-        scroller.scrollBy({ top: this.m.H * 0.6, behavior: "smooth" });
-        return;
-      }
       this.next();
     } else if (k === "ArrowUp" || k === "PageUp" || (k === " " && !onButton && e.shiftKey)) {
       e.preventDefault();
-      if (this.scene === S_ARCHIVE && !this.edges(scroller).top) {
-        scroller.scrollBy({ top: -this.m.H * 0.6, behavior: "smooth" });
-        return;
-      }
       this.prev();
     } else if (k === "Home") this.goTo(0);
     else if (k === "End") this.goTo(LAST);
@@ -1309,71 +1424,7 @@ export class Director {
     });
   }
 
-  private masonry(ids: string[], cw: number) {
-    const W = this.m.W;
-    const cols = W >= 1024 ? 4 : W >= 640 ? 3 : 2;
-    const gap = this.m.mob ? 12 : 16;
-    const offsets = cols === 4 ? [0, 136, 48, 216] : cols === 3 ? [0, 104, 40] : [0, 64];
-    const colW = (cw - gap * (cols - 1)) / cols;
-    const rowGap = this.m.mob ? 28 : 48;
-    const heights = offsets.slice();
-    const out = new Map<string, Place>();
-    for (const id of ids) {
-      const c = heights.indexOf(Math.min(...heights));
-      out.set(id, { x: c * (colW + gap), y: heights[c], w: colW });
-      heights[c] += colW / ratio(id) + 30 + rowGap;
-    }
-    return { out, height: Math.max(...heights) };
-  }
 
-  private editorial(ids: string[], cw: number) {
-    const mob = this.m.mob;
-    const gap = mob ? 12 : 16;
-    const colW = (cw - gap * 11) / 12;
-    const span = (s: number) => s * colW + (s - 1) * gap;
-    const yScale = mob ? 1 : Math.min(1.2, this.m.W / 1440);
-    const modules = mob ? EDITORIAL_MOBILE : EDITORIAL_DESKTOP;
-    const out = new Map<string, Place>();
-    let top = 0;
-    let k = 0;
-    let mi = 0;
-    while (k < ids.length) {
-      const mod = modules[mi % modules.length];
-      let bottom = top;
-      for (const slot of mod) {
-        if (k >= ids.length) break;
-        const id = ids[k++];
-        const land = ratio(id) > 1.05;
-        const w = span(land ? slot.sl : slot.sp);
-        const y = top + slot.y * yScale;
-        out.set(id, { x: (slot.c - 1) * (colW + gap), y, w });
-        bottom = Math.max(bottom, y + w / ratio(id) + 30);
-      }
-      top = bottom + (mob ? 48 : 112) * yScale;
-      mi++;
-    }
-    return { out, height: top };
-  }
-
-  private layoutArchive() {
-    const grid = this.q("[data-archive-grid]");
-    const cw = grid.clientWidth || this.m.W - this.m.margin * 2;
-    const ids = this.visibleIds();
-    const { out, height } = this.mode === "grid" ? this.masonry(ids, cw) : this.editorial(ids, cw);
-    for (const id of ARCHIVE_ORDER) {
-      const el = this.q(`[data-tile="${id}"]`);
-      const p = out.get(id);
-      if (!p) {
-        el.style.display = "none";
-        continue;
-      }
-      el.style.display = "block";
-      el.style.left = `${r2(p.x)}px`;
-      el.style.top = `${r2(p.y)}px`;
-      el.style.width = `${r2(p.w)}px`;
-    }
-    grid.style.height = `${Math.ceil(height)}px`;
-  }
 
   /** Make sure the hand-off tile is visible (resets filters only when they hide it). */
   private ensureHandoffTile() {
@@ -1397,61 +1448,28 @@ export class Director {
    * the grid ⇄ editorial switch. `anchor` keeps the first visible tile at the
    * same screen position so the reader does not lose their place.
    */
-  private relayout(change: () => void, anchor: boolean) {
+  /** Filter change on the canvas: the frames fade out, the plane is re-scattered, they fade back in. */
+  private relayout(change: () => void, _anchor: boolean) {
+    void _anchor;
     if (this.archBusy || this.busy || this.focus.open || this.scene !== S_ARCHIVE) return;
     this.archBusy = true;
-    const tiles = this.qa("[data-tile]");
-    const scroller = this.q("[data-archive-scroll]");
-    const S = rectOf(scroller);
-    let anchorId: string | undefined;
-    let anchorOff = 0;
-    if (anchor) {
-      const cand = tiles
-        .filter((t) => t.style.display !== "none")
-        .map((t) => ({ t, r: rectOf(t) }))
-        .filter(({ r }) => r.t + r.h > S.t + 60)
-        .sort((a, b) => a.r.t - b.r.t || a.r.l - b.r.l)[0];
-      if (cand) {
-        anchorId = cand.t.dataset.tile;
-        anchorOff = cand.r.t - S.t;
-      }
-    }
-
-    const state = Flip.getState(tiles);
-    change();
-    this.syncArchiveButtons();
-    this.updateCounts();
-    this.layoutArchive();
-    if (anchorId && this.matches(anchorId)) {
-      const el = this.q(`[data-tile="${anchorId}"]`);
-      scroller.scrollTop = Math.max(0, scroller.scrollTop + rectOf(el).t - S.t - anchorOff);
-    } else if (!anchor) {
-      // Filtering: keep the header in view if the grid got much shorter.
-      scroller.scrollTop = Math.min(scroller.scrollTop, Math.max(0, scroller.scrollHeight - scroller.clientHeight));
-    }
-
-    const inner = (els: Element[]) => els.map((t) => t.querySelector("[data-tile-inner]") as HTMLElement);
-    const moving = tiles.filter((t) => t.style.display !== "none").length;
-    Flip.from(state, {
-      duration: this.reduced ? 0.01 : 0.95,
-      ease: EASE,
-      absolute: true,
-      stagger: { amount: Math.min(0.5, moving * 0.04) },
-      onEnter: (els) =>
-        gsap.fromTo(
-          inner(els),
-          { clipPath: "inset(100% 0% 0% 0%)", y: 40 },
-          { clipPath: "inset(0% 0% 0% 0%)", y: 0, duration: this.reduced ? 0.01 : 0.9, ease: EASE, delay: 0.3, stagger: 0.05 },
-        ),
-      onLeave: (els) =>
-        gsap.fromTo(inner(els), { clipPath: "inset(0% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 100% 0%)", duration: this.reduced ? 0.01 : 0.5, ease: IN }),
-      onComplete: () => {
-        this.archBusy = false;
-      },
-    });
-    // Safety: never leave the archive locked if Flip had nothing to animate.
-    gsap.delayedCall(2.2, () => (this.archBusy = false));
+    const inners = (els: HTMLElement[]) => els.map((t) => t.querySelector("[data-tile-inner]") as HTMLElement);
+    const before = this.qa("[data-tile]").filter((t) => t.style.display !== "none");
+    const tl = gsap.timeline({ onComplete: () => void (this.archBusy = false) });
+    if (this.reduced) tl.timeScale(5);
+    tl.to(inners(before), { autoAlpha: 0, scale: 0.92, duration: 0.35, ease: IN, stagger: { amount: 0.15 } }, 0);
+    tl.add(() => {
+      change();
+      this.syncArchiveButtons();
+      this.updateCounts();
+      this.layoutArchive();
+      this.centerRegion();
+      const after = this.qa("[data-tile]").filter((t) => t.style.display !== "none");
+      gsap.fromTo(inners(after), { autoAlpha: 0, scale: 0.92 }, { autoAlpha: 1, scale: 1, duration: 0.7, ease: EASE, stagger: { amount: 0.35 } });
+    }, 0.5);
+    tl.to({}, { duration: 0.9 }, 0.5);
   }
+
 
   setFilter(f: Filter) {
     if (f === this.filter) return;
@@ -1499,7 +1517,7 @@ export class Director {
     if (this.busy || this.archBusy || this.scene !== S_ARCHIVE || this.focus.open) return;
     this.busy = true;
     this.focus.open = true;
-    this.flattenSpace();
+    this.resetCursor();
     this.focus.list = this.visibleIds();
     this.focus.idx = this.focus.list.indexOf(id);
     const overlay = this.q("[data-focus]");
@@ -1582,7 +1600,7 @@ export class Director {
     // Bring the destination tile into view (hidden behind the overlay, so the jump is invisible).
     const S = rectOf(scroller);
     const R = rectOf(tile);
-    if (R.t + R.h * 0.5 < S.t || R.t + R.h * 0.5 > S.t + S.h) scroller.scrollTop += R.t - S.t - (S.h - R.h) / 2;
+    if (R.t + R.h < S.t || R.t > S.t + S.h || R.l + R.w < S.l || R.l > S.l + S.w) this.centerOn(id);
     gsap.set(this.q(`[data-tile="${id}"] [data-tile-inner]`), { clipPath: "inset(0% 0% 0% 0%)", y: 0 });
     gsap.set(this.q("[data-archive-head]"), { autoAlpha: 1 });
 

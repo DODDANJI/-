@@ -414,73 +414,9 @@ export default function Experience() {
       {/* 05 — ARCHIVE                                                  */}
       {/* ============================================================ */}
       <section data-scene="5" className="scene" aria-label="Visual archive">
-        <div data-scroll data-archive-scroll className="absolute inset-x-0 bottom-0 top-[var(--hh)] overflow-y-auto overscroll-contain">
-          <div data-archive-head className="grid12 items-end gap-y-6 pt-6 md:pt-8 pb-8 md:pb-12">
-            <h2 className="col-span-12 md:col-span-6 t-display">
-              <L>Archive.</L>
-            </h2>
-            <div className="col-span-12 md:col-start-8 md:col-span-5">
-              <div className="flex items-start justify-between gap-6">
-                <p className="t-body max-w-[22rem]">
-                  <L>An exploration of form, detail and visual identity.</L>
-                </p>
-                <L i>
-                  <span className="flex gap-4 t-idx" role="group" aria-label="Archive layout">
-                    <button data-mode="grid" aria-pressed="true" className="mode-btn u-link">
-                      <svg viewBox="0 0 12 12" aria-hidden="true">
-                        <rect x="0.5" y="0.5" width="4.5" height="4.5" />
-                        <rect x="7" y="0.5" width="4.5" height="4.5" />
-                        <rect x="0.5" y="7" width="4.5" height="4.5" />
-                        <rect x="7" y="7" width="4.5" height="4.5" />
-                      </svg>
-                      Grid
-                    </button>
-                    <button data-mode="editorial" aria-pressed="false" className="mode-btn u-link">
-                      <svg viewBox="0 0 12 12" aria-hidden="true">
-                        <rect x="0.5" y="0.5" width="7" height="7" />
-                        <rect x="9" y="4" width="2.5" height="3.5" />
-                        <rect x="4" y="9" width="7.5" height="2.5" />
-                      </svg>
-                      Editorial
-                    </button>
-                  </span>
-                </L>
-              </div>
-              <div className="mt-5 md:mt-7 border-t border-line pt-3 flex gap-4 items-baseline">
-                <span className="t-cap text-mute w-12 shrink-0">
-                  <L>World</L>
-                </span>
-                <L>
-                  <span className="flex flex-wrap gap-x-5 gap-y-2" role="group" aria-label="Filter by world">
-                    {WORLDS.map((w) => (
-                      <button key={w} data-world={w} aria-pressed={w === "all"} className="t-nav u-link text-mute aria-pressed:text-ink">
-                        {w === "all" ? "All Works" : WORLD_LABEL[w]}
-                        <sup data-count className="t-cap ml-1" />
-                      </button>
-                    ))}
-                  </span>
-                </L>
-              </div>
-              <div className="mt-3 border-t border-line pt-3 flex gap-4 items-baseline">
-                <span className="t-cap text-mute w-12 shrink-0">
-                  <L>Type</L>
-                </span>
-                <L>
-                  <span className="flex flex-wrap gap-x-5 gap-y-2" role="group" aria-label="Filter by type">
-                    {FILTERS.map((f) => (
-                      <button key={f} data-filter={f} aria-pressed={f === "all"} className="t-nav u-link text-mute aria-pressed:text-ink">
-                        {f === "all" ? "All" : CATEGORY_LABEL[f]}
-                        <sup data-count className="t-cap ml-1" />
-                      </button>
-                    ))}
-                  </span>
-                </L>
-              </div>
-            </div>
-          </div>
-
-          <div className="px-[var(--m)]">
-            <div data-archive-grid className="relative">
+        {/* An endless canvas: frames scattered across white, dragged or scrolled in any direction. */}
+        <div data-archive-scroll data-canvas className="absolute inset-x-0 bottom-0 top-[var(--hh)] overflow-hidden touch-none select-none">
+          <div data-archive-grid className="absolute inset-0">
               {ARCHIVE_ORDER.map((id) => {
                 const m = MEDIA_BY_ID[id];
                 return (
@@ -502,11 +438,42 @@ export default function Experience() {
                 );
               })}
             </div>
-          </div>
+        </div>
 
-          <div className="grid12 pt-20 pb-10 t-idx text-mute">
-            <span className="col-span-6">End of archive</span>
-            <span className="col-span-6 text-right">Scroll to continue ↓</span>
+        <div data-archive-head className="pointer-events-none absolute inset-x-0 bottom-0 top-[var(--hh)] z-[3]">
+          <div className="absolute left-[var(--m)] top-4 t-idx space-y-1">
+            <L>N°003 / Archive</L>
+            <L className="text-mute">
+              Drag to explore · <span data-archive-count>33</span> frames
+            </L>
+          </div>
+          <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-white via-white/80 to-transparent" />
+          <div className="arch-filters absolute inset-x-0 bottom-[var(--m)] flex flex-col items-center gap-2">
+            <L>
+              <span className="flex flex-wrap justify-center" role="group" aria-label="Filter by world">
+                {WORLDS.map((w) => (
+                  <button key={w} data-world={w} aria-pressed={w === "all"} className="arch-filter">
+                    {w === "all" ? "All Works" : WORLD_LABEL[w]}
+                    <sup data-count />
+                  </button>
+                ))}
+              </span>
+            </L>
+            <L>
+              <span className="flex flex-wrap justify-center arch-filter-sm" role="group" aria-label="Filter by type">
+                {FILTERS.map((f) => (
+                  <button key={f} data-filter={f} aria-pressed={f === "all"} className="arch-filter">
+                    {f === "all" ? "All" : CATEGORY_LABEL[f]}
+                    <sup data-count />
+                  </button>
+                ))}
+              </span>
+            </L>
+          </div>
+          <div className="absolute right-[var(--m)] bottom-[var(--m)] t-idx pointer-events-auto">
+            <button data-goto-scene="6" className="u-link">
+              <L i>Next — Outro →</L>
+            </button>
           </div>
         </div>
 

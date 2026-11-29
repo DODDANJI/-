@@ -657,16 +657,6 @@ html.has-cursor * {
   transition: none;
 }
 
-/* Archive: tiles sit at different depths in one perspective space. */
-[data-archive-grid] {
-  perspective: 1400px;
-}
-.tile {
-  transform-style: preserve-3d;
-}
-[data-tile-space] {
-  will-change: transform;
-}
 
 /* ------------------------------------------------------------------ */
 /* Spec-sheet captions (studio index style)                             */
@@ -715,4 +705,54 @@ html.has-cursor * {
   font-size: 10px;
   line-height: 1.35;
   white-space: nowrap;
+}
+
+/* ------------------------------------------------------------------ */
+/* Archive canvas                                                      */
+/* ------------------------------------------------------------------ */
+[data-canvas] {
+  cursor: grab;
+}
+[data-canvas].is-dragging {
+  cursor: grabbing;
+}
+[data-canvas] .tile {
+  z-index: 1;
+}
+[data-canvas] .tile:hover {
+  z-index: 4;
+}
+[data-canvas] [data-tile-cap] {
+  width: max-content;
+  max-width: 340px;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+[data-canvas] .tile:hover [data-tile-cap],
+[data-canvas] .tile:focus-visible [data-tile-cap] {
+  opacity: 1;
+}
+.arch-filter {
+  pointer-events: auto;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  color: var(--color-mute);
+  transition: color 0.3s ease;
+}
+.arch-filter:hover,
+.arch-filter[aria-pressed="true"] {
+  color: var(--color-ink);
+}
+.arch-filter + .arch-filter::before {
+  content: "/";
+  margin: 0 0.45em;
+  color: var(--color-mute);
+}
+.arch-filter sup {
+  font-size: 9px;
+  margin-left: 1px;
+  font-family: var(--font-mono);
+}
+.arch-filter-sm .arch-filter {
+  font-size: 12px;
 }
