@@ -55,6 +55,32 @@ function Logotype() {
   );
 }
 
+/**
+ * Curves that run in from the frame edges and become the logotype's outlines.
+ * Geometry is laid out by the director. On the film, a difference blend keeps them
+ * legible on dark and light; in About they are drawn in ink on white.
+ */
+function Weave({ about = false }: { about?: boolean }) {
+  return (
+    <svg
+      data-weave={about ? "about" : "film"}
+      className={`absolute inset-0 w-full h-full pointer-events-none ${about ? "text-[#3f3927]" : "text-white mix-blend-difference"}`}
+      aria-hidden="true"
+      focusable="false"
+    >
+      <g data-weave-leads />
+      <g data-weave-logo fill="none" stroke="currentColor">
+        {WEAVE_CONTOURS.map((d, i) => (
+          <path key={i} d={d} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1} />
+        ))}
+      </g>
+    </svg>
+  );
+}
+
+/** Product images for the About strip, in archive order. */
+const ABOUT_STRIP = ARCHIVE_ORDER.filter((id) => MEDIA_BY_ID[id].cat === "product").slice(0, 6);
+
 /** A campaign image frame. `k` names its role in the composition. */
 function Frame({ k, id, className, style }: { k: string; id: string; className: string; style?: React.CSSProperties }) {
   return (
@@ -209,57 +235,35 @@ export default function Experience() {
       {/* 02 — ABOUT                                                    */}
       {/* ============================================================ */}
       <section data-scene="2" className="scene" aria-label="About VESPER">
-        <div className="absolute inset-0 grid12 gap-y-8 pt-[calc(var(--hh)+24px)] md:pt-[calc(var(--hh)+40px)] pb-[var(--m)] grid-rows-[auto_minmax(0,1fr)]">
-          {/* The logotype docks here, full width, in place of a product image. */}
-          <div data-about-slot className="col-span-12" style={{ aspectRatio: "4300 / 664" }} />
+        {/* Organic curves run in from the edges and draw the logotype outline where it settles. */}
+        <Weave about />
 
-          <div
-            data-scroll
-            className="col-span-12 self-end max-h-full min-h-0 overflow-y-auto md:overflow-visible grid grid-cols-1 md:grid-cols-12 gap-x-[var(--g)] gap-y-8 border-t border-line pt-5"
-          >
-            <div className="md:col-span-6">
-              <div className="flex justify-between items-start t-cap md:pr-[var(--g)]">
-                <L>Form / Material / Continuity</L>
-                <L className="text-mute">(02)</L>
-              </div>
-              <h2 className="t-h1 mt-6 md:mt-10">
-                <L>Eyewear as a</L>
-                <L>sculptural statement.</L>
-              </h2>
-            </div>
+        <div className="absolute inset-x-0 top-0 bottom-[var(--band)] flex flex-col items-center px-[var(--m)] pt-[calc(var(--hh)+7svh)] md:pt-[17svh]">
+          {/* The logotype docks here. */}
+          <div data-about-slot className="w-[82vw] md:w-[44vw] shrink-0" style={{ aspectRatio: "4300 / 664" }} />
 
-            <div className="md:col-span-6 grid grid-cols-1 md:grid-cols-2 gap-x-[var(--g)] gap-y-8">
-              <div className="space-y-4 t-body text-mute">
-                <L className="t-cap text-mute">EN</L>
-                <L>
-                  <p className="pb-3">
-                    VESPER is a futuristic eyewear brand that combines fluid curves with refined metal craftsmanship. Its sculptural silver frame follows the
-                    natural contours of the face, while the infinity-inspired hinges create a distinctive, continuous silhouette.
-                  </p>
-                </L>
-                <L>
-                  <p className="pb-3">
-                    Soft gradient lenses and contrasting materials bring a sense of elegance to its futuristic aesthetic. Beyond functionality, VESPER reimagines
-                    eyewear as a wearable sculptural statement.
-                  </p>
-                </L>
+          <svg data-about-rule viewBox="0 0 100 4" className="w-[22vw] md:w-[8vw] h-auto mt-[5svh] md:mt-[6svh] shrink-0" aria-hidden="true" focusable="false">
+            <path d="M0 2Q50 -0.4 100 2Q50 4.4 0 2Z" fill="currentColor" />
+          </svg>
+
+          <div data-scroll className="min-h-0 overflow-y-auto mt-[4svh] md:mt-[4.5svh] w-full flex flex-col items-center gap-[3.2svh] text-center text-mute">
+            <L className="max-w-[34rem] md:max-w-[44vw] t-about-ko">
+              <p lang="ko">VESPER는 유려한 곡선과 정교한 금속 구조가 조화를 이루는 퓨처리스틱 아이웨어 브랜드이다. 얼굴의 윤곽을 따라 흐르는 실버 메탈 프레임과 무한한 연결을 상징하는 인피니티 힌지를 통해 독창적인 실루엣을 완성했다. 은은한 그라데이션 렌즈와 서로 다른 소재의 대비는 미래적인 감각에 우아함을 더하며, 기능을 넘어 하나의 조형적 오브제로서 새로운 아이웨어의 가능성을 제안한다.</p>
+            </L>
+            <L className="max-w-[40rem] md:max-w-[56vw] t-about-en">
+              <p>VESPER is a futuristic eyewear brand that combines fluid curves with refined metal craftsmanship. Its sculptural silver frame follows the natural contours of the face, while the infinity-inspired hinges create a distinctive, continuous silhouette. Soft gradient lenses and contrasting materials bring a sense of elegance to its futuristic aesthetic. Beyond functionality, VESPER reimagines eyewear as a wearable sculptural statement.</p>
+            </L>
+          </div>
+        </div>
+
+        {/* Product strip on a grey band. */}
+        <div data-about-band className="absolute inset-x-0 bottom-0 h-[var(--band)] bg-[#ededed] overflow-hidden">
+          <div className="h-full flex justify-center gap-[1.4vw] px-[var(--m)] pt-[0.8svh]">
+            {ABOUT_STRIP.map((id) => (
+              <div key={id} data-about-tile className="h-full aspect-square bg-white overflow-hidden shrink min-w-0">
+                <img src={src(id, "md")} alt={MEDIA_BY_ID[id].title} className="w-full h-full object-cover" draggable={false} />
               </div>
-              <div className="space-y-4 t-ko text-mute" lang="ko">
-                <L className="t-cap text-mute">KR</L>
-                <L>
-                  <p className="pb-3">
-                    VESPER는 유려한 곡선과 정교한 금속 구조가 조화를 이루는 퓨처리스틱 아이웨어 브랜드이다. 얼굴의 윤곽을 따라 흐르는 실버 메탈 프레임과 무한한 연결을
-                    상징하는 인피니티 힌지를 통해 독창적인 실루엣을 완성했다.
-                  </p>
-                </L>
-                <L>
-                  <p className="pb-3">
-                    은은한 그라데이션 렌즈와 서로 다른 소재의 대비는 미래적인 감각에 우아함을 더하며, 기능을 넘어 하나의 조형적 오브제로서 새로운 아이웨어의 가능성을
-                    제안한다.
-                  </p>
-                </L>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
@@ -526,14 +530,7 @@ export default function Experience() {
         </div>
         {/* Film → logotype: curves run in from the frame edges and become the letter outlines.
             Geometry is laid out by the director; difference blend keeps them legible on film and on white. */}
-        <svg data-weave className="absolute inset-0 w-full h-full pointer-events-none mix-blend-difference" aria-hidden="true" focusable="false">
-          <g data-weave-leads />
-          <g data-weave-logo fill="none" stroke="#ffffff">
-            {WEAVE_CONTOURS.map((d, i) => (
-              <path key={i} d={d} pathLength={1} strokeDasharray="1 1" strokeDashoffset={1} />
-            ))}
-          </g>
-        </svg>
+        <Weave />
       </section>
 
       {/* ============================================================ */}

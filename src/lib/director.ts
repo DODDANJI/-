@@ -114,8 +114,8 @@ export class Director {
   /* DOM helpers                                                       */
   /* ---------------------------------------------------------------- */
 
-  private q<T extends HTMLElement = HTMLElement>(sel: string) {
-    return this.root.querySelector(sel) as T;
+  private q<T extends HTMLElement = HTMLElement>(sel: string, scope: ParentNode = this.root) {
+    return scope.querySelector(sel) as T;
   }
   private qa(sel: string, scope: ParentNode = this.root) {
     return Array.from(scope.querySelectorAll(sel)) as HTMLElement[];
@@ -240,12 +240,12 @@ export class Director {
    * logotype, and each lead curve runs from a point just outside the frame edge to a point
    * on the letter contours, arriving along the contour's own tangent.
    */
-  private weave(L: Rect) {
-    const svg = this.q("[data-weave]");
+  private weave(L: Rect, which: "film" | "about" = "film") {
+    const svg = this.q(`[data-weave="${which}"]`);
     const { W, H, mob } = this.m;
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     const sc = L.w / 4300;
-    const g = this.q("[data-weave-logo]");
+    const g = this.q("[data-weave-logo]", svg);
     g.setAttribute("transform", `translate(${r2(L.l)} ${r2(L.t)}) scale(${sc})`);
     const outlines = Array.from(g.querySelectorAll("path")) as SVGPathElement[];
     outlines.forEach((p) => p.setAttribute("stroke-width", String((mob ? 1 : 1.25) / sc)));
@@ -270,7 +270,7 @@ export class Director {
           [-0.02, 0.16, 0.02, 0.1], [0.2, -0.02, 0.2, 0], [0.52, -0.02, 0.45, 0], [0.86, -0.02, 0.78, 0],
           [1.02, 0.6, 0.99, 0.8], [0.74, 1.02, 0.66, 1], [0.34, 1.02, 0.38, 1], [-0.02, 0.84, 0.1, 0.95],
         ];
-    const host = this.q("[data-weave-leads]");
+    const host = this.q("[data-weave-leads]", svg);
     host.replaceChildren();
     const NS = "http://www.w3.org/2000/svg";
     const leads = PLAN.map(([ox, oy, ax, ay]) => {
@@ -293,7 +293,7 @@ export class Director {
       const p = document.createElementNS(NS, "path");
       p.setAttribute("d", `M${r2(O.x)} ${r2(O.y)}C${r2(c1.x)} ${r2(c1.y)} ${r2(c2.x)} ${r2(c2.y)} ${r2(A.x)} ${r2(A.y)}`);
       p.setAttribute("fill", "none");
-      p.setAttribute("stroke", "#ffffff");
+      p.setAttribute("stroke", "currentColor");
       p.setAttribute("stroke-width", mob ? "1" : "1.25");
       p.setAttribute("pathLength", "1");
       p.setAttribute("stroke-dasharray", "1 1");
@@ -354,7 +354,7 @@ export class Director {
       case 0: {
         const hero = this.logoHero();
         const L = { l: hero.x, t: hero.y, w: hero.s * BASE, h: hero.s * BASE * LOGO_RATIO };
-        const { leads, outlines } = this.weave(L);
+        const { leads, outlines } = this.weave(L, "film");
         const full = "inset(0% 0% 0% 0%)";
         show(this.sceneEl(1), 0);
         // The logotype sits above the prologue for the hand-over, then returns to its layer.
@@ -376,15 +376,32 @@ export class Director {
         break;
       }
 
-      /* 01 → 02 : the logotype rises from the centre and settles, full width, at the top of About. */
+      /* 01 → 02 : the hero logotype dissolves; organic curves run in from the edges and draw
+         its outline where it settles in About, then it fills in over the rule, copy and band. */
       case 1: {
+        const about = this.logoAbout();
+        const L = { l: about.x, t: about.y, w: about.s * BASE, h: about.s * BASE * LOGO_RATIO };
+        const { leads, outlines } = this.weave(L, "about");
+        const dash = (v: number) => ({ attr: { "stroke-dashoffset": v } });
+        const tiles = this.qa("[data-about-tile]");
+
         show(this.sceneEl(2), 0.05);
         show(this.q("[data-header]"), 0);
         linesOut(this.lines(1), 0, 0.03, 0.55);
-        tl.fromTo(logo, { ...this.gs(this.logoHero()), clipPath: "inset(0% 0% 0% 0%)" }, { ...this.gs(this.logoAbout()), clipPath: "inset(0% 0% 0% 0%)", duration: 1.3 }, 0);
-        linesIn(this.lines(2), 0.55, 0.07);
-        linesIn(this.qa("[data-header-label],[data-index-label]"), 0.7, 0.08, 0.9);
-        show(this.sceneEl(1), 1.2, false);
+        tl.fromTo(logo, { ...this.gs(this.logoHero()), opacity: 1 }, { ...this.gs(this.logoHero()), opacity: 0, duration: 0.5, ease: IN }, 0);
+        tl.fromTo(logo, this.gs(this.logoHero()), { ...this.gs(about), duration: 0.01, immediateRender: false }, 0.55);
+        tl.fromTo(leads, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, 0.35);
+        tl.fromTo(leads, dash(1), { ...dash(0), duration: 1.5, stagger: 0.07 }, 0.35);
+        tl.fromTo(outlines, { ...dash(1), autoAlpha: 1 }, { ...dash(0), autoAlpha: 1, duration: 1.5 }, 1.2);
+        tl.fromTo(leads, dash(0), { ...dash(-1), duration: 1.1, stagger: 0.05, ease: IN, immediateRender: false }, 2.0);
+        tl.fromTo(logo, { opacity: 0 }, { opacity: 1, duration: 0.9, immediateRender: false }, 2.35);
+        tl.fromTo(outlines, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.6, immediateRender: false }, 2.8);
+        tl.fromTo(this.q("[data-about-rule]"), { scaleX: 0 }, { scaleX: 1, duration: 1.0, ease: OUT }, 2.5);
+        linesIn(this.lines(2), 2.65, 0.12);
+        tl.fromTo(this.q("[data-about-band]"), { yPercent: 100 }, { yPercent: 0, duration: 1.1, ease: OUT }, 2.6);
+        tl.fromTo(tiles, { yPercent: 40, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.9, ease: OUT, stagger: 0.06 }, 2.8);
+        linesIn(this.qa("[data-header-label],[data-index-label]"), 2.6, 0.08, 0.9);
+        show(this.sceneEl(1), 1.0, false);
         break;
       }
 

@@ -406,3 +406,29 @@ button {
     width: min(calc(var(--f) * 100%), calc(76svh * var(--ar)));
   }
 }
+
+/* About: centred logotype, rule, bilingual copy and a product band. */
+[data-scene="2"] {
+  --band: 11svh;
+}
+.t-about-ko {
+  font-size: 12px;
+  line-height: 1.8;
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+}
+.t-about-en {
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+@media (min-width: 768px) {
+  [data-scene="2"] {
+    --band: 17.5svh;
+  }
+  .t-about-ko {
+    font-size: max(11px, 0.86vw);
+  }
+  .t-about-en {
+    font-size: max(12px, 0.95vw);
+  }
+}
