@@ -94,7 +94,7 @@ function Weave({ about = false }: { about?: boolean }) {
 /** A campaign image frame. `k` names its role in the composition. */
 function Frame({ k, id, className, style }: { k: string; id: string; className: string; style?: React.CSSProperties }) {
   return (
-    <div data-cframe={k} className={`relative overflow-hidden bg-tint min-h-0 ${className}`} style={style}>
+    <div data-cframe={k} data-media={id} className={`relative overflow-hidden bg-tint min-h-0 ${className}`} style={style}>
       <img data-cimg src={src(id)} alt={MEDIA_BY_ID[id].title} className="absolute inset-0 w-full h-full object-cover" draggable={false} />
     </div>
   );
@@ -575,6 +575,62 @@ export default function Experience() {
         <Weave />
       </section>
 
+
+      {/* ============================================================ */}
+      {/* Chapter detail view (campaign images)                         */}
+      {/* ============================================================ */}
+      <div data-lb className="absolute inset-0 z-[48] invisible" role="dialog" aria-modal="true" aria-label="Image detail">
+        <div data-lb-bg className="absolute inset-0 bg-canvas" />
+        <div className="absolute inset-0 grid12 pt-[calc(var(--hh)+16px)] pb-[var(--m)] gap-y-6 grid-rows-[minmax(0,1fr)_auto] md:grid-rows-1">
+          <div data-lb-stage className="col-span-12 md:col-span-7 relative min-h-0" />
+          <div className="col-span-12 md:col-start-9 md:col-span-4 flex flex-col justify-between gap-6 min-h-0">
+            <div>
+              <div className="flex justify-between t-cap">
+                <L>
+                  <span data-lb-index>01 / 07</span>
+                </L>
+                <L className="text-mute">
+                  <span data-lb-cat>Campaign</span>
+                </L>
+              </div>
+              <h3 className="t-h2 mt-4 md:mt-8">
+                <L>
+                  <span data-lb-title>Title</span>
+                </L>
+              </h3>
+              <p className="t-body mt-3 md:mt-5 max-w-[26rem]">
+                <L>
+                  <span data-lb-desc>Description</span>
+                </L>
+              </p>
+            </div>
+            <div className="flex items-end justify-between border-t border-line pt-4 t-nav">
+              <div className="flex gap-6">
+                <button data-lb-prev className="u-link">
+                  <L i>← Prev</L>
+                </button>
+                <button data-lb-next className="u-link">
+                  <L i>Next →</L>
+                </button>
+              </div>
+              <button data-lb-close className="u-link">
+                <L i>Close (×)</L>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div data-lb-img className="absolute overflow-hidden">
+          <img src={src(CAMPAIGN.post.product)} alt="" className="w-full h-full object-cover" draggable={false} />
+        </div>
+      </div>
+
+      {/* Cursor: a lens that opens up over images (fine pointers only). */}
+      <div data-cursor className="cursor" aria-hidden="true">
+        <svg viewBox="0 0 40 20" className="cursor-lens">
+          <path d="M1 10Q20 -1.5 39 10Q20 21.5 1 10Z" />
+        </svg>
+        <span className="cursor-label">View</span>
+      </div>
 
       {/* ============================================================ */}
       {/* Persistent header + logotype                                  */}

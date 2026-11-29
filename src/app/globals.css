@@ -491,3 +491,76 @@ button {
 .nav-item[aria-current] {
   opacity: 1;
 }
+
+/* ------------------------------------------------------------------ */
+/* Cursor: a lens outline (the VESPER lens) that follows the pointer.  */
+/* Over images it opens into a larger lens reading "View"; over        */
+/* buttons it closes to a dot. Difference blend keeps it visible on    */
+/* white and on film.                                                  */
+/* ------------------------------------------------------------------ */
+.cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 90;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  mix-blend-mode: difference;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.cursor-lens {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 34px;
+  height: 17px;
+  transform: translate(-50%, -50%);
+  fill: transparent;
+  stroke: #fff;
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+  overflow: visible;
+  transition:
+    width 0.45s var(--ease),
+    height 0.45s var(--ease),
+    fill 0.3s ease;
+}
+.cursor-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #000;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.cursor.is-view .cursor-lens {
+  width: 104px;
+  height: 52px;
+  fill: #fff;
+}
+.cursor.is-view .cursor-label {
+  opacity: 1;
+}
+.cursor.is-link .cursor-lens {
+  width: 12px;
+  height: 6px;
+  fill: #fff;
+}
+.cursor.is-down .cursor-lens {
+  width: 26px;
+  height: 13px;
+}
+html.has-cursor,
+html.has-cursor * {
+  cursor: none !important;
+}
+[data-cframe] {
+  cursor: pointer;
+}

@@ -95,6 +95,7 @@ export class Director {
   private mode: Mode = "grid";
   private archBusy = false;
   private focus = { open: false, idx: 0, list: [] as string[] };
+  private lb = { open: false, idx: 0, list: [] as string[], frames: [] as HTMLElement[] };
 
   private film!: Film;
   private observer: Observer | null = null;
@@ -163,6 +164,8 @@ export class Director {
     gsap.fromTo(this.lines(0), { yPercent: 110 }, { yPercent: 0, duration: 1.2, ease: OUT, stagger: 0.09, delay: 0.5 });
     this.film.play();
     gsap.ticker.add(this.stripTick);
+    gsap.ticker.add(this.revealTick);
+    this.initCursor();
 
     this.bind();
   }
@@ -193,6 +196,7 @@ export class Director {
     this.off.forEach((f) => f());
     this.film?.destroy();
     gsap.ticker.remove(this.stripTick);
+    gsap.ticker.remove(this.revealTick);
     gsap.killTweensOf("*");
   }
 
@@ -597,7 +601,7 @@ export class Director {
     target = Math.max(0, Math.min(LAST, target));
     // 01 (the white VESPER scene) is skipped: the film runs straight into About.
     if (target === 1) target = this.scene >= 2 ? 0 : 2;
-    if (this.busy || this.archBusy || target === this.scene) return;
+    if (this.busy || this.archBusy || this.lb.open || target === this.scene) return;
     if (this.focus.open) this.closeFocus(true);
 
     this.busy = true;
@@ -715,7 +719,7 @@ export class Director {
   /** d > 0 moves forward. */
   private reelDelta(d: number, wheel: boolean) {
     const i = this.scene;
-    if (!this.isCampaign(i) || this.busy) return;
+    if (!this.isCampaign(i) || this.busy || this.lb.open) return;
     const now = performance.now();
     if (wheel && now - this.navEnd < 700 && this.wheelGap < 200) return; // inertia from the previous scene
     const dir = Math.sign(d);
@@ -753,6 +757,7 @@ export class Director {
   }
 
   private arrive(i: number) {
+    if (this.isCampaign(i)) this.armReveals(i);
     if (i !== 0) this.film.pause();
     if (i !== 2) this.q<HTMLVideoElement>("[data-about-video]")?.pause();
     if (i === 1 && !this.reduced) {
@@ -823,6 +828,160 @@ export class Director {
   private stripCur = -1;
   private stripSec = -1;
 
+  /* ---------------------------------------------------------------- */
+  /* Chapters: images rise into view as the reel scrolls               */
+  /* ---------------------------------------------------------------- */
+
+  /** Off-screen images wait masked and slightly enlarged until they scroll into view. */
+  private armReveals(i: number) {
+    if (this.reduced) return;
+    const H = this.m.H;
+    this.qa("[data-cframe]", this.sceneEl(i)).forEach((f) => {
+      const r = f.getBoundingClientRect();
+      if (r.top < H && r.bottom > this.m.hh) return; // already on screen
+      const img = f.querySelector("[data-cimg]") as HTMLElement;
+      const below = r.top >= H;
+      gsap.set(img, { clipPath: below ? "inset(100% 0% 0% 0%)" : "inset(0% 0% 100% 0%)", scale: 1.18, yPercent: below ? 6 : -6 });
+      gsap.set(f, { backgroundColor: "transparent" }); // no empty grey box before the image rises
+      f.dataset.pending = "";
+    });
+  }
+  private revealTick = () => {
+    if (!this.isCampaign() || this.busy) return;
+    const H = this.m.H;
+    this.qa("[data-cframe][data-pending]", this.sceneEl(this.scene)).forEach((f) => {
+      const r = f.getBoundingClientRect();
+      if (r.top > H * 0.92 || r.bottom < H * 0.08) return;
+      delete f.dataset.pending;
+      gsap.set(f, { clearProps: "backgroundColor" });
+      gsap.to(f.querySelector("[data-cimg]"), { clipPath: "inset(0% 0% 0% 0%)", scale: 1, yPercent: 0, duration: 1.3, ease: EASE, overwrite: true });
+    });
+  };
+
+  /* ---------------------------------------------------------------- */
+  /* Chapters: image detail view                                       */
+  /* ---------------------------------------------------------------- */
+
+  private lbTarget(id: string): Rect {
+    const S = rectOf(this.q("[data-lb-stage]"));
+    const r = ratio(id);
+    let w = S.w;
+    let h = w / r;
+    if (h > S.h) {
+      h = S.h;
+      w = h * r;
+    }
+    return { l: this.m.mob ? S.l + (S.w - w) / 2 : S.l, t: S.t + (S.h - h) / 2, w, h };
+  }
+  private lbFill(id: string) {
+    const m = MEDIA_BY_ID[id];
+    const { list } = this.lb;
+    this.q("[data-lb-index]").textContent = `${String(list.indexOf(id) + 1).padStart(2, "0")} / ${String(list.length).padStart(2, "0")}`;
+    this.q("[data-lb-cat]").textContent = m.world === "shared" ? CATEGORY_LABEL[m.cat] : `${CATEGORY_LABEL[m.cat]} — ${WORLD_LABEL[m.world]}`;
+    this.q("[data-lb-title]").textContent = m.title;
+    this.q("[data-lb-desc]").textContent = m.desc;
+    const img = this.q("[data-lb-img] img") as HTMLImageElement;
+    img.src = src(id);
+    img.alt = m.title;
+  }
+  private box(r: Rect) {
+    return { left: r.l, top: r.t, width: r.w, height: r.h };
+  }
+
+  /** Opens a chapter image: it grows from its place into the detail view. */
+  openLightbox(scene: number, frame: HTMLElement) {
+    if (this.busy || this.lb.open || this.scene !== scene) return;
+    this.busy = true;
+    const frames = this.qa("[data-cframe]", this.sceneEl(scene));
+    this.lb = { open: true, frames, list: frames.map((f) => f.dataset.media!), idx: frames.indexOf(frame) };
+    const id = this.lb.list[this.lb.idx];
+    this.lbFill(id);
+    const box = this.q("[data-lb-img]");
+    const from = rectOf(frame);
+    gsap.set(this.q("[data-lb]"), { autoAlpha: 1 });
+    gsap.set(box, { ...this.box(from), clipPath: "inset(0% 0% 0% 0%)" });
+    gsap.set(frame, { autoAlpha: 0 });
+    const tl = gsap.timeline({ defaults: { ease: EASE }, onComplete: () => void (this.busy = false) });
+    if (this.reduced) tl.timeScale(5);
+    tl.fromTo(this.q("[data-lb-bg]"), { opacity: 0 }, { opacity: 1, duration: 0.7, ease: "power2.inOut" }, 0);
+    tl.to(box, { ...this.box(this.lbTarget(id)), duration: 1.15 }, 0.05);
+    tl.fromTo(this.qa("[data-lb] [data-line]"), { yPercent: 110 }, { yPercent: 0, duration: 1, ease: OUT, stagger: 0.06 }, 0.55);
+    // Keyboard focus moves into the dialog without drawing a ring for pointer users.
+    (this.q("[data-lb-close]") as HTMLButtonElement).focus({ preventScroll: true, focusVisible: false } as FocusOptions);
+  }
+
+  closeLightbox() {
+    if (!this.lb.open || this.busy) return;
+    this.busy = true;
+    const frame = this.lb.frames[this.lb.idx];
+    const box = this.q("[data-lb-img]");
+    // Bring the frame into view behind the overlay, so the image can land on it.
+    if (this.isCampaign()) {
+      const r = rectOf(frame);
+      if (r.t < this.m.hh || r.t + r.h > this.m.H) this.setTrack(this.scene, this.hx[this.scene] + r.t - (this.m.H - r.h) / 2);
+    }
+    this.lb.frames.forEach((f) => gsap.set(f, { autoAlpha: f === frame ? 0 : 1 }));
+    const tl = gsap.timeline({
+      defaults: { ease: EASE },
+      onComplete: () => {
+        gsap.set(frame, { autoAlpha: 1 });
+        gsap.set(this.q("[data-lb]"), { autoAlpha: 0 });
+        this.lb.open = false;
+        this.busy = false;
+      },
+    });
+    if (this.reduced) tl.timeScale(5);
+    tl.to(this.qa("[data-lb] [data-line]"), { yPercent: -110, duration: 0.5, ease: IN, stagger: 0.02 }, 0);
+    tl.to(box, { ...this.box(rectOf(frame)), duration: 1.05 }, 0.1);
+    tl.to(this.q("[data-lb-bg]"), { opacity: 0, duration: 0.6, ease: "power2.inOut" }, 0.55);
+  }
+
+  stepLightbox(dir: 1 | -1) {
+    if (!this.lb.open || this.busy) return;
+    this.busy = true;
+    const n = this.lb.list.length;
+    this.lb.idx = (this.lb.idx + dir + n) % n;
+    const id = this.lb.list[this.lb.idx];
+    const box = this.q("[data-lb-img]");
+    const info = this.qa("[data-lb] [data-line]").filter((l) => l.querySelector("[data-lb-index],[data-lb-cat],[data-lb-title],[data-lb-desc]"));
+    const tl = gsap.timeline({ defaults: { ease: EASE }, onComplete: () => void (this.busy = false) });
+    if (this.reduced) tl.timeScale(5);
+    tl.to(box, { clipPath: dir > 0 ? "inset(0% 100% 0% 0%)" : "inset(0% 0% 0% 100%)", duration: 0.6, ease: IN }, 0);
+    tl.to(info, { yPercent: -110 * dir, duration: 0.45, ease: IN, stagger: 0.03 }, 0);
+    tl.add(() => {
+      this.lbFill(id);
+      gsap.set(box, this.box(this.lbTarget(id)));
+    }, 0.62);
+    tl.fromTo(box, { clipPath: dir > 0 ? "inset(0% 0% 0% 100%)" : "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.95, immediateRender: false }, 0.64);
+    tl.fromTo(info, { yPercent: 110 * dir }, { yPercent: 0, duration: 0.85, ease: OUT, stagger: 0.06, immediateRender: false }, 0.7);
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Cursor                                                            */
+  /* ---------------------------------------------------------------- */
+
+  private initCursor() {
+    if (!window.matchMedia("(pointer: fine)").matches) return;
+    const c = this.q("[data-cursor]");
+    if (!c) return;
+    document.documentElement.classList.add("has-cursor");
+    const toX = gsap.quickTo(c, "x", { duration: 0.35, ease: "power3.out" });
+    const toY = gsap.quickTo(c, "y", { duration: 0.35, ease: "power3.out" });
+    const w = window;
+    this.listen(w, "pointermove", (e: PointerEvent) => {
+      toX(e.clientX);
+      toY(e.clientY);
+      gsap.set(c, { opacity: 1 });
+      const t = e.target as Element | null;
+      const view = !!t?.closest("[data-cframe], [data-tile], [data-about-tile]") && !this.lb.open;
+      c.classList.toggle("is-view", view);
+      c.classList.toggle("is-link", !view && !!t?.closest("button, a"));
+    });
+    this.listen(document.documentElement, "pointerleave", () => gsap.set(c, { opacity: 0 }));
+    this.listen(w, "pointerdown", () => c.classList.add("is-down"));
+    this.listen(w, "pointerup", () => c.classList.remove("is-down"));
+  }
+
   /** Lights the current scene in the header menu (01 belongs to the logotype, 00 to "Intro"). */
   private setNav(i: number) {
     this.qa("[data-nav-goto]").forEach((b) => {
@@ -855,7 +1014,7 @@ export class Director {
       tolerance: 12,
       lockAxis: true,
       preventDefault: true,
-      ignore: "[data-scroll], [data-focus]",
+      ignore: "[data-scroll], [data-focus], [data-lb]",
       onPress: () => {
         // A touch that starts at a reel end may change scene; one that arrives there may not.
         if (!this.isCampaign()) return;
@@ -917,6 +1076,12 @@ export class Director {
     this.qa("[data-mode]").forEach((b) => this.listen(b, "click", () => this.setMode(b.dataset.mode as Mode)));
     this.qa("[data-tile]").forEach((b) => this.listen(b, "click", () => this.openFocus(b.dataset.tile!)));
     this.on("[data-focus-close]", () => this.closeFocus());
+    [S_POST, S_CYBER].forEach((i) =>
+      this.qa("[data-cframe]", this.sceneEl(i)).forEach((f) => this.listen(f, "click", () => this.openLightbox(i, f))),
+    );
+    this.on("[data-lb-close]", () => this.closeLightbox());
+    this.on("[data-lb-prev]", () => this.stepLightbox(-1));
+    this.on("[data-lb-next]", () => this.stepLightbox(1));
     this.on("[data-focus-prev]", () => this.stepFocus(-1));
     this.on("[data-focus-next]", () => this.stepFocus(1));
 
@@ -976,7 +1141,13 @@ export class Director {
     const onButton = e.target instanceof HTMLButtonElement;
     const k = e.key;
     if (k === "Escape") {
-      if (this.focus.open) this.closeFocus();
+      if (this.lb.open) this.closeLightbox();
+      else if (this.focus.open) this.closeFocus();
+      return;
+    }
+    if (this.lb.open) {
+      if (k === "ArrowRight") this.stepLightbox(1);
+      if (k === "ArrowLeft") this.stepLightbox(-1);
       return;
     }
     if (this.focus.open) {
