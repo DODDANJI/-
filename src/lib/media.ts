@@ -118,3 +118,26 @@ export const SCENES = [
   { name: "Archive", note: "Form, detail and visual identity", preview: "v07" },
   { name: "Outro", note: "Beyond the way we see", preview: "v28" },
 ];
+
+/* ------------------------------------------------------------------ */
+/* Spec-sheet captions: "VSP-028.PA / MOTION TRACE • AMBER GRADIENT •   */
+/* STUDIO • 2026 • SEOUL, KR". Lens, shoot and place are written for   */
+/* mood and are easy to replace with real values per image.           */
+/* ------------------------------------------------------------------ */
+const LENS = ["Amber gradient", "Violet gradient", "Silver wire", "Infinity hinge", "Smoke gradient", "Clear lens"];
+const SHOOT: Record<Category, string> = { product: "Studio", details: "Macro", campaign: "Field", mood: "Motion" };
+const PLACE: Record<World, string> = { post: "Mojave, US", cyber: "Tokyo, JP", shared: "Seoul, KR" };
+const CODE: Record<World, string> = { post: "PA", cyber: "CP", shared: "VS" };
+/** Frames marked "New frame", like a new project. */
+export const NEW_FRAMES = new Set(["v34", "v28", "v26", "v17"]);
+
+export function specCaption(id: string) {
+  const m = MEDIA_BY_ID[id];
+  const n = Number(id.slice(1));
+  const shoot = m.world === "cyber" && m.cat === "campaign" ? "Neon" : SHOOT[m.cat];
+  return {
+    code: `VSP-${String(n).padStart(3, "0")}.${CODE[m.world]}`,
+    line: [m.title, LENS[n % LENS.length], shoot, "2026", PLACE[m.world]].join(" • "),
+    isNew: NEW_FRAMES.has(id),
+  };
+}

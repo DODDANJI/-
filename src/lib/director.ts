@@ -167,6 +167,7 @@ export class Director {
     gsap.ticker.add(this.revealTick);
     gsap.ticker.add(this.spaceTick);
     this.initCursor();
+    this.startClocks();
 
     this.bind();
   }
@@ -199,6 +200,7 @@ export class Director {
     gsap.ticker.remove(this.stripTick);
     gsap.ticker.remove(this.revealTick);
     gsap.ticker.remove(this.spaceTick);
+    window.clearInterval(this.clockTimer);
     gsap.killTweensOf("*");
   }
 
@@ -473,7 +475,7 @@ export class Director {
 
   /** The campaign composition at rest (all frames shown, text in place). */
   private restCampaign(i: number) {
-    gsap.set(this.frames(i), { autoAlpha: 1, clipPath: "inset(0% 0% 0% 0%)" });
+    gsap.set(this.frames(i), { autoAlpha: 1, clipPath: "none" });
     gsap.set(this.qa("[data-cimg]", this.sceneEl(i)), { scale: 1 });
     gsap.set(this.lines(i), { yPercent: 0 });
   }
@@ -759,7 +761,11 @@ export class Director {
   }
 
   private arrive(i: number) {
-    if (this.isCampaign(i)) this.armReveals(i);
+    if (this.isCampaign(i)) {
+      // Entry transitions clip the frames; drop that once settled so the spec captions under them show.
+      gsap.set(this.qa("[data-cframe]", this.sceneEl(i)), { clearProps: "clipPath" });
+      this.armReveals(i);
+    }
     if (i !== 0) this.film.pause();
     if (i !== 2) this.q<HTMLVideoElement>("[data-about-video]")?.pause();
     if (i === 1 && !this.reduced) {
@@ -847,7 +853,8 @@ export class Director {
       if (r.top < H && r.bottom > this.m.hh) return; // already on screen
       const img = f.querySelector("[data-cimg]") as HTMLElement;
       gsap.set(img, { clipPath: "ellipse(0% 0% at 50% 50%)", scale: 1.16, filter: "blur(14px)" });
-      gsap.set(f, { backgroundColor: "transparent", "--sheen": "-60%" }); // no empty grey box before the lens opens
+      gsap.set(f, { "--sheen": "-60%" });
+      gsap.set(f.querySelector("[data-cframe-inner]"), { backgroundColor: "transparent" }); // no empty grey box before the lens opens
       f.dataset.pending = "";
     });
   }
@@ -864,7 +871,7 @@ export class Director {
       if (!("pending" in f.dataset) || this.busy || r.top > H * 0.9 || r.bottom < H * 0.1) continue;
       delete f.dataset.pending;
       const img = f.querySelector("[data-cimg]") as HTMLElement;
-      const tl = gsap.timeline({ onComplete: () => void gsap.set([img, f], { clearProps: "clipPath,filter,backgroundColor" }) });
+      const tl = gsap.timeline({ onComplete: () => void gsap.set([img, f.querySelector("[data-cframe-inner]")], { clearProps: "clipPath,filter,backgroundColor" }) });
       tl.to(img, { clipPath: "ellipse(70% 3% at 50% 50%)", duration: 0.5, ease: "power3.out" }, 0);
       tl.to(img, { clipPath: "ellipse(80% 80% at 50% 50%)", duration: 1.1, ease: EASE }, 0.38);
       tl.to(img, { filter: "blur(0px)", duration: 1.3, ease: "power2.out" }, 0.25);
@@ -1017,6 +1024,19 @@ export class Director {
     }, 0.62);
     tl.fromTo(box, { clipPath: dir > 0 ? "inset(0% 0% 0% 100%)" : "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 0.95, immediateRender: false }, 0.64);
     tl.fromTo(info, { yPercent: 110 * dir }, { yPercent: 0, duration: 0.85, ease: OUT, stagger: 0.06, immediateRender: false }, 0.7);
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Header clocks                                                     */
+  /* ---------------------------------------------------------------- */
+
+  private clockTimer = 0;
+  private startClocks() {
+    const els = this.qa("[data-clock]");
+    const fmt = els.map((el) => new Intl.DateTimeFormat("en-US", { timeZone: el.dataset.clock, hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true }));
+    const tick = () => els.forEach((el, i) => (el.textContent = fmt[i].format(new Date()).replace(" ", " / ")));
+    tick();
+    this.clockTimer = window.setInterval(tick, 1000);
   }
 
   /* ---------------------------------------------------------------- */

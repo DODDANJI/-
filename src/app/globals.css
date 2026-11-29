@@ -667,3 +667,52 @@ html.has-cursor * {
 [data-tile-space] {
   will-change: transform;
 }
+
+/* ------------------------------------------------------------------ */
+/* Spec-sheet captions (studio index style)                             */
+/* ------------------------------------------------------------------ */
+.spec-cap,
+.spec-tile,
+.header-meta {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  line-height: 1.45;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.spec-cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  margin-top: 9px;
+  display: flex;
+  gap: 12px;
+  color: var(--color-ink);
+  pointer-events: none;
+}
+.spec-cap .spec-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.spec-cap .spec-new {
+  margin-top: 0;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+.spec-cap b,
+.spec-tile b {
+  font-weight: 500;
+}
+.spec-new {
+  display: block;
+  margin-top: 6px;
+  color: #2e48ff;
+}
+.header-meta {
+  font-size: 10px;
+  line-height: 1.35;
+  white-space: nowrap;
+}

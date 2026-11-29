@@ -16,10 +16,17 @@ import {
   SCENES,
   WORLDS,
   WORLD_LABEL,
+  specCaption,
   src,
 } from "@/lib/media";
 
 const pad = (n: number) => String(n).padStart(2, "0");
+
+/** Header clocks: the desert and the neon city. */
+const CLOCKS = [
+  { city: "Seoul", coord: "37.56°N 126.97°E", tz: "Asia/Seoul", label: "KST" },
+  { city: "Los Angeles", coord: "34.05°N 118.24°W", tz: "America/Los_Angeles", label: "PST" },
+];
 
 /** Scenes listed in the header (01, the logotype, is the VESPER mark on the left). */
 const NAV = [0, 2, 3, 4, 5, 6];
@@ -92,10 +99,13 @@ function Weave({ about = false }: { about?: boolean }) {
 
 
 /** A campaign image frame. `k` names its role in the composition. */
-function Frame({ k, id, className, style }: { k: string; id: string; className: string; style?: React.CSSProperties }) {
+function Frame({ k, id, className, style, cap: showCap = true }: { k: string; id: string; className: string; style?: React.CSSProperties; cap?: boolean }) {
+  const cap = specCaption(id);
   return (
-    <div data-cframe={k} data-media={id} className={`relative overflow-hidden bg-tint min-h-0 ${className}`} style={style}>
-      <img data-cimg src={src(id)} alt={MEDIA_BY_ID[id].title} className="absolute inset-0 w-full h-full object-cover" draggable={false} />
+    <div data-cframe={k} data-media={id} className={`relative min-h-0 ${className}`} style={style}>
+      <div data-cframe-inner className="absolute inset-0 overflow-hidden bg-tint">
+        <img data-cimg src={src(id)} alt={MEDIA_BY_ID[id].title} className="absolute inset-0 w-full h-full object-cover" draggable={false} />
+      </div>
       {/* Viewfinder marks and small captions, like notes on a contact sheet. */}
       <span className="deco" aria-hidden="true">
         <span className="deco-tl" />
@@ -103,6 +113,15 @@ function Frame({ k, id, className, style }: { k: string; id: string; className: 
         <span className="deco-bl">{MEDIA_BY_ID[id].title}</span>
         <span className="deco-br">{MEDIA_BY_ID[id].world === "shared" ? "AGORA 26" : `${WORLD_LABEL[MEDIA_BY_ID[id].world]} · AGORA 26`}</span>
       </span>
+      {/* Spec line under the photo (left out where text sits right below the frame). */}
+      {showCap && (
+        <p className="spec-cap" aria-hidden="true">
+          <span className="spec-text">
+            <b>{cap.code}</b> / {cap.line}
+          </span>
+          {cap.isNew && <span className="spec-new">New frame</span>}
+        </p>
+      )}
     </div>
   );
 }
@@ -331,7 +350,7 @@ export default function Experience() {
             />
           ))}
           <div className="place t-idx" style={pos(40, 749)}>
-            <L>01 / Campaign</L>
+            <L>N°001 / Campaign</L>
           </div>
           <h2 className="place t-campaign" style={pos(40, 779)}>
             <L>Chapter 01</L>
@@ -362,14 +381,14 @@ export default function Experience() {
         <div data-comp className="relative shrink-0 w-full h-svh grid12 grid-rows-12 gap-y-[var(--g)] pt-[calc(var(--hh)+12px)] pb-[var(--m)]">
           <div className="col-start-1 col-end-13 row-start-1 row-end-3 md:col-end-5 md:row-end-4">
             <div className="t-idx">
-              <L>02 / Campaign</L>
+              <L>N°002 / Campaign</L>
             </div>
             <h2 className="t-campaign mt-2 md:mt-4">
               <L>Cyberpunk</L>
             </h2>
           </div>
           <Frame k="portrait" id={CAMPAIGN.cyber.portrait} className="col-start-1 col-end-9 row-start-3 row-end-13 md:col-start-5 md:col-end-10 md:row-start-1" />
-          <Frame k="product" id={CAMPAIGN.cyber.product} className="col-start-9 col-end-13 row-start-3 row-end-6 md:col-start-10 md:row-start-1 md:row-end-5" />
+          <Frame k="product" id={CAMPAIGN.cyber.product} cap={false} className="col-start-9 col-end-13 row-start-3 row-end-6 md:col-start-10 md:row-start-1 md:row-end-5" />
           <Frame k="detail" id={CAMPAIGN.cyber.detail} className="col-start-9 col-end-13 row-start-6 row-end-13 md:col-start-2 md:col-end-5 md:row-start-6" />
           <Frame k="city" id={CAMPAIGN.cyber.city} className="hidden md:block md:col-start-11 md:col-end-13 md:row-start-6 md:row-end-13" />
           <div className="hidden md:flex col-start-10 col-end-13 row-start-5 row-end-6 flex-col justify-center items-start gap-2 t-idx">
@@ -471,11 +490,11 @@ export default function Experience() {
                       <span data-tile-img className="tile-img block" style={{ aspectRatio: `${m.w} / ${m.h}` }}>
                         <img src={src(id, "md")} alt="" loading="lazy" draggable={false} />
                       </span>
-                      <span data-tile-cap className="flex justify-between gap-3 pt-2.5 t-cap">
-                        <span>{m.title}</span>
-                        <span className="text-mute shrink-0 max-sm:hidden">
-                          {id.toUpperCase()} — {CATEGORY_LABEL[m.cat]}
+                      <span data-tile-cap className="spec-tile block pt-2.5">
+                        <span>
+                          <b>{specCaption(id).code}</b> / {specCaption(id).line}
                         </span>
+                        {specCaption(id).isNew && <span className="spec-new block mt-1.5">New frame</span>}
                       </span>
                     </span>
                     </span>
@@ -646,6 +665,16 @@ export default function Experience() {
       {/* ============================================================ */}
       <header data-header className="absolute inset-x-0 top-0 h-[var(--hh)] z-[50] px-[var(--m)] flex justify-between gap-6 items-center invisible">
         <button data-home className="h-full w-[120px] max-md:w-[96px] shrink-0" aria-label="VESPER — back to the start" />
+        {/* Two cities, two worlds: live local time, like a studio header. */}
+        <div className="header-meta flex gap-10 mr-auto ml-[6vw]" aria-hidden="true">
+          {CLOCKS.map((c) => (
+            <span key={c.tz} className="block">
+              {c.city} {c.coord}
+              <br />
+              <span data-clock={c.tz}>00:00:00</span> {c.label}
+            </span>
+          ))}
+        </div>
         {/* Every scene is one click away; the current one is lit. */}
         <nav data-nav className="flex gap-x-7 t-nav whitespace-nowrap" aria-label="Scenes">
           {NAV.map((i) => (
