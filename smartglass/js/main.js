@@ -326,3 +326,88 @@ const INTRO_SNAP = { duration: 1.1, ease: 'expo.inOut' };
     if (Math.abs(d) > 30) decide(Math.sign(d));
   }, { passive: true });
 })();
+
+// ---------------------------------------------------------------
+// 8. Cosmos 무드
+//    · 챕터2에 가까워지면 챕터1 바탕이 검정으로 바뀌어요
+//    · data-count 숫자가 00 부터 세어 올라가요
+//    · data-speed 가 붙은 사진과 카드가 스크롤할 때 각자 다른 속도로 움직여요
+//    · 빠르게 스크롤하면 class="stretch" 사진이 옆으로 늘어나며 흐려져요
+//    · 룩 인덱스 사진(data-peek)에 마우스를 올리면 커서 옆에 크게 떠요
+// ---------------------------------------------------------------
+const MOOD = {
+  countTime: 1400,  // 숫자가 다 세어지는 시간(밀리초)
+  stretchMax: 60,   // 이 스크롤 속도(px/프레임)에서 늘어남이 최대
+  peekEase: 0.18,   // 큰 사진이 커서를 따라오는 부드러움 (작을수록 느리게)
+};
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const root = document.documentElement;
+
+  const ch2 = document.getElementById('chapter2');
+  if (ch2) new IntersectionObserver(([e]) => root.classList.toggle('dark', e.isIntersecting),
+    { rootMargin: '0px 0px -35% 0px' }).observe(ch2);
+
+  const countUp = el => {
+    const to = parseInt(el.dataset.count, 10), w = el.dataset.count.length;
+    if (reduce) return;
+    const t0 = performance.now();
+    const step = now => {
+      const p = Math.min(1, (now - t0) / MOOD.countTime);
+      el.textContent = String(Math.round(to * (1 - Math.pow(1 - p, 3)))).padStart(w, '0');
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  };
+  const cio = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) countUp(e.target); }), { threshold: 0.6 });
+  document.querySelectorAll('[data-count]').forEach(c => cio.observe(c));
+
+  const peek = document.querySelector('.peek');
+  if (peek && matchMedia('(hover: hover)').matches) {
+    const pImg = peek.querySelector('img'), pT = peek.querySelector('.peek-t');
+    let mx = 0, my = 0, px = 0, py = 0, on = false, raf = 0;
+    const follow = () => {
+      const k = reduce ? 1 : MOOD.peekEase;
+      px += (mx - px) * k; py += (my - py) * k;
+      const w = peek.offsetWidth, h = peek.offsetHeight;
+      const x = px + 32 + w > innerWidth ? px - 32 - w : px + 32;
+      const y = Math.min(Math.max(8, py - h / 2), innerHeight - h - 8);
+      peek.style.transform = `translate3d(${x}px,${y}px,0)`;
+      if (on || Math.abs(mx - px) > .5) raf = requestAnimationFrame(follow);
+    };
+    document.querySelectorAll('img[data-peek]').forEach(img => {
+      img.addEventListener('pointerenter', e => {
+        pImg.src = img.currentSrc || img.src;
+        pT.textContent = img.dataset.title || '';
+        if (!on) { px = mx = e.clientX; py = my = e.clientY; }
+        on = true; peek.classList.add('on');
+        cancelAnimationFrame(raf); raf = requestAnimationFrame(follow);
+      });
+      img.addEventListener('pointerleave', () => { on = false; peek.classList.remove('on'); });
+      img.addEventListener('click', () => { on = false; peek.classList.remove('on'); });
+    });
+    addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; }, { passive: true });
+  }
+
+  if (reduce) return;
+  const floaters = [...document.querySelectorAll('[data-speed]')];
+  let lastY = scrollY, v = 0, ticking = false;
+  const frame = () => {
+    const vh = innerHeight;
+    if (!root.classList.contains('grid-open')) floaters.forEach(el => {
+      const r = el.getBoundingClientRect();
+      if (r.bottom < -vh || r.top > vh * 2) return;
+      const c = r.top + r.height / 2 - (parseFloat(el.style.translate?.split(' ')[1]) || 0) - vh / 2;
+      el.style.translate = `0 ${(-c * el.dataset.speed).toFixed(1)}px`;
+    });
+    const y = scrollY, speed = Math.abs(y - lastY);
+    lastY = y;
+    v += (Math.min(1, speed / MOOD.stretchMax) - v) * 0.2;
+    root.style.setProperty('--v', v < 0.005 ? 0 : v.toFixed(3));
+    if (v > 0.005) requestAnimationFrame(frame); else ticking = false;
+  };
+  const kick = () => { if (!ticking) { ticking = true; requestAnimationFrame(frame); } };
+  addEventListener('scroll', kick, { passive: true });
+  addEventListener('resize', kick);
+  kick();
+})();
