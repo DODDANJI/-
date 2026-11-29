@@ -677,7 +677,7 @@ export class Director {
   }
 
   /* ---------------------------------------------------------------- */
-  /* Campaign reels: the composition, then a horizontal run of images.   */
+  /* Campaign reels: the composition, then a vertical run of images.     */
   /* Vertical wheel / touch / keys move the reel; the scene changes only */
   /* from a reel end, with a fresh gesture.                              */
   /* ---------------------------------------------------------------- */
@@ -689,7 +689,7 @@ export class Director {
     return this.q(`[data-scene="${i}"] [data-track]`);
   }
   private trackMax(i: number) {
-    return Math.max(0, this.track(i).scrollWidth - this.m.W);
+    return Math.max(0, this.track(i).scrollHeight - this.m.H);
   }
   private setTrack(i: number, x: number, dur = 0) {
     const max = this.trackMax(i);
@@ -700,11 +700,11 @@ export class Director {
     const p = max ? x / max : 0;
     if (dur === 0) {
       gsap.killTweensOf([t, bar]);
-      gsap.set(t, { x: -x });
-      gsap.set(bar, { scaleX: p });
+      gsap.set(t, { y: -x });
+      gsap.set(bar, { scaleY: p });
     } else {
-      gsap.to(t, { x: -x, duration: dur, ease: "power3.out", overwrite: true });
-      gsap.to(bar, { scaleX: p, duration: dur, ease: "power3.out", overwrite: true });
+      gsap.to(t, { y: -x, duration: dur, ease: "power3.out", overwrite: true });
+      gsap.to(bar, { scaleY: p, duration: dur, ease: "power3.out", overwrite: true });
     }
   }
 
@@ -744,7 +744,7 @@ export class Director {
     const max = this.trackMax(i);
     const cur = this.hx[i];
     if ((dir > 0 && cur >= max - 1) || (dir < 0 && cur <= 1)) return false;
-    this.setTrack(i, cur + dir * this.m.W * 0.6, this.reduced ? 0 : 1);
+    this.setTrack(i, cur + dir * this.m.H * 0.6, this.reduced ? 0 : 1);
     return true;
   }
 

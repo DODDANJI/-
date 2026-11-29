@@ -65,53 +65,67 @@ function Frame({ k, id, className, style }: { k: string; id: string; className: 
 }
 
 /**
- * Horizontal reel that follows a campaign composition. Each image keeps its own
- * proportions; height and vertical alignment are art-directed per position.
+ * Vertical reel that follows a campaign composition. Each image keeps its own
+ * proportions; width, side and spacing are art-directed per position.
  * The last frame is "last": the Cyberpunk one hands its image to the archive.
  */
-type ReelStyle = { h: number; a: "flex-start" | "center" | "flex-end"; gap: string };
+/** w: share of the content width (desktop); a: which side the image sits on; gap: space above it. */
+type ReelStyle = { w: number; a: "flex-start" | "center" | "flex-end"; gap: string };
 const POST_REEL: ReelStyle[] = [
-  { h: 0.72, a: "flex-end", gap: "6vw" },
-  { h: 0.5, a: "flex-start", gap: "7vw" },
-  { h: 1, a: "flex-end", gap: "4vw" },
-  { h: 0.44, a: "center", gap: "9vw" },
-  { h: 0.62, a: "flex-start", gap: "5vw" },
-  { h: 0.86, a: "flex-end", gap: "6vw" },
+  { w: 0.62, a: "flex-end", gap: "10svh" },
+  { w: 0.38, a: "flex-start", gap: "12svh" },
+  { w: 0.78, a: "center", gap: "8svh" },
+  { w: 0.34, a: "flex-end", gap: "14svh" },
+  { w: 0.5, a: "flex-start", gap: "10svh" },
+  { w: 0.66, a: "flex-end", gap: "12svh" },
 ];
 const CYBER_REEL: ReelStyle[] = [
-  { h: 1, a: "flex-end", gap: "6vw" },
-  { h: 0.5, a: "flex-start", gap: "6vw" },
-  { h: 0.7, a: "flex-end", gap: "5vw" },
-  { h: 0.82, a: "center", gap: "8vw" },
+  { w: 0.7, a: "flex-start", gap: "10svh" },
+  { w: 0.36, a: "flex-end", gap: "12svh" },
+  { w: 0.52, a: "flex-start", gap: "10svh" },
+  { w: 0.6, a: "center", gap: "14svh" },
 ];
 
+/** The campaign reel: a vertical run of images under the composition. The end note sits beside the last one. */
 function Reel({ ids, styles, children }: { ids: readonly string[]; styles: ReelStyle[]; children: React.ReactNode }) {
   return (
-    <div data-reel className="relative shrink-0 h-full flex pt-[calc(var(--hh)+12px)] pb-[var(--m)]">
+    <div data-reel className="relative shrink-0 w-full flex flex-col px-[var(--m)] pb-[var(--m)]">
       {ids.map((id, i) => {
         const s = styles[i % styles.length];
         const m = MEDIA_BY_ID[id];
-        return (
-          <div key={id} className="h-full flex flex-col shrink-0" style={{ justifyContent: s.a, marginLeft: i === 0 ? "2vw" : s.gap }}>
-            <Frame
-              k={i === ids.length - 1 ? "last" : `r${i}`}
-              id={id}
-              className="shrink-0"
-              style={{ height: `${s.h * 100}%`, aspectRatio: `${m.w} / ${m.h}` }}
-            />
+        const last = i === ids.length - 1;
+        const frame = (
+          <Frame
+            k={last ? "last" : `r${i}`}
+            id={id}
+            className="reel-item shrink-0"
+            style={{ "--f": s.w, "--ar": m.w / m.h } as React.CSSProperties}
+          />
+        );
+        return last ? (
+          <div
+            key={id}
+            className={`flex flex-col gap-8 md:items-end md:justify-between md:gap-[var(--g)] ${s.a === "flex-end" ? "md:flex-row-reverse" : "md:flex-row"}`}
+            style={{ marginTop: s.gap }}
+          >
+            {frame}
+            <div className="shrink-0 md:w-[22vw] flex flex-col justify-end items-start gap-3 t-idx pb-1">{children}</div>
+          </div>
+        ) : (
+          <div key={id} className="flex flex-col" style={{ alignItems: s.a, marginTop: s.gap }}>
+            {frame}
           </div>
         );
       })}
-      <div className="h-full shrink-0 w-[56vw] md:w-[26vw] ml-[8vw] pr-[var(--m)] flex flex-col justify-end items-start gap-3 t-idx">{children}</div>
     </div>
   );
 }
 
-/** Thin progress line for a campaign reel. */
+/** Thin vertical progress line for a campaign reel. */
 function ReelProgress() {
   return (
-    <div className="absolute left-[var(--m)] right-[var(--m)] bottom-[16px] h-px bg-line pointer-events-none" aria-hidden="true">
-      <div data-hbar className="h-full bg-ink origin-left" style={{ transform: "scaleX(0)" }} />
+    <div className="absolute right-[12px] md:right-[16px] top-[calc(var(--hh)+12px)] bottom-[var(--m)] w-px bg-line pointer-events-none" aria-hidden="true">
+      <div data-hbar className="w-full h-full bg-ink origin-top" style={{ transform: "scaleY(0)" }} />
     </div>
   );
 }
@@ -251,11 +265,13 @@ export default function Experience() {
       </section>
 
       {/* ============================================================ */}
-      {/* 03 — CAMPAIGN 01 · POST-APOCALYPSE (horizontal, environmental) */}
+      {/* 03 — CAMPAIGN 01 · POST-APOCALYPSE (vertical reel, environmental) */}
       {/* ============================================================ */}
       <section data-scene="3" className="scene" aria-label="Campaign 01, Post-Apocalypse">
-        <div data-track className="absolute left-0 top-0 h-full flex will-change-transform">
-        <div data-comp className="relative shrink-0 w-screen h-full grid12 grid-rows-12 gap-y-[var(--g)] pt-[calc(var(--hh)+12px)] pb-[var(--m)]">
+        {/* The reel scrolls beneath the header line, never under it. */}
+        <div className="absolute inset-0 overflow-hidden [clip-path:inset(var(--hh)_0_0_0)]">
+        <div data-track className="absolute left-0 top-0 w-full flex flex-col will-change-transform">
+        <div data-comp className="relative shrink-0 w-full h-svh grid12 grid-rows-12 gap-y-[var(--g)] pt-[calc(var(--hh)+12px)] pb-[var(--m)]">
           <Frame k="env" id={CAMPAIGN.post.env} className="col-start-1 col-end-13 row-start-1 row-end-6 md:col-end-9 md:row-end-8" />
           <Frame k="model" id={CAMPAIGN.post.model} className="col-start-7 col-end-13 row-start-6 row-end-11 md:col-start-10 md:row-start-1 md:row-end-9" />
           <Frame k="product" id={CAMPAIGN.post.product} className="col-start-1 col-end-6 row-start-6 row-end-11 md:col-start-7 md:col-end-9 md:row-start-8 md:row-end-13" />
@@ -269,7 +285,7 @@ export default function Experience() {
           </div>
           <div className="hidden md:flex col-start-10 col-end-13 row-start-9 row-end-13 flex-col justify-end items-start gap-4 t-idx">
             <L>One form. Two perspectives.</L>
-            <L className="text-mute">Scroll →</L>
+            <L className="text-mute">Scroll ↓</L>
           </div>
         </div>
         <Reel ids={CAMPAIGN.post.reel} styles={POST_REEL}>
@@ -279,6 +295,7 @@ export default function Experience() {
           </button>
         </Reel>
         </div>
+        </div>
         <ReelProgress />
       </section>
 
@@ -286,8 +303,10 @@ export default function Experience() {
       {/* 04 — CAMPAIGN 02 · CYBERPUNK (asymmetric, portrait-led)        */}
       {/* ============================================================ */}
       <section data-scene="4" className="scene" aria-label="Campaign 02, Cyberpunk">
-        <div data-track className="absolute left-0 top-0 h-full flex will-change-transform">
-        <div data-comp className="relative shrink-0 w-screen h-full grid12 grid-rows-12 gap-y-[var(--g)] pt-[calc(var(--hh)+12px)] pb-[var(--m)]">
+        {/* The reel scrolls beneath the header line, never under it. */}
+        <div className="absolute inset-0 overflow-hidden [clip-path:inset(var(--hh)_0_0_0)]">
+        <div data-track className="absolute left-0 top-0 w-full flex flex-col will-change-transform">
+        <div data-comp className="relative shrink-0 w-full h-svh grid12 grid-rows-12 gap-y-[var(--g)] pt-[calc(var(--hh)+12px)] pb-[var(--m)]">
           <div className="col-start-1 col-end-13 row-start-1 row-end-3 md:col-end-5 md:row-end-4">
             <div className="t-idx">
               <L>02 / Campaign</L>
@@ -305,7 +324,7 @@ export default function Experience() {
             <button data-goto-scene="3" className="u-link">
               <L i>← 01 / Post-Apocalypse</L>
             </button>
-            <L className="text-mute">Scroll →</L>
+            <L className="text-mute">Scroll ↓</L>
           </div>
         </div>
         <Reel ids={CAMPAIGN.cyber.reel} styles={CYBER_REEL}>
@@ -314,6 +333,7 @@ export default function Experience() {
             <L i>Next — Archive →</L>
           </button>
         </Reel>
+        </div>
         </div>
         <ReelProgress />
       </section>

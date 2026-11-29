@@ -395,3 +395,14 @@ button {
   position: absolute;
   left: 0;
 }
+
+/* Campaign reel images: a share of the content width, never taller than the viewport allows. */
+.reel-item {
+  width: min(100%, calc(72svh * var(--ar)));
+  aspect-ratio: var(--ar);
+}
+@media (min-width: 768px) {
+  .reel-item {
+    width: min(calc(var(--f) * 100%), calc(76svh * var(--ar)));
+  }
+}
