@@ -165,6 +165,7 @@ export class Director {
     this.film.play();
     gsap.ticker.add(this.stripTick);
     gsap.ticker.add(this.revealTick);
+    gsap.ticker.add(this.spaceTick);
     this.initCursor();
 
     this.bind();
@@ -197,6 +198,7 @@ export class Director {
     this.film?.destroy();
     gsap.ticker.remove(this.stripTick);
     gsap.ticker.remove(this.revealTick);
+    gsap.ticker.remove(this.spaceTick);
     gsap.killTweensOf("*");
   }
 
@@ -872,6 +874,54 @@ export class Director {
   };
 
   /* ---------------------------------------------------------------- */
+  /* Archive: one perspective space                                    */
+  /* ---------------------------------------------------------------- */
+
+  /**
+   * Every tile sits at its own depth. The eye follows the viewport (perspective origin at
+   * its centre), so deeper tiles drift more slowly as you scroll; tiles come forward as they
+   * pass the middle and fall back and tilt away towards the top and bottom edges.
+   */
+  private space = new Map<string, { z: number; rx: number; ry: number }>();
+  /** Lays the space flat (focus view measures and animates flat tiles). */
+  private flattenSpace() {
+    this.qa("[data-tile-space]").forEach((el) => (el.style.transform = "none"));
+    this.space.forEach((_, id) => this.space.set(id, { z: 0, rx: 0, ry: 0 }));
+  }
+  private spaceTick = () => {
+    const sec = this.sceneEl(S_ARCHIVE);
+    if (this.reduced || this.focus.open || sec.style.visibility === "hidden") return;
+    const scroller = this.q("[data-archive-scroll]");
+    const grid = this.q("[data-archive-grid]");
+    const S = scroller.getBoundingClientRect();
+    const G = grid.getBoundingClientRect();
+    const cy = S.top + S.height / 2;
+    const cx = G.left + G.width / 2;
+    grid.style.perspectiveOrigin = `50% ${(cy - G.top).toFixed(1)}px`;
+    const DEPTH = [0, -300, -140, -460, -70, -380, -220];
+    let k = 0;
+    for (const id of ARCHIVE_ORDER) {
+      const tile = this.q(`[data-tile="${id}"]`);
+      if (tile.style.display === "none") continue;
+      const i = k++;
+      const space = tile.firstElementChild as HTMLElement;
+      // Layout position (untransformed), so the effect never feeds back on itself.
+      const ty = G.top + tile.offsetTop + tile.offsetHeight / 2;
+      const tx = G.left + tile.offsetLeft + tile.offsetWidth / 2;
+      if (ty < S.top - S.height || ty > S.bottom + S.height) continue;
+      const d = Math.max(-1.3, Math.min(1.3, (ty - cy) / S.height));
+      const base = id === HANDOFF_TILE ? 0 : DEPTH[i % DEPTH.length];
+      const goal = { z: base - Math.abs(d) * 320, rx: -d * 12, ry: ((tx - cx) / G.width) * -8 };
+      // Ease towards the goal, so scrolling feels weighted and the space settles back smoothly.
+      const cur = this.space.get(id) ?? goal;
+      const ease = 0.14;
+      const v = { z: cur.z + (goal.z - cur.z) * ease, rx: cur.rx + (goal.rx - cur.rx) * ease, ry: cur.ry + (goal.ry - cur.ry) * ease };
+      this.space.set(id, v);
+      space.style.transform = `translateZ(${v.z.toFixed(1)}px) rotateX(${v.rx.toFixed(2)}deg) rotateY(${v.ry.toFixed(2)}deg)`;
+    }
+  };
+
+  /* ---------------------------------------------------------------- */
   /* Chapters: image detail view                                       */
   /* ---------------------------------------------------------------- */
 
@@ -1429,6 +1479,7 @@ export class Director {
     if (this.busy || this.archBusy || this.scene !== S_ARCHIVE || this.focus.open) return;
     this.busy = true;
     this.focus.open = true;
+    this.flattenSpace();
     this.focus.list = this.visibleIds();
     this.focus.idx = this.focus.list.indexOf(id);
     const overlay = this.q("[data-focus]");

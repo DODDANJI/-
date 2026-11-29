@@ -96,6 +96,13 @@ function Frame({ k, id, className, style }: { k: string; id: string; className: 
   return (
     <div data-cframe={k} data-media={id} className={`relative overflow-hidden bg-tint min-h-0 ${className}`} style={style}>
       <img data-cimg src={src(id)} alt={MEDIA_BY_ID[id].title} className="absolute inset-0 w-full h-full object-cover" draggable={false} />
+      {/* Viewfinder marks and small captions, like notes on a contact sheet. */}
+      <span className="deco" aria-hidden="true">
+        <span className="deco-tl" />
+        <span className="deco-tr">{id.toUpperCase()} — VSP/26</span>
+        <span className="deco-bl">{MEDIA_BY_ID[id].title}</span>
+        <span className="deco-br">{MEDIA_BY_ID[id].world === "shared" ? "AGORA 26" : `${WORLD_LABEL[MEDIA_BY_ID[id].world]} · AGORA 26`}</span>
+      </span>
     </div>
   );
 }
@@ -459,6 +466,7 @@ export default function Experience() {
                 const m = MEDIA_BY_ID[id];
                 return (
                   <button key={id} data-tile={id} className="tile" aria-label={`Open ${m.title}, ${CATEGORY_LABEL[m.cat]}`}>
+                    <span data-tile-space className="block">
                     <span data-tile-inner className="block">
                       <span data-tile-img className="tile-img block" style={{ aspectRatio: `${m.w} / ${m.h}` }}>
                         <img src={src(id, "md")} alt="" loading="lazy" draggable={false} />
@@ -469,6 +477,7 @@ export default function Experience() {
                           {id.toUpperCase()} — {CATEGORY_LABEL[m.cat]}
                         </span>
                       </span>
+                    </span>
                     </span>
                   </button>
                 );

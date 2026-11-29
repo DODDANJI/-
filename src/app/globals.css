@@ -584,3 +584,86 @@ html.has-cursor * {
   );
   mix-blend-mode: soft-light;
 }
+
+/* ------------------------------------------------------------------ */
+/* Chapter photos: viewfinder marks and small captions in the corners.  */
+/* ------------------------------------------------------------------ */
+[data-scene="3"],
+[data-scene="4"] {
+  counter-reset: frame;
+}
+[data-cframe] {
+  counter-increment: frame;
+}
+.deco {
+  position: absolute;
+  inset: 12px;
+  pointer-events: none;
+  color: #fff;
+  mix-blend-mode: difference;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  line-height: 1;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: opacity 0.8s var(--ease) 0.6s;
+}
+.deco > span {
+  position: absolute;
+  white-space: nowrap;
+}
+.deco-tl {
+  left: 14px;
+  top: 0;
+}
+.deco-tl::before {
+  content: "(" counter(frame, decimal-leading-zero) ")";
+}
+.deco-tr {
+  right: 14px;
+  top: 0;
+}
+.deco-bl {
+  left: 14px;
+  bottom: 0;
+}
+.deco-br {
+  right: 14px;
+  bottom: 0;
+}
+/* corner brackets */
+.deco::before,
+.deco::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border: 1px solid #fff;
+  -webkit-mask:
+    linear-gradient(#000 0 0) top left / 9px 9px no-repeat,
+    linear-gradient(#000 0 0) top right / 9px 9px no-repeat,
+    linear-gradient(#000 0 0) bottom left / 9px 9px no-repeat,
+    linear-gradient(#000 0 0) bottom right / 9px 9px no-repeat;
+  mask:
+    linear-gradient(#000 0 0) top left / 9px 9px no-repeat,
+    linear-gradient(#000 0 0) top right / 9px 9px no-repeat,
+    linear-gradient(#000 0 0) bottom left / 9px 9px no-repeat,
+    linear-gradient(#000 0 0) bottom right / 9px 9px no-repeat;
+}
+.deco::after {
+  display: none;
+}
+[data-cframe][data-pending] .deco {
+  opacity: 0;
+  transition: none;
+}
+
+/* Archive: tiles sit at different depths in one perspective space. */
+[data-archive-grid] {
+  perspective: 1400px;
+}
+.tile {
+  transform-style: preserve-3d;
+}
+[data-tile-space] {
+  will-change: transform;
+}
