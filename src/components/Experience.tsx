@@ -6,6 +6,7 @@ import { Director } from "@/lib/director";
 import { LOGO_PATHS, LOGO_VIEWBOX } from "@/lib/logo";
 import {
   ARCHIVE_ORDER,
+  FILM_KEYS,
   CAMPAIGN,
   CATEGORY_LABEL,
   FILTERS,
@@ -19,6 +20,9 @@ import {
 } from "@/lib/media";
 
 const pad = (n: number) => String(n).padStart(2, "0");
+
+/** Scenes listed in the header (01, the logotype, is the VESPER mark on the left). */
+const NAV = [0, 2, 3, 4, 5, 6];
 
 /** Each closed contour of the logotype (all commands are absolute, so splitting at M is exact). */
 const WEAVE_CONTOURS = LOGO_PATHS.flatMap((d) => d.split(/(?=M)/));
@@ -86,8 +90,6 @@ function Weave({ about = false }: { about?: boolean }) {
   );
 }
 
-/** Product images for the About strip, in archive order. */
-const ABOUT_STRIP = ARCHIVE_ORDER.filter((id) => MEDIA_BY_ID[id].cat === "product").slice(0, 6);
 
 /** A campaign image frame. `k` names its role in the composition. */
 function Frame({ k, id, className, style }: { k: string; id: string; className: string; style?: React.CSSProperties }) {
@@ -281,15 +283,18 @@ export default function Experience() {
           </div>
         </div>
 
-        {/* Product strip on a translucent band. */}
-        <div data-about-band className="absolute inset-x-0 bottom-0 h-[var(--band)] bg-white/10 overflow-hidden">
-          <div className="h-full flex justify-center gap-[1.4vw] px-[var(--m)] pt-[0.8svh]">
-            {ABOUT_STRIP.map((id) => (
-              <div key={id} data-about-tile className="h-full aspect-square bg-white overflow-hidden shrink min-w-0">
-                <img src={src(id, "md")} alt={MEDIA_BY_ID[id].title} className="w-full h-full object-cover" draggable={false} />
-              </div>
-            ))}
+        {/* Keyframes of the background film: the strip runs with playback, the current frame centred and lit. */}
+        <div data-about-band className="absolute inset-x-0 bottom-0 h-[var(--band)] bg-black/30 overflow-hidden">
+          <div data-about-strip className="absolute left-0 top-[0.9svh] bottom-[0.9svh] flex gap-[6px] will-change-transform">
+            {[0, 1, 2].flatMap((copy) =>
+              FILM_KEYS.map((k, i) => (
+                <div key={`${copy}-${i}`} data-about-tile={i} className="key-frame h-full aspect-video shrink-0 overflow-hidden bg-white/5">
+                  <img src={k} alt="" className="w-full h-full object-cover" draggable={false} />
+                </div>
+              )),
+            )}
           </div>
+          <div className="absolute left-1/2 top-0 bottom-0 w-px bg-white/80 pointer-events-none" aria-hidden="true" />
         </div>
       </section>
 
@@ -562,61 +567,22 @@ export default function Experience() {
         <Weave />
       </section>
 
-      {/* ============================================================ */}
-      {/* Index overlay                                                 */}
-      {/* ============================================================ */}
-      <nav data-index className="absolute inset-0 z-[44] bg-canvas invisible" aria-label="Scene index">
-        <div className="absolute inset-0 grid12 pt-[calc(var(--hh)+24px)] pb-[var(--m)]">
-          <div className="hidden md:flex col-span-4 flex-col justify-between pr-6">
-            <div className="t-idx space-y-1">
-              <L>Index</L>
-              <L className="text-mute">AGORA / 2026 — VESPER</L>
-            </div>
-            <div data-index-preview className="relative w-[72%] aspect-[4/5] overflow-hidden bg-tint">
-              {SCENES.map((s, i) => (
-                <img key={i} data-preview={i} src={src(s.preview, "md")} alt="" className="absolute inset-0 w-full h-full object-cover" />
-              ))}
-            </div>
-          </div>
-          <ol className="col-span-12 md:col-start-5 md:col-span-8 flex flex-col">
-            {SCENES.map((s, i) => (
-              <li key={s.name} className="flex-1 border-t border-line last:border-b min-h-0">
-                <button data-goto={i} className="group w-full h-full grid grid-cols-8 gap-x-[var(--g)] items-center text-left py-2">
-                  <span className="col-span-1 t-idx text-mute">
-                    <L>{pad(i)}</L>
-                  </span>
-                  <span className="col-span-7 md:col-span-5 t-h1 transition-transform duration-700 ease-[var(--ease)] group-hover:translate-x-3">
-                    <L>{s.name}</L>
-                  </span>
-                  <span className="hidden md:block col-span-2 t-cap text-mute text-right">
-                    <L>
-                      <span data-index-note={i}>{s.note}</span>
-                    </L>
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </nav>
 
       {/* ============================================================ */}
       {/* Persistent header + logotype                                  */}
       {/* ============================================================ */}
-      <header data-header className="absolute inset-x-0 top-0 h-[var(--hh)] z-[50] px-[var(--m)] grid grid-cols-[1fr_auto_1fr] max-md:grid-cols-[auto_minmax(0,1fr)_auto] gap-4 items-center invisible">
-        <button data-home className="h-full w-[120px] max-md:w-[96px]" aria-label="VESPER — back to the start" />
-        <div className="justify-self-center t-idx whitespace-nowrap min-w-0 max-w-full overflow-hidden">
-          <span className="mask">
-            <span data-header-label className="line truncate">
-              <span data-header-num>02</span><span className="max-md:hidden"> / 06</span> — <span data-header-name>About</span>
-            </span>
-          </span>
-        </div>
-        <button data-index-toggle className="justify-self-end t-nav u-link whitespace-nowrap" aria-expanded="false">
-          <span className="mask">
-            <span data-index-label className="line">Index (+)</span>
-          </span>
-        </button>
+      <header data-header className="absolute inset-x-0 top-0 h-[var(--hh)] z-[50] px-[var(--m)] flex justify-between gap-6 items-center invisible">
+        <button data-home className="h-full w-[120px] max-md:w-[96px] shrink-0" aria-label="VESPER — back to the start" />
+        {/* Every scene is one click away; the current one is lit. */}
+        <nav data-nav className="flex gap-x-7 t-nav whitespace-nowrap" aria-label="Scenes">
+          {NAV.map((i) => (
+            <button key={i} data-nav-goto={i} className="nav-item u-link">
+              <span className="mask">
+                <span data-nav-line className="line">{i === 0 ? "Intro" : SCENES[i].name}</span>
+              </span>
+            </button>
+          ))}
+        </nav>
       </header>
 
       {/* Shared-element carrier: an image flies between frames of two scenes. */}

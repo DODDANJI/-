@@ -95,7 +95,6 @@ export class Director {
   private mode: Mode = "grid";
   private archBusy = false;
   private focus = { open: false, idx: 0, list: [] as string[] };
-  private indexOpen = false;
 
   private film!: Film;
   private observer: Observer | null = null;
@@ -153,8 +152,6 @@ export class Director {
     gsap.set(this.qa("[data-line]"), { yPercent: 110 });
     gsap.set(this.qa("[data-scene]:not([data-scene='0'])"), { autoAlpha: 0 });
     gsap.set(this.q("[data-header]"), { autoAlpha: 0 });
-    gsap.set(this.q("[data-index]"), { autoAlpha: 0 });
-    gsap.set(this.qa("[data-preview]"), { autoAlpha: 0 });
 
     this.film = new Film(this.q("[data-film]"), this.reduced, () => {
       if (this.scene === 0 && !this.busy) this.goTo(1, { then: 2 });
@@ -165,6 +162,7 @@ export class Director {
 
     gsap.fromTo(this.lines(0), { yPercent: 110 }, { yPercent: 0, duration: 1.2, ease: OUT, stagger: 0.09, delay: 0.5 });
     this.film.play();
+    gsap.ticker.add(this.stripTick);
 
     this.bind();
   }
@@ -187,13 +185,14 @@ export class Director {
     this.debugTl.seek(t).pause();
   }
   get state() {
-    return { scene: this.scene, busy: this.busy, hx: Math.round(this.hx[this.scene] ?? 0), filter: this.filter, world: this.world, mode: this.mode, focus: this.focus.open, index: this.indexOpen };
+    return { scene: this.scene, busy: this.busy, hx: Math.round(this.hx[this.scene] ?? 0), filter: this.filter, world: this.world, mode: this.mode, focus: this.focus.open };
   }
 
   destroy() {
     this.observer?.kill();
     this.off.forEach((f) => f());
     this.film?.destroy();
+    gsap.ticker.remove(this.stripTick);
     gsap.killTweensOf("*");
   }
 
@@ -404,8 +403,8 @@ export class Director {
         tl.fromTo(this.q("[data-about-rule]"), { scaleX: 0 }, { scaleX: 1, duration: 1.0, ease: OUT }, 2.5);
         linesIn(this.lines(2), 2.65, 0.12);
         tl.fromTo(this.q("[data-about-band]"), { yPercent: 100 }, { yPercent: 0, duration: 1.1, ease: OUT }, 2.6);
-        tl.fromTo(tiles, { yPercent: 40, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.9, ease: OUT, stagger: 0.06 }, 2.8);
-        linesIn(this.qa("[data-header-label],[data-index-label]"), 2.6, 0.08, 0.9);
+        tl.fromTo(tiles, { yPercent: 40, autoAlpha: 0 }, { yPercent: 0, autoAlpha: 1, duration: 0.9, ease: OUT, stagger: { amount: 0.7 } }, 2.8);
+        linesIn(this.qa("[data-nav-line]"), 2.6, 0.06, 0.9);
         show(this.sceneEl(1), 1.0, false);
         break;
       }
@@ -618,10 +617,6 @@ export class Director {
   goTo(target: number, opts: { speed?: number; then?: number } = {}) {
     target = Math.max(0, Math.min(LAST, target));
     if (this.busy || this.archBusy || target === this.scene) return;
-    if (this.indexOpen) {
-      this.closeIndex(() => this.goTo(target, opts));
-      return;
-    }
     if (this.focus.open) this.closeFocus(true);
 
     this.busy = true;
@@ -629,7 +624,7 @@ export class Director {
     const steps = Math.abs(target - this.scene);
     let ts = (steps > 1 ? 1.5 + steps * 0.45 : 1) * (opts.speed ?? 1);
     if (this.reduced) ts *= 5;
-    this.setHeaderLabel(target);
+    this.setNav(target);
     this.updateAria(target);
 
     const step = () => {
@@ -641,7 +636,7 @@ export class Director {
         if (opts.then !== undefined) {
           const next = opts.then;
           gsap.delayedCall(this.reduced ? 0.2 : 1.1, () => {
-            if (this.scene === target && !this.busy && !this.indexOpen) this.goTo(next);
+            if (this.scene === target && !this.busy) this.goTo(next);
           });
         }
         return;
@@ -737,7 +732,7 @@ export class Director {
   /** d > 0 moves forward. */
   private reelDelta(d: number, wheel: boolean) {
     const i = this.scene;
-    if (!this.isCampaign(i) || this.busy || this.indexOpen) return;
+    if (!this.isCampaign(i) || this.busy) return;
     const now = performance.now();
     if (wheel && now - this.navEnd < 700 && this.wheelGap < 200) return; // inertia from the previous scene
     const dir = Math.sign(d);
@@ -796,7 +791,7 @@ export class Director {
   /** Wheel gestures are accepted only as fresh gestures, so trackpad inertia never skips a scene. */
   private wheelOk() {
     const now = performance.now();
-    if (this.busy || this.archBusy || this.indexOpen || this.focus.open) return false;
+    if (this.busy || this.archBusy || this.focus.open) return false;
     if (now - this.navEnd < 1100 && this.wheelGap < 200) return false;
     return now - this.navEnd > 250;
   }
@@ -812,24 +807,37 @@ export class Director {
     this.q("[data-live]").textContent = `Scene ${String(active).padStart(2, "0")}: ${SCENES[active].name}`;
   }
 
-  private setHeaderLabel(i: number) {
-    const label = this.q("[data-header-label]");
-    const set = () => {
-      this.q("[data-header-num]").textContent = String(i).padStart(2, "0");
-      this.q("[data-header-name]").textContent = SCENES[i].name;
-    };
-    if (i < 2) return;
-    if (this.scene < 2) {
-      set(); // header is still hidden; it rolls in with the 01 → 02 timeline
-      return;
+  /**
+   * About's keyframe strip follows the background film: the frame for the current moment
+   * sits under the centre line and is lit. The strip holds three copies of the keyframes and
+   * runs on the middle one, so the jump when the film loops is invisible.
+   */
+  private stripTick = () => {
+    const v = this.q<HTMLVideoElement>("[data-about-video]");
+    const strip = this.q("[data-about-strip]");
+    if (!v || !strip || v.paused) return;
+    const tiles = strip.children;
+    const n = tiles.length / 3;
+    const first = tiles[0] as HTMLElement;
+    if (!first || !v.duration) return;
+    const step = (tiles[1] as HTMLElement).offsetLeft - first.offsetLeft;
+    const t = (v.currentTime / v.duration) * n; // position in frames
+    const cur = Math.min(n - 1, Math.floor(t));
+    gsap.set(strip, { x: this.m.W / 2 - (n + t) * step });
+    if (cur !== this.stripCur) {
+      this.stripCur = cur;
+      for (let k = 0; k < tiles.length; k++) tiles[k].classList.toggle("is-on", k % n === cur);
     }
-    gsap
-      .timeline()
-      .to(label, { yPercent: -110, duration: 0.35, ease: IN })
-      .add(set)
-      .fromTo(label, { yPercent: 110 }, { yPercent: 0, duration: 0.7, ease: OUT });
-  }
+  };
+  private stripCur = -1;
 
+  /** Lights the current scene in the header menu (01 belongs to the logotype, 00 to "Intro"). */
+  private setNav(i: number) {
+    this.qa("[data-nav-goto]").forEach((b) => {
+      if (Number(b.dataset.navGoto) === i) b.setAttribute("aria-current", "true");
+      else b.removeAttribute("aria-current");
+    });
+  }
   /* ---------------------------------------------------------------- */
   /* Input                                                             */
   /* ---------------------------------------------------------------- */
@@ -855,7 +863,7 @@ export class Director {
       tolerance: 12,
       lockAxis: true,
       preventDefault: true,
-      ignore: "[data-scroll], [data-index], [data-focus]",
+      ignore: "[data-scroll], [data-focus]",
       onPress: () => {
         // A touch that starts at a reel end may change scene; one that arrives there may not.
         if (!this.isCampaign()) return;
@@ -910,14 +918,8 @@ export class Director {
 
     this.on("[data-restart]", () => this.goTo(0));
     this.on("[data-home]", () => this.goTo(1));
-    this.on("[data-index-toggle]", () => (this.indexOpen ? this.closeIndex() : this.openIndex()));
     this.qa("[data-goto-scene]").forEach((b) => this.listen(b, "click", () => this.goTo(Number(b.dataset.gotoScene))));
-    this.qa("[data-goto]").forEach((b) => {
-      const i = Number(b.dataset.goto);
-      this.listen(b, "click", () => this.goTo(i));
-      this.listen(b, "mouseenter", () => this.preview(i));
-      this.listen(b, "focus", () => this.preview(i));
-    });
+    this.qa("[data-nav-goto]").forEach((b) => this.listen(b, "click", () => this.goTo(Number(b.dataset.navGoto))));
     this.qa("[data-filter]").forEach((b) => this.listen(b, "click", () => this.setFilter(b.dataset.filter as Filter)));
     this.qa("[data-world]").forEach((b) => this.listen(b, "click", () => this.setWorld(b.dataset.world as WorldFilter)));
     this.qa("[data-mode]").forEach((b) => this.listen(b, "click", () => this.setMode(b.dataset.mode as Mode)));
@@ -946,7 +948,7 @@ export class Director {
   }
 
   private edgeWheel(e: WheelEvent, el: HTMLElement) {
-    if (this.busy || this.focus.open || this.indexOpen) return;
+    if (this.busy || this.focus.open) return;
     const dir = Math.sign(e.deltaY);
     if (!dir) return;
     const { top, bottom } = this.edges(el);
@@ -983,7 +985,6 @@ export class Director {
     const k = e.key;
     if (k === "Escape") {
       if (this.focus.open) this.closeFocus();
-      else if (this.indexOpen) this.closeIndex();
       return;
     }
     if (this.focus.open) {
@@ -991,7 +992,6 @@ export class Director {
       if (k === "ArrowLeft") this.stepFocus(-1);
       return;
     }
-    if (this.indexOpen) return;
     const scroller = this.q("[data-archive-scroll]");
     const fwd = k === "ArrowDown" || k === "PageDown" || k === "ArrowRight" || (k === " " && !onButton && !e.shiftKey);
     const back = k === "ArrowUp" || k === "PageUp" || k === "ArrowLeft" || (k === " " && !onButton && e.shiftKey);
@@ -1033,11 +1033,6 @@ export class Director {
     this.setTrack(S_POST, this.hx[S_POST]);
     this.setTrack(S_CYBER, this.hx[S_CYBER]);
     if (this.scene === S_ARCHIVE && W !== this.m.W) this.q("[data-archive-scroll]").scrollTop = 0;
-    if (this.indexOpen && (this.scene === 2 || this.scene === LAST)) gsap.set(this.logo, this.gs(this.logoHeader()));
-    if (this.indexOpen && this.scene === 2) {
-      gsap.set(this.q("[data-logo-light]"), { opacity: 0 });
-      gsap.set(this.q("[data-header]"), { color: INK });
-    }
   }
 
   /* ---------------------------------------------------------------- */
@@ -1371,74 +1366,6 @@ export class Director {
     tl.to(this.qa("[data-archive-head] [data-line]"), { yPercent: 0, duration: 0.9, ease: OUT, stagger: 0.04 }, 0.55);
   }
 
-  /* ---------------------------------------------------------------- */
-  /* Index                                                             */
-  /* ---------------------------------------------------------------- */
-
-  private preview(i: number) {
-    this.qa("[data-preview]").forEach((img, k) => {
-      if (k === i) {
-        gsap.set(img, { zIndex: 2, autoAlpha: 1 });
-        gsap.fromTo(img, { clipPath: "inset(100% 0% 0% 0%)", scale: 1.15 }, { clipPath: "inset(0% 0% 0% 0%)", scale: 1, duration: 0.9, ease: EASE, overwrite: true });
-      } else gsap.set(img, { zIndex: 1 });
-    });
-  }
-
-  openIndex() {
-    if (this.busy || this.archBusy || this.indexOpen || this.scene < 2 || this.focus.open) return;
-    this.indexOpen = true;
-    this.busy = true;
-    const nav = this.q("[data-index]");
-    const label = this.q("[data-index-label]");
-    this.q("[data-index-toggle]").setAttribute("aria-expanded", "true");
-    this.qa("[data-index-note]").forEach((n) => (n.textContent = Number(n.dataset.indexNote) === this.scene ? "(Current)" : SCENES[Number(n.dataset.indexNote)].note));
-    this.preview(this.scene);
-    const tl = gsap.timeline({ defaults: { ease: EASE } });
-    if (this.reduced) tl.timeScale(5);
-    tl.add(() => void (this.busy = false), 0.9); // rows are usable while they settle
-    tl.set(nav, { autoAlpha: 1 }, 0);
-    tl.fromTo(nav, { clipPath: "inset(0% 0% 100% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.05 }, 0);
-    if (this.scene === 2 || this.scene === LAST) tl.to(this.logo, { ...this.gs(this.logoHeader()), duration: 1.05 }, 0);
-    if (this.scene === 2) {
-      // The index is white: show the dark logotype and header over it.
-      tl.to(this.q("[data-logo-light]"), { opacity: 0, duration: 0.6 }, 0.1);
-      tl.to(this.q("[data-header]"), { color: INK, duration: 0.6 }, 0.1);
-    }
-    tl.fromTo(this.qa("[data-line]", nav), { yPercent: 110 }, { yPercent: 0, duration: 1, ease: OUT, stagger: 0.04 }, 0.35);
-    tl.to(label, { yPercent: -110, duration: 0.3, ease: IN }, 0);
-    tl.add(() => void (label.textContent = "Close (−)"), 0.3);
-    tl.fromTo(label, { yPercent: 110 }, { yPercent: 0, duration: 0.6, ease: OUT, immediateRender: false }, 0.32);
-    (this.q("[data-goto='0']") as HTMLButtonElement).focus({ preventScroll: true });
-  }
-
-  closeIndex(then?: () => void) {
-    if (!this.indexOpen) return;
-    if (this.busy && !then) return;
-    this.busy = true;
-    const nav = this.q("[data-index]");
-    const label = this.q("[data-index-label]");
-    this.q("[data-index-toggle]").setAttribute("aria-expanded", "false");
-    const tl = gsap.timeline({
-      defaults: { ease: EASE },
-      onComplete: () => {
-        gsap.set(nav, { autoAlpha: 0 });
-        this.indexOpen = false;
-        this.busy = false;
-        then?.();
-      },
-    });
-    if (this.reduced) tl.timeScale(5);
-    tl.to(this.qa("[data-line]", nav), { yPercent: -110, duration: 0.45, ease: IN, stagger: 0.015, overwrite: "auto" }, 0);
-    tl.to(nav, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.9 }, 0.2);
-    if (this.scene === 2 || this.scene === LAST) tl.to(this.logo, { ...this.gs(this.logoRest(this.scene)), duration: 1.05 }, 0.15);
-    if (this.scene === 2) {
-      tl.to(this.q("[data-logo-light]"), { opacity: 1, duration: 0.6 }, 0.3);
-      tl.to(this.q("[data-header]"), { color: "#ffffff", duration: 0.6 }, 0.3);
-    }
-    tl.to(label, { yPercent: -110, duration: 0.3, ease: IN }, 0);
-    tl.add(() => void (label.textContent = "Index (+)"), 0.3);
-    tl.fromTo(label, { yPercent: 110 }, { yPercent: 0, duration: 0.6, ease: OUT, immediateRender: false }, 0.32);
-  }
 }
 
 /* -------------------------------------------------------------------- */

@@ -472,3 +472,22 @@ button {
     margin: 0 !important;
   }
 }
+
+/* About keyframe strip: the frame playing now is lit. */
+.key-frame img {
+  opacity: 0.38;
+  transition: opacity 0.5s var(--ease);
+}
+.key-frame.is-on img {
+  opacity: 1;
+}
+
+/* Header menu: the current scene is lit. */
+.nav-item {
+  opacity: 0.45;
+  transition: opacity 0.3s ease;
+}
+.nav-item:hover,
+.nav-item[aria-current] {
+  opacity: 1;
+}

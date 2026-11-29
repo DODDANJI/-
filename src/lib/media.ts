@@ -89,6 +89,9 @@ export const ARCHIVE_ORDER = [
   "v30", "v03", "v27",
 ];
 
+/** Keyframes of the opening film, one per ~second, in order (public/film/keys). */
+export const FILM_KEYS = Array.from({ length: 24 }, (_, k) => `/film/keys/k${String(k).padStart(2, "0")}.jpg`);
+
 export const ratio = (id: string) => MEDIA_BY_ID[id].w / MEDIA_BY_ID[id].h;
 export const src = (id: string, size: "lg" | "md" = "lg") => `/media/${id}-${size}.jpg`;
 
