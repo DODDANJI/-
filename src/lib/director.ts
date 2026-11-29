@@ -1,0 +1,1472 @@
+/**
+ * VESPER scene director.
+ *
+ * The page is a persistent viewport. Every scene is laid out at all times
+ * (hidden scenes are `visibility: hidden`), so any element can be measured.
+ * Navigation never scrolls the document: each step between two adjacent scenes
+ * is one GSAP timeline built from explicit fromTo states, so the same timeline
+ * plays forward (i → i+1) or reversed (i+1 → i). Jumps chain adjacent steps.
+ *
+ * The one exception is the step between the two campaign scenes (03 ↔ 04),
+ * which is a forward-only glitch timeline built for the direction of travel.
+ *
+ * Scenes: 0 Prologue · 1 Hero · 2 About · 3 Post-Apocalypse · 4 Cyberpunk · 5 Archive · 6 Outro
+ */
+import gsap from "gsap";
+import { Flip } from "gsap/Flip";
+import { Observer } from "gsap/Observer";
+import { CustomEase } from "gsap/CustomEase";
+import { LOGO_RATIO } from "./logo";
+import { ARCHIVE_ORDER, CAMPAIGN, CATEGORY_LABEL, HANDOFF_TILE, MEDIA_BY_ID, SCENES, WORLD_LABEL, ratio, src, type Category, type World } from "./media";
+
+gsap.registerPlugin(Flip, Observer, CustomEase);
+CustomEase.create("vesper", "M0,0 C0.76,0 0.24,1 1,1");
+
+const EASE = "vesper";
+const OUT = "expo.out";
+const IN = "power3.in";
+const BASE = 1000;
+const LAST = 6;
+const S_POST = 3;
+const S_CYBER = 4;
+const S_ARCHIVE = 5;
+
+type Rect = { l: number; t: number; w: number; h: number };
+type XYS = { x: number; y: number; s: number };
+type Filter = "all" | Category;
+type WorldFilter = "all" | Exclude<World, "shared">;
+type Mode = "grid" | "editorial";
+type Place = { x: number; y: number; w: number };
+
+const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+const r2 = (n: number) => Math.round(n * 100) / 100;
+const rectOf = (el: Element): Rect => {
+  const r = el.getBoundingClientRect();
+  return { l: r.left, t: r.top, w: r.width, h: r.height };
+};
+function cover(rat: number, box: Rect): XYS {
+  const h = BASE / rat;
+  const s = Math.max(box.w / BASE, box.h / h);
+  return { x: box.l + (box.w - BASE * s) / 2, y: box.t + (box.h - h * s) / 2, s };
+}
+const lerpXYS = (a: XYS, b: XYS, t: number): XYS => ({ x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t), s: lerp(a.s, b.s, t) });
+const lerpRect = (a: Rect, b: Rect, t: number): Rect => ({ l: lerp(a.l, b.l, t), t: lerp(a.t, b.t, t), w: lerp(a.w, b.w, t), h: lerp(a.h, b.h, t) });
+const applyXYS = (el: HTMLElement, v: XYS) => {
+  el.style.transform = `translate3d(${r2(v.x)}px,${r2(v.y)}px,0) scale(${v.s})`;
+};
+const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(t.tagName));
+
+/**
+ * Editorial archive modules on the 12-column grid. Each slot: start column,
+ * span for portrait/square images (sp), span for landscape images (sl) and a
+ * vertical offset (y, px at 1440 wide). Modules repeat in order, so hierarchy
+ * is art-directed: a large lead, a lowered companion, staggered trios, a
+ * centred feature.
+ */
+type Slot = { c: number; sp: number; sl: number; y: number };
+const EDITORIAL_DESKTOP: Slot[][] = [
+  [{ c: 1, sp: 5, sl: 7, y: 0 }, { c: 8, sp: 3, sl: 3, y: 220 }, { c: 11, sp: 2, sl: 2, y: 40 }],
+  [{ c: 2, sp: 3, sl: 4, y: 0 }, { c: 6, sp: 4, sl: 5, y: 120 }, { c: 11, sp: 2, sl: 2, y: 0 }],
+  [{ c: 1, sp: 3, sl: 4, y: 60 }, { c: 5, sp: 3, sl: 4, y: 0 }, { c: 9, sp: 4, sl: 4, y: 180 }],
+  [{ c: 4, sp: 4, sl: 7, y: 0 }, { c: 11, sp: 2, sl: 2, y: 260 }],
+  [{ c: 1, sp: 2, sl: 3, y: 200 }, { c: 4, sp: 4, sl: 5, y: 0 }, { c: 10, sp: 3, sl: 3, y: 100 }],
+  [{ c: 2, sp: 4, sl: 6, y: 0 }, { c: 8, sp: 3, sl: 4, y: 160 }],
+];
+const EDITORIAL_MOBILE: Slot[][] = [
+  [{ c: 1, sp: 9, sl: 12, y: 0 }],
+  [{ c: 1, sp: 6, sl: 6, y: 64 }, { c: 7, sp: 6, sl: 6, y: 0 }],
+  [{ c: 4, sp: 9, sl: 10, y: 0 }],
+  [{ c: 1, sp: 5, sl: 7, y: 0 }, { c: 8, sp: 5, sl: 5, y: 96 }],
+];
+
+export class Director {
+  private root: HTMLElement;
+  private scene = 0;
+  private busy = false;
+  private navEnd = 0;
+  private lastWheel = 0;
+  private wheelGap = 1e4;
+  private reduced: boolean;
+  private m = { W: 0, H: 0, hh: 64, mob: false, margin: 40 };
+
+  private filter: Filter = "all";
+  private world: WorldFilter = "all";
+  private mode: Mode = "grid";
+  private archBusy = false;
+  private focus = { open: false, idx: 0, list: [] as string[] };
+  private indexOpen = false;
+
+  private film!: Film;
+  private observer: Observer | null = null;
+  private off: Array<() => void> = [];
+  private resizeTimer = 0;
+  private edge = { armed: false, acc: 0, dir: 0 };
+  private hx: Record<number, number> = { [S_POST]: 0, [S_CYBER]: 0 }; // reel offsets (px)
+  private pressAtEdge = 0;
+  private touch: { y: number; el: HTMLElement | null; top: boolean; bottom: boolean } | null = null;
+
+  constructor(root: HTMLElement) {
+    this.root = root;
+    this.reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* DOM helpers                                                       */
+  /* ---------------------------------------------------------------- */
+
+  private q<T extends HTMLElement = HTMLElement>(sel: string) {
+    return this.root.querySelector(sel) as T;
+  }
+  private qa(sel: string, scope: ParentNode = this.root) {
+    return Array.from(scope.querySelectorAll(sel)) as HTMLElement[];
+  }
+  private sceneEl(i: number) {
+    return this.q(`[data-scene="${i}"]`);
+  }
+  private lines(i: number) {
+    return this.qa("[data-line]", this.sceneEl(i));
+  }
+  private frame(i: number, k: string) {
+    return this.q(`[data-scene="${i}"] [data-cframe="${k}"]`);
+  }
+  private frames(i: number) {
+    return this.qa(`[data-scene="${i}"] [data-cframe]`);
+  }
+  private get logo() {
+    return this.q("[data-logo]");
+  }
+  private listen(t: Window | HTMLElement, type: string, fn: (e: never) => void, opts?: AddEventListenerOptions) {
+    t.addEventListener(type, fn as EventListener, opts);
+    this.off.push(() => t.removeEventListener(type, fn as EventListener, opts));
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Lifecycle                                                         */
+  /* ---------------------------------------------------------------- */
+
+  init() {
+    this.measure();
+    this.layoutArchive();
+    this.updateCounts();
+
+    gsap.set(this.qa("[data-line]"), { yPercent: 110 });
+    gsap.set(this.qa("[data-scene]:not([data-scene='0'])"), { autoAlpha: 0 });
+    gsap.set(this.q("[data-header]"), { autoAlpha: 0 });
+    gsap.set(this.q("[data-index]"), { autoAlpha: 0 });
+    gsap.set(this.qa("[data-preview]"), { autoAlpha: 0 });
+
+    this.film = new Film(this.q("[data-film]"), this.reduced, () => {
+      if (this.scene === 0 && !this.busy) this.goTo(1, { then: 2 });
+    });
+
+    this.applyRest(0);
+    this.updateAria();
+
+    gsap.fromTo(this.lines(0), { yPercent: 110 }, { yPercent: 0, duration: 1.2, ease: OUT, stagger: 0.09, delay: 0.5 });
+    this.film.play();
+
+    this.bind();
+  }
+
+  /** Dev-only: let a background/hidden preview tab advance animations in real time. */
+  debugRealtime() {
+    gsap.ticker.lagSmoothing(0);
+    window.setInterval(() => gsap.ticker.tick(), 16); // hidden tabs get no rAF
+  }
+  /** Dev-only: freeze the campaign glitch at time t (seconds) for inspection; call with -1 to release. */
+  private debugTl: gsap.core.Timeline | null = null;
+  debugGlitch(t: number) {
+    if (t < 0) {
+      this.debugTl?.progress(1).kill();
+      this.debugTl = null;
+      this.settleVisibility(this.scene);
+      return;
+    }
+    if (!this.debugTl) this.debugTl = this.buildGlitch(this.scene, this.scene === S_POST ? S_CYBER : S_POST);
+    this.debugTl.seek(t).pause();
+  }
+  get state() {
+    return { scene: this.scene, busy: this.busy, hx: Math.round(this.hx[this.scene] ?? 0), filter: this.filter, world: this.world, mode: this.mode, focus: this.focus.open, index: this.indexOpen };
+  }
+
+  destroy() {
+    this.observer?.kill();
+    this.off.forEach((f) => f());
+    this.film?.destroy();
+    gsap.killTweensOf("*");
+  }
+
+  private measure() {
+    const W = window.innerWidth;
+    const H = window.innerHeight;
+    const mob = W < 768;
+    this.m = { W, H, mob, hh: mob ? 56 : 64, margin: mob ? 20 : 40 };
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Logotype states                                                   */
+  /* ---------------------------------------------------------------- */
+
+  private logoFromRect(r: Rect): XYS {
+    return { x: r.l, y: r.t, s: r.w / BASE };
+  }
+  private logoHero() {
+    return this.logoFromRect(rectOf(this.q("[data-hero-slot]")));
+  }
+  private logoOutro() {
+    return this.logoFromRect(rectOf(this.q("[data-outro-slot]")));
+  }
+  private logoHeader(): XYS {
+    const w = this.m.mob ? 96 : 120;
+    const h = w * LOGO_RATIO;
+    return { x: this.m.margin, y: (this.m.hh - h) / 2, s: w / BASE };
+  }
+  private gs(v: XYS) {
+    return { x: v.x, y: v.y, scale: v.s };
+  }
+
+  /**
+   * Lays out the prologue weave for logo rect L: the outline group is placed on the hero
+   * logotype, and each lead curve runs from a point just outside the frame edge to a point
+   * on the letter contours, arriving along the contour's own tangent.
+   */
+  private weave(L: Rect) {
+    const svg = this.q("[data-weave]");
+    const { W, H, mob } = this.m;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const sc = L.w / 4300;
+    const g = this.q("[data-weave-logo]");
+    g.setAttribute("transform", `translate(${r2(L.l)} ${r2(L.t)}) scale(${sc})`);
+    const outlines = Array.from(g.querySelectorAll("path")) as SVGPathElement[];
+    outlines.forEach((p) => p.setAttribute("stroke-width", String((mob ? 1 : 1.25) / sc)));
+
+    // Sample the contours (from the real logotype paths) in screen space.
+    const pts: { x: number; y: number; tx: number; ty: number }[] = [];
+    (Array.from(this.logo.querySelectorAll("svg path")) as SVGPathElement[]).forEach((p) => {
+      const len = p.getTotalLength();
+      const n = 480;
+      for (let k = 0; k < n; k++) {
+        const a = p.getPointAtLength((len * k) / n);
+        const b = p.getPointAtLength((len * (k + 1)) / n);
+        const m = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+        pts.push({ x: L.l + a.x * sc, y: L.t + a.y * sc, tx: (b.x - a.x) / m, ty: (b.y - a.y) / m });
+      }
+    });
+
+    // [origin x, origin y] as fractions of the viewport, [aim x, aim y] as fractions of the logo box.
+    const PLAN: number[][] = mob
+      ? [[-0.02, 0.3, 0.03, 0.2], [0.5, -0.02, 0.5, 0], [1.02, 0.42, 0.98, 0.3], [0.78, 1.02, 0.7, 1], [0.18, 1.02, 0.25, 1]]
+      : [
+          [-0.02, 0.16, 0.02, 0.1], [0.2, -0.02, 0.2, 0], [0.52, -0.02, 0.45, 0], [0.86, -0.02, 0.78, 0],
+          [1.02, 0.6, 0.99, 0.8], [0.74, 1.02, 0.66, 1], [0.34, 1.02, 0.38, 1], [-0.02, 0.84, 0.1, 0.95],
+        ];
+    const host = this.q("[data-weave-leads]");
+    host.replaceChildren();
+    const NS = "http://www.w3.org/2000/svg";
+    const leads = PLAN.map(([ox, oy, ax, ay]) => {
+      const O = { x: ox * W, y: oy * H };
+      const aim = { x: L.l + ax * L.w, y: L.t + ay * L.h };
+      let A = pts[0];
+      let best = Infinity;
+      for (const p of pts) {
+        const d = (p.x - aim.x) ** 2 + (p.y - aim.y) ** 2;
+        if (d < best) [best, A] = [d, p];
+      }
+      const d = Math.hypot(A.x - O.x, A.y - O.y);
+      // Leave the edge heading inward, arrive along the contour tangent (from the side facing the origin).
+      const n = ox <= 0 ? [1, 0] : ox >= 1 ? [-1, 0] : oy <= 0 ? [0, 1] : [0, -1];
+      const c1 = { x: O.x + n[0] * d * 0.6, y: O.y + n[1] * d * 0.6 };
+      const k = d * 0.5;
+      const ca = { x: A.x - A.tx * k, y: A.y - A.ty * k };
+      const cb = { x: A.x + A.tx * k, y: A.y + A.ty * k };
+      const c2 = Math.hypot(ca.x - O.x, ca.y - O.y) < Math.hypot(cb.x - O.x, cb.y - O.y) ? ca : cb;
+      const p = document.createElementNS(NS, "path");
+      p.setAttribute("d", `M${r2(O.x)} ${r2(O.y)}C${r2(c1.x)} ${r2(c1.y)} ${r2(c2.x)} ${r2(c2.y)} ${r2(A.x)} ${r2(A.y)}`);
+      p.setAttribute("fill", "none");
+      p.setAttribute("stroke", "#ffffff");
+      p.setAttribute("stroke-width", mob ? "1" : "1.25");
+      p.setAttribute("pathLength", "1");
+      p.setAttribute("stroke-dasharray", "1 1");
+      p.setAttribute("stroke-dashoffset", "1");
+      host.appendChild(p);
+      return p;
+    });
+    return { leads, outlines };
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Shared-element flight: one image travels between two frames.      */
+  /* Built from a proxy fromTo, so it reverses with its timeline.      */
+  /* ---------------------------------------------------------------- */
+
+  private flight(tl: gsap.core.Timeline, id: string, S: Rect, T: Rect, at: number, dur: number) {
+    const fl = this.q("[data-flyer]");
+    const img = fl.querySelector("img") as HTMLImageElement;
+    const rat = ratio(id);
+    img.src = src(id);
+    img.style.width = `${BASE}px`;
+    img.style.height = `${BASE / rat}px`;
+    const a = cover(rat, S);
+    const b = cover(rat, T);
+    const { W, H } = this.m;
+    const p = { t: 0 };
+    const render = () => {
+      const R = lerpRect(S, T, p.t);
+      fl.style.clipPath = `inset(${r2(R.t)}px ${r2(W - R.l - R.w)}px ${r2(H - R.t - R.h)}px ${r2(R.l)}px)`;
+      applyXYS(img, lerpXYS(a, b, p.t));
+    };
+    tl.fromTo(fl, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, at);
+    tl.fromTo(p, { t: 0 }, { t: 1, duration: dur, onUpdate: render, onStart: render, onReverseComplete: render }, at);
+    tl.fromTo(fl, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.01, immediateRender: false }, at + dur);
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Scene timelines (i → i+1). Explicit fromTo only, so reverse() works. */
+  /* ---------------------------------------------------------------- */
+
+  private build(i: number): gsap.core.Timeline {
+    const tl = gsap.timeline({ paused: true, defaults: { ease: EASE, lazy: false } });
+    const show = (el: gsap.TweenTarget, at: number, on = true) =>
+      tl.fromTo(el, { autoAlpha: on ? 0 : 1 }, { autoAlpha: on ? 1 : 0, duration: 0.01, immediateRender: false }, at);
+    const linesIn = (els: HTMLElement[], at: number, stagger = 0.09, dur = 1.0) =>
+      els.length && tl.fromTo(els, { yPercent: 110 }, { yPercent: 0, duration: dur, ease: OUT, stagger }, at);
+    const linesOut = (els: HTMLElement[], at: number, stagger = 0.035, dur = 0.6) =>
+      els.length && tl.fromTo(els, { yPercent: 0 }, { yPercent: -110, duration: dur, ease: IN, stagger }, at);
+    const inner = (els: HTMLElement[]) => els.map((t) => t.querySelector("[data-tile-inner]") as HTMLElement);
+
+    const logo = this.logo;
+    const { W, H } = this.m;
+    const header = this.logoHeader();
+
+    switch (i) {
+      /* 00 → 01 : as the film ends, curves run in from the frame edges and become the
+         outlines of the logotype; the film gives way to white and the logotype fills in. */
+      case 0: {
+        const hero = this.logoHero();
+        const L = { l: hero.x, t: hero.y, w: hero.s * BASE, h: hero.s * BASE * LOGO_RATIO };
+        const { leads, outlines } = this.weave(L);
+        const full = "inset(0% 0% 0% 0%)";
+        show(this.sceneEl(1), 0);
+        // The logotype sits above the prologue for the hand-over, then returns to its layer.
+        tl.fromTo(logo, { ...this.gs(hero), clipPath: full, opacity: 0, zIndex: 61 }, { ...this.gs(hero), clipPath: full, opacity: 0, zIndex: 61, duration: 0.01 }, 0);
+        linesOut(this.lines(0), 0, 0.04, 0.55);
+        tl.fromTo(leads, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, 0.1);
+        // Dash offsets are tweened as attributes: CSS px values would be rounded to whole pixels.
+        const dash = (v: number) => ({ attr: { "stroke-dashoffset": v } });
+        tl.fromTo(leads, dash(1), { ...dash(0), duration: 1.6, stagger: 0.07 }, 0.1);
+        tl.fromTo(this.q("[data-film]"), { autoAlpha: 1 }, { autoAlpha: 0, duration: 1.5, ease: "power2.inOut" }, 0.5);
+        tl.fromTo(this.q("[data-prologue-bg]"), { backgroundColor: "#000000" }, { backgroundColor: "#FFFFFF", duration: 1.5, ease: "power2.inOut" }, 0.5);
+        tl.fromTo(outlines, { ...dash(1), autoAlpha: 1 }, { ...dash(0), autoAlpha: 1, duration: 1.7 }, 1.25);
+        tl.fromTo(leads, dash(0), { ...dash(-1), duration: 1.2, stagger: 0.05, ease: IN, immediateRender: false }, 2.25);
+        tl.fromTo(logo, { opacity: 0 }, { opacity: 1, duration: 0.9, immediateRender: false }, 2.75);
+        tl.fromTo(outlines, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.6, immediateRender: false }, 3.2);
+        linesIn(this.lines(1), 3.0, 0.08);
+        show(this.sceneEl(0), 3.85, false);
+        tl.fromTo(logo, { zIndex: 61 }, { zIndex: 46, duration: 0.01, immediateRender: false }, 3.85);
+        break;
+      }
+
+      /* 01 → 02 : the logotype docks in the header; the product image opens where it stood. */
+      case 1: {
+        const hero = this.logoHero();
+        const frame = this.q("[data-about-frame]");
+        const F = rectOf(frame);
+        const Lh = hero.s * BASE * LOGO_RATIO;
+        const top = Math.max(0, Math.min(1, (hero.y - F.t) / F.h)) * 100;
+        const bot = Math.max(0, Math.min(1, (F.t + F.h - (hero.y + Lh)) / F.h)) * 100;
+
+        show(this.sceneEl(2), 0.05);
+        show(this.q("[data-header]"), 0);
+        linesOut(this.lines(1), 0, 0.03, 0.55);
+        tl.fromTo(logo, { ...this.gs(hero), clipPath: "inset(0% 0% 0% 0%)" }, { ...this.gs(header), clipPath: "inset(0% 0% 0% 0%)", duration: 1.3 }, 0);
+        tl.fromTo(frame, { clipPath: `inset(${top}% 0% ${bot}% 0%)` }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.3 }, 0.12);
+        tl.fromTo(this.q("[data-about-img]"), { scale: 1.32 }, { scale: 1, duration: 1.5 }, 0.12);
+        tl.fromTo(frame, { autoAlpha: 1 }, { autoAlpha: 1, duration: 0.01 }, 0);
+        linesIn(this.lines(2), 0.55, 0.07);
+        linesIn(this.qa("[data-header-label],[data-index-label]"), 0.7, 0.08, 0.9);
+        show(this.sceneEl(1), 1.2, false);
+        break;
+      }
+
+      /* 02 → 03 : the About product image flies into its place in the Post-Apocalypse composition. */
+      case 2: {
+        const about = this.q("[data-about-frame]");
+        const product = this.frame(S_POST, "product");
+        const rest = this.frames(S_POST).filter((f) => f !== product);
+
+        tl.fromTo(logo, this.gs(header), { ...this.gs(header), duration: 0.01 }, 0);
+        show(this.sceneEl(S_POST), 0);
+        linesOut(this.lines(2), 0, 0.025, 0.6);
+        this.flight(tl, CAMPAIGN.post.product, rectOf(about), rectOf(product), 0.05, 1.3);
+        tl.fromTo(about, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.01, immediateRender: false }, 0.06);
+        tl.fromTo(product, { autoAlpha: 0, clipPath: "inset(0% 0% 0% 0%)" }, { autoAlpha: 1, clipPath: "inset(0% 0% 0% 0%)", duration: 0.01 }, 1.35);
+        tl.fromTo(rest, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.2, stagger: 0.12 }, 0.4);
+        tl.fromTo(rest.map((f) => f.querySelector("img")), { scale: 1.25 }, { scale: 1, duration: 1.5, stagger: 0.12 }, 0.4);
+        linesIn(this.lines(S_POST), 0.8, 0.08);
+        show(this.sceneEl(2), 1.4, false);
+        break;
+      }
+
+      /* 04 → 05 : the Cyberpunk portrait becomes its own tile in the archive grid. */
+      case S_CYBER: {
+        const portrait = this.frame(S_CYBER, "last"); // last reel image (track is at its end)
+        const rest = this.frames(S_CYBER).filter((f) => f !== portrait);
+        const scroller = this.q("[data-archive-scroll]");
+        scroller.scrollTop = 0;
+        const tile = this.q(`[data-tile="${HANDOFF_TILE}"]`);
+        const tileImg = tile.querySelector("[data-tile-img]") as HTMLElement;
+        const tiles = this.qa("[data-tile]").filter((t) => t.style.display !== "none" && t !== tile);
+        const vis = tiles.filter((t) => rectOf(t).t < H);
+        const hidden = tiles.filter((t) => !vis.includes(t));
+
+        tl.fromTo(logo, this.gs(header), { ...this.gs(header), duration: 0.01 }, 0);
+        show(this.sceneEl(S_ARCHIVE), 0.02);
+        linesOut(this.lines(S_CYBER), 0, 0.03, 0.55);
+        tl.fromTo(rest, { clipPath: "inset(0% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.75, ease: IN, stagger: 0.06 }, 0);
+        this.flight(tl, HANDOFF_TILE, rectOf(portrait), rectOf(tileImg), 0.1, 1.3);
+        tl.fromTo(portrait, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.01, immediateRender: false }, 0.11);
+        tl.fromTo(inner([tile]), { autoAlpha: 0, clipPath: "inset(0% 0% 0% 0%)", y: 0 }, { autoAlpha: 1, clipPath: "inset(0% 0% 0% 0%)", y: 0, duration: 0.01 }, 1.4);
+        tl.fromTo(tileImg, { autoAlpha: 1 }, { autoAlpha: 1, duration: 0.01 }, 0);
+        if (vis.length)
+          tl.fromTo(
+            inner(vis),
+            { clipPath: "inset(100% 0% 0% 0%)", y: 60, autoAlpha: 1 },
+            { clipPath: "inset(0% 0% 0% 0%)", y: 0, autoAlpha: 1, duration: 1.1, stagger: 0.06 },
+            0.6,
+          );
+        if (hidden.length)
+          tl.fromTo(inner(hidden), { clipPath: "inset(100% 0% 0% 0%)", y: 0, autoAlpha: 1 }, { clipPath: "inset(0% 0% 0% 0%)", y: 0, autoAlpha: 1, duration: 0.01 }, 0.6);
+        linesIn(this.qa("[data-archive-head] [data-line]"), 0.75, 0.06);
+        show(this.sceneEl(S_CYBER), 1.42, false);
+        break;
+      }
+
+      /* 05 → 06 : the grid folds away; the docked logotype expands back to the centre. */
+      case S_ARCHIVE: {
+        const tiles = this.qa("[data-tile]").filter((t) => t.style.display !== "none");
+        const vis = tiles.filter((t) => {
+          const r = rectOf(t);
+          return r.t < H && r.t + r.h > this.m.hh;
+        });
+        const hidden = tiles.filter((t) => !vis.includes(t));
+
+        show(this.sceneEl(LAST), 0);
+        if (vis.length)
+          tl.fromTo(
+            inner(vis),
+            { clipPath: "inset(0% 0% 0% 0%)", y: 0 },
+            { clipPath: "inset(0% 0% 100% 0%)", y: -50, duration: 0.8, ease: IN, stagger: { each: 0.04, from: "end" } },
+            0,
+          );
+        if (hidden.length) tl.fromTo(inner(hidden), { clipPath: "inset(0% 0% 0% 0%)", y: 0 }, { clipPath: "inset(0% 0% 100% 0%)", y: 0, duration: 0.01 }, 0);
+        linesOut(this.qa("[data-archive-head] [data-line]"), 0, 0.02, 0.5);
+        tl.fromTo(logo, this.gs(header), { ...this.gs(this.logoOutro()), duration: 1.4 }, 0.3);
+        linesIn(this.lines(LAST), 0.95, 0.08);
+        show(this.sceneEl(S_ARCHIVE), 1.25, false);
+        break;
+      }
+    }
+    return tl;
+  }
+
+  /** The campaign composition at rest (all frames shown, text in place). */
+  private restCampaign(i: number) {
+    gsap.set(this.frames(i), { autoAlpha: 1, clipPath: "inset(0% 0% 0% 0%)" });
+    gsap.set(this.qa("[data-cimg]", this.sceneEl(i)), { scale: 1 });
+    gsap.set(this.lines(i), { yPercent: 0 });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* 03 ↔ 04 : signature glitch. Horizontal slices of both compositions,  */
+  /* brief RGB separation and displacement, then a smooth settle.      */
+  /* ---------------------------------------------------------------- */
+
+  private cleanClone(el: HTMLElement) {
+    const c = el.cloneNode(true) as HTMLElement;
+    const strip = (n: Element) => {
+      for (const a of Array.from(n.attributes)) if (a.name.startsWith("data-") || a.name === "id") n.removeAttribute(a.name);
+    };
+    strip(c);
+    c.querySelectorAll("*").forEach(strip);
+    c.querySelectorAll("button").forEach((b) => b.setAttribute("tabindex", "-1"));
+    return c;
+  }
+
+  private buildGlitch(from: number, to: number): gsap.core.Timeline {
+    const dir = to > from ? 1 : -1;
+    const { W, H } = this.m;
+    const outScene = this.sceneEl(from);
+    const inScene = this.sceneEl(to);
+    const layer = this.q("[data-glitch]");
+    const tl = gsap.timeline({ paused: true, defaults: { lazy: false } });
+
+    this.restCampaign(to);
+
+    if (this.reduced) {
+      tl.fromTo(inScene, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, ease: "power1.inOut" }, 0);
+      tl.fromTo(outScene, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.3, ease: "power1.inOut" }, 0);
+      return tl;
+    }
+
+    // Build slices: uneven heights read as image data, not as a pattern.
+    layer.innerHTML = "";
+    const outComp = outScene.querySelector("[data-track]") as HTMLElement;
+    const inComp = inScene.querySelector("[data-track]") as HTMLElement;
+    const n = this.m.mob ? 9 : 14;
+    const weights = Array.from({ length: n }, () => 0.35 + Math.random());
+    const sum = weights.reduce((a, b) => a + b, 0);
+    let y = 0;
+    const slices = weights.map((wt) => {
+      const h = Math.round((wt / sum) * H);
+      const s = document.createElement("div");
+      s.className = "g-slice";
+      s.style.top = `${y}px`;
+      s.style.height = `${h + 1}px`;
+      const a = document.createElement("div");
+      const b = document.createElement("div");
+      for (const [holder, comp] of [
+        [a, outComp],
+        [b, inComp],
+      ] as const) {
+        Object.assign(holder.style, { top: `${-y}px`, width: `${W}px`, height: `${H}px` });
+        holder.appendChild(this.cleanClone(comp));
+      }
+      b.style.visibility = "hidden";
+      s.append(a, b);
+      layer.appendChild(s);
+      y += h;
+      return { s, a, b };
+    });
+
+    // RGB channel offsets (SVG filter on the layer).
+    const fr = this.q('[data-rgb="r"]');
+    const fb = this.q('[data-rgb="b"]');
+    const rgb = { o: 0 };
+    const setRgb = () => {
+      const d = rgb.o * (this.m.mob ? 7 : 12) * dir;
+      fr?.setAttribute("dx", String(r2(d)));
+      fb?.setAttribute("dx", String(r2(-d)));
+      layer.style.filter = rgb.o > 0.02 ? "url(#vesper-rgb)" : "none";
+    };
+
+    const rnd = (a: number, b: number) => a + Math.random() * (b - a);
+    const amp = W * (this.m.mob ? 0.08 : 0.06);
+
+    tl.set(layer, { autoAlpha: 1 }, 0);
+    tl.set(outScene, { autoAlpha: 0 }, 0.001);
+    tl.fromTo(rgb, { o: 0 }, { o: 1, duration: 0.12, ease: "power2.out", onUpdate: setRgb }, 0);
+    tl.to(rgb, { o: 0, duration: 0.42, ease: "power2.inOut", onUpdate: setRgb, onComplete: setRgb }, 0.3);
+
+    slices.forEach(({ s, a, b }, i) => {
+      const swap = rnd(0.12, 0.34); // recomposition moment for this band
+      const sign = i % 2 === 0 ? 1 : -1;
+      // Outgoing: stepped digital displacement.
+      tl.to(s, { x: dir * sign * rnd(0.25, 1) * amp, duration: 0.05, ease: "steps(1)" }, rnd(0, 0.06));
+      tl.to(s, { x: -dir * sign * rnd(0.1, 0.6) * amp, duration: 0.05, ease: "steps(1)" }, swap - 0.07);
+      // Swap content at this band's moment.
+      tl.set(a, { visibility: "hidden" }, swap);
+      tl.set(b, { visibility: "visible" }, swap);
+      // Incoming: arrive displaced, then settle smoothly into the layout.
+      tl.fromTo(s, { x: dir * rnd(0.3, 1) * amp * -sign }, { x: 0, duration: 0.9 - swap, ease: "expo.out", immediateRender: false }, swap);
+    });
+
+    tl.set(inScene, { autoAlpha: 1 }, 0.88);
+    tl.add(() => {
+      gsap.set(layer, { autoAlpha: 0, filter: "none" });
+      layer.innerHTML = "";
+    }, 0.9);
+    return tl;
+  }
+
+  /** Put the page into the resting state of scene i (initial load and resize). */
+  private applyRest(i: number) {
+    if (i === S_CYBER) {
+      gsap.set(this.logo, this.gs(this.logoHeader()));
+      this.restCampaign(S_CYBER);
+      this.settleVisibility(S_CYBER);
+      return;
+    }
+    if (i === S_ARCHIVE) this.ensureHandoffTile();
+    const tl = i === 0 ? this.build(0).progress(0) : this.build(i === S_ARCHIVE ? S_CYBER : i - 1).progress(1);
+    tl.kill();
+    if (i > 0) this.settleVisibility(i);
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Navigation                                                        */
+  /* ---------------------------------------------------------------- */
+
+  goTo(target: number, opts: { speed?: number; then?: number } = {}) {
+    target = Math.max(0, Math.min(LAST, target));
+    if (this.busy || this.archBusy || target === this.scene) return;
+    if (this.indexOpen) {
+      this.closeIndex(() => this.goTo(target, opts));
+      return;
+    }
+    if (this.focus.open) this.closeFocus(true);
+
+    this.busy = true;
+    const dir = target > this.scene ? 1 : -1;
+    const steps = Math.abs(target - this.scene);
+    let ts = (steps > 1 ? 1.5 + steps * 0.45 : 1) * (opts.speed ?? 1);
+    if (this.reduced) ts *= 5;
+    this.setHeaderLabel(target);
+    this.updateAria(target);
+
+    const step = () => {
+      if (this.scene === target) {
+        this.busy = false;
+        this.navEnd = performance.now();
+        this.arrive(target);
+        // Film → logotype → About plays as one run; any navigation in between takes over.
+        if (opts.then !== undefined) {
+          const next = opts.then;
+          gsap.delayedCall(this.reduced ? 0.2 : 1.1, () => {
+            if (this.scene === target && !this.busy && !this.indexOpen) this.goTo(next);
+          });
+        }
+        return;
+      }
+      const from = this.scene;
+      const to = from + dir;
+      this.prepare(from, to);
+      const glitch = Math.min(from, to) === S_POST;
+      const tl = glitch ? this.buildGlitch(from, to) : this.build(dir > 0 ? from : to);
+      // The glitch keeps its own tempo inside chained jumps (only sped up, never stretched).
+      tl.timeScale(glitch ? Math.max(1, ts * 0.6) : ts);
+      const done = () => {
+        this.scene = to;
+        tl.kill();
+        this.settleVisibility(to);
+        step();
+      };
+      if (glitch || dir > 0) {
+        tl.eventCallback("onComplete", done);
+        tl.play(0);
+      } else {
+        tl.progress(1);
+        tl.eventCallback("onReverseComplete", done);
+        tl.reverse();
+      }
+    };
+    step();
+  }
+
+  /** Guarantee layer visibility at rest (fast reversed chains can skip near-zero-length set tweens). */
+  private settleVisibility(i: number) {
+    for (let k = 0; k <= LAST; k++) gsap.set(this.sceneEl(k), { autoAlpha: k === i ? 1 : 0 });
+    gsap.set(this.q("[data-header]"), { autoAlpha: i >= 2 ? 1 : 0 });
+    gsap.set(this.q("[data-flyer]"), { autoAlpha: 0 });
+    gsap.set(this.q("[data-glitch]"), { autoAlpha: 0 });
+    if (i === 2) gsap.set(this.q("[data-about-frame]"), { autoAlpha: 1 });
+    if (i === S_POST) gsap.set(this.frame(S_POST, "product"), { autoAlpha: 1 });
+    if (i === S_CYBER) gsap.set(this.frame(S_CYBER, "last"), { autoAlpha: 1 });
+    if (i === 0) gsap.set(this.logo, { opacity: 0, zIndex: 61 });
+  }
+
+  private prepare(from: number, to: number) {
+    const pair = Math.min(from, to);
+    // Each campaign is entered/left at the reel end that faces the neighbouring scene:
+    // About ↔ start of Post-Apocalypse, Post end ↔ Cyber start, Cyber end ↔ Archive.
+    if (pair === 2) this.setTrack(S_POST, 0);
+    if (pair === S_POST) {
+      this.setTrack(S_POST, Infinity);
+      this.setTrack(S_CYBER, 0);
+    }
+    if (pair === S_CYBER) {
+      this.setTrack(S_CYBER, Infinity);
+      // The reel ↔ tile hand-off needs its tile laid out at the top of the archive.
+      this.ensureHandoffTile();
+      this.q("[data-archive-scroll]").scrollTop = 0;
+    }
+    if (from === 1 && to === 0) this.film.restart();
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Campaign reels: the composition, then a horizontal run of images.   */
+  /* Vertical wheel / touch / keys move the reel; the scene changes only */
+  /* from a reel end, with a fresh gesture.                              */
+  /* ---------------------------------------------------------------- */
+
+  private isCampaign(i = this.scene) {
+    return i === S_POST || i === S_CYBER;
+  }
+  private track(i: number) {
+    return this.q(`[data-scene="${i}"] [data-track]`);
+  }
+  private trackMax(i: number) {
+    return Math.max(0, this.track(i).scrollWidth - this.m.W);
+  }
+  private setTrack(i: number, x: number, dur = 0) {
+    const max = this.trackMax(i);
+    x = Math.max(0, Math.min(max, x));
+    this.hx[i] = x;
+    const t = this.track(i);
+    const bar = this.q(`[data-scene="${i}"] [data-hbar]`);
+    const p = max ? x / max : 0;
+    if (dur === 0) {
+      gsap.killTweensOf([t, bar]);
+      gsap.set(t, { x: -x });
+      gsap.set(bar, { scaleX: p });
+    } else {
+      gsap.to(t, { x: -x, duration: dur, ease: "power3.out", overwrite: true });
+      gsap.to(bar, { scaleX: p, duration: dur, ease: "power3.out", overwrite: true });
+    }
+  }
+
+  /** d > 0 moves forward. */
+  private reelDelta(d: number, wheel: boolean) {
+    const i = this.scene;
+    if (!this.isCampaign(i) || this.busy || this.indexOpen) return;
+    const now = performance.now();
+    if (wheel && now - this.navEnd < 700 && this.wheelGap < 200) return; // inertia from the previous scene
+    const dir = Math.sign(d);
+    if (!dir) return;
+    const max = this.trackMax(i);
+    const cur = this.hx[i];
+    const atEdge = dir > 0 ? cur >= max - 1 : cur <= 1;
+    if (atEdge) {
+      if (this.edge.dir !== dir) this.edge = { armed: false, acc: 0, dir };
+      if (!this.edge.armed) {
+        if (wheel ? this.wheelGap > 220 : this.pressAtEdge === dir) this.edge.armed = true;
+        else return;
+      }
+      this.edge.acc += Math.abs(d);
+      if (this.edge.acc > (wheel ? 40 : 60) && (wheel ? this.wheelOk() : !this.busy)) {
+        this.edge = { armed: false, acc: 0, dir: 0 };
+        if (dir > 0) this.next();
+        else this.prev();
+      }
+      return;
+    }
+    this.edge = { armed: false, acc: 0, dir: 0 };
+    this.setTrack(i, cur + d * (wheel ? 1.15 : 1.8), this.reduced ? 0 : 0.9);
+  }
+
+  /** Keyboard step through a reel; returns true when it consumed the key. */
+  private reelKey(dir: 1 | -1) {
+    const i = this.scene;
+    if (!this.isCampaign(i)) return false;
+    const max = this.trackMax(i);
+    const cur = this.hx[i];
+    if ((dir > 0 && cur >= max - 1) || (dir < 0 && cur <= 1)) return false;
+    this.setTrack(i, cur + dir * this.m.W * 0.6, this.reduced ? 0 : 1);
+    return true;
+  }
+
+  private arrive(i: number) {
+    if (i !== 0) this.film.pause();
+    if (i === 1 && !this.reduced) {
+      gsap.fromTo(
+        this.q("[data-logo-sheen]"),
+        { backgroundPosition: "120% 0", opacity: 1 },
+        { backgroundPosition: "-20% 0", opacity: 1, duration: 2.4, ease: "power2.inOut", onComplete: () => void gsap.set(this.q("[data-logo-sheen]"), { opacity: 0 }) },
+      );
+    }
+  }
+
+  private next() {
+    this.goTo(this.scene + 1);
+  }
+  private prev() {
+    this.goTo(this.scene - 1);
+  }
+
+  /** Wheel gestures are accepted only as fresh gestures, so trackpad inertia never skips a scene. */
+  private wheelOk() {
+    const now = performance.now();
+    if (this.busy || this.archBusy || this.indexOpen || this.focus.open) return false;
+    if (now - this.navEnd < 1100 && this.wheelGap < 200) return false;
+    return now - this.navEnd > 250;
+  }
+
+  private updateAria(active = this.scene) {
+    for (let i = 0; i <= LAST; i++) {
+      const el = this.sceneEl(i);
+      const on = i === active;
+      el.toggleAttribute("inert", !on);
+      el.setAttribute("aria-hidden", on ? "false" : "true");
+    }
+    this.q("[data-header]").toggleAttribute("inert", active < 2);
+    this.q("[data-live]").textContent = `Scene ${String(active).padStart(2, "0")}: ${SCENES[active].name}`;
+  }
+
+  private setHeaderLabel(i: number) {
+    const label = this.q("[data-header-label]");
+    const set = () => {
+      this.q("[data-header-num]").textContent = String(i).padStart(2, "0");
+      this.q("[data-header-name]").textContent = SCENES[i].name;
+    };
+    if (i < 2) return;
+    if (this.scene < 2) {
+      set(); // header is still hidden; it rolls in with the 01 → 02 timeline
+      return;
+    }
+    gsap
+      .timeline()
+      .to(label, { yPercent: -110, duration: 0.35, ease: IN })
+      .add(set)
+      .fromTo(label, { yPercent: 110 }, { yPercent: 0, duration: 0.7, ease: OUT });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Input                                                             */
+  /* ---------------------------------------------------------------- */
+
+  private bind() {
+    const w = window;
+
+    this.listen(
+      w,
+      "wheel",
+      () => {
+        const now = performance.now();
+        this.wheelGap = now - this.lastWheel;
+        this.lastWheel = now;
+      },
+      { capture: true, passive: true },
+    );
+
+    this.observer = Observer.create({
+      target: w,
+      type: "wheel,touch",
+      wheelSpeed: -1,
+      tolerance: 12,
+      lockAxis: true,
+      preventDefault: true,
+      ignore: "[data-scroll], [data-index], [data-focus]",
+      onPress: () => {
+        // A touch that starts at a reel end may change scene; one that arrives there may not.
+        if (!this.isCampaign()) return;
+        const max = this.trackMax(this.scene);
+        const x = this.hx[this.scene];
+        this.pressAtEdge = x >= max - 1 ? 1 : x <= 1 ? -1 : 0;
+        this.edge = { armed: false, acc: 0, dir: 0 };
+      },
+      onChange: (self) => {
+        if (!this.isCampaign()) return;
+        const dx = self.deltaX;
+        const dy = self.deltaY;
+        // wheelSpeed -1 makes both wheel and touch report forward motion as negative.
+        this.reelDelta(-(Math.abs(dy) >= Math.abs(dx) ? dy : dx), self.event.type === "wheel");
+      },
+      onUp: (self) => {
+        if (this.isCampaign()) return;
+        if (self.event.type === "wheel" ? this.wheelOk() : !this.busy) this.next();
+      },
+      onDown: (self) => {
+        if (this.isCampaign()) return;
+        if (self.event.type === "wheel" ? this.wheelOk() : !this.busy) this.prev();
+      },
+    });
+
+    // Internal scrollers (archive, about text on mobile): change scene only from their edges.
+    this.qa("[data-scroll]").forEach((el) => {
+      this.listen(el, "wheel", (e: WheelEvent) => this.edgeWheel(e, el), { passive: true });
+      this.listen(
+        el,
+        "touchstart",
+        (e: TouchEvent) => {
+          this.touch = { y: e.touches[0].clientY, el, ...this.edges(el) };
+        },
+        { passive: true },
+      );
+      this.listen(
+        el,
+        "touchend",
+        (e: TouchEvent) => {
+          if (!this.touch || this.busy || this.focus.open) return;
+          const dy = this.touch.y - e.changedTouches[0].clientY;
+          if (dy > 70 && this.touch.bottom) this.next();
+          else if (dy < -70 && this.touch.top) this.prev();
+          this.touch = null;
+        },
+        { passive: true },
+      );
+    });
+
+    this.listen(w, "keydown", (e: KeyboardEvent) => this.onKey(e));
+
+    this.on("[data-enter]", () => this.goTo(1, { then: 2 }));
+    this.on("[data-skip]", () => this.goTo(1, { speed: 2.2, then: 2 }));
+    this.on("[data-sound]", (el) => {
+      const muted = this.film.toggleMute();
+      el.setAttribute("aria-pressed", String(!muted));
+      this.q("[data-sound-label]").textContent = muted ? "Sound off" : "Sound on";
+    });
+    this.on("[data-restart]", () => this.goTo(0));
+    this.on("[data-home]", () => this.goTo(1));
+    this.on("[data-index-toggle]", () => (this.indexOpen ? this.closeIndex() : this.openIndex()));
+    this.qa("[data-goto-scene]").forEach((b) => this.listen(b, "click", () => this.goTo(Number(b.dataset.gotoScene))));
+    this.qa("[data-goto]").forEach((b) => {
+      const i = Number(b.dataset.goto);
+      this.listen(b, "click", () => this.goTo(i));
+      this.listen(b, "mouseenter", () => this.preview(i));
+      this.listen(b, "focus", () => this.preview(i));
+    });
+    this.qa("[data-filter]").forEach((b) => this.listen(b, "click", () => this.setFilter(b.dataset.filter as Filter)));
+    this.qa("[data-world]").forEach((b) => this.listen(b, "click", () => this.setWorld(b.dataset.world as WorldFilter)));
+    this.qa("[data-mode]").forEach((b) => this.listen(b, "click", () => this.setMode(b.dataset.mode as Mode)));
+    this.qa("[data-tile]").forEach((b) => this.listen(b, "click", () => this.openFocus(b.dataset.tile!)));
+    this.on("[data-focus-close]", () => this.closeFocus());
+    this.on("[data-focus-prev]", () => this.stepFocus(-1));
+    this.on("[data-focus-next]", () => this.stepFocus(1));
+
+    this.listen(w, "resize", () => {
+      clearTimeout(this.resizeTimer);
+      this.resizeTimer = window.setTimeout(() => this.onResize(), 160);
+    });
+  }
+
+  private on(sel: string, fn: (el: HTMLElement) => void) {
+    const el = this.q(sel);
+    if (el) this.listen(el, "click", () => fn(el));
+  }
+
+  private edges(el: HTMLElement) {
+    const scrollable = el.scrollHeight > el.clientHeight + 2;
+    return {
+      top: !scrollable || el.scrollTop <= 1,
+      bottom: !scrollable || el.scrollTop + el.clientHeight >= el.scrollHeight - 2,
+    };
+  }
+
+  private edgeWheel(e: WheelEvent, el: HTMLElement) {
+    if (this.busy || this.focus.open || this.indexOpen) return;
+    const dir = Math.sign(e.deltaY);
+    if (!dir) return;
+    const { top, bottom } = this.edges(el);
+    const scrollable = el.scrollHeight > el.clientHeight + 2;
+    const atEdge = (dir > 0 && bottom) || (dir < 0 && top);
+    if (!atEdge) {
+      this.edge = { armed: false, acc: 0, dir: 0 };
+      return;
+    }
+    if (!scrollable) {
+      if (this.wheelOk()) {
+        if (dir > 0) this.next();
+        else this.prev();
+      }
+      return;
+    }
+    // Arrive at the edge, pause (end of gesture / inertia), then a new push changes scene.
+    if (this.edge.dir !== dir) this.edge = { armed: false, acc: 0, dir };
+    if (!this.edge.armed) {
+      if (this.wheelGap > 220) this.edge.armed = true;
+      else return;
+    }
+    this.edge.acc += Math.abs(e.deltaY);
+    if (this.edge.acc > 40 && this.wheelOk()) {
+      this.edge = { armed: false, acc: 0, dir: 0 };
+      if (dir > 0) this.next();
+      else this.prev();
+    }
+  }
+
+  private onKey(e: KeyboardEvent) {
+    if (isTyping(e.target)) return;
+    const onButton = e.target instanceof HTMLButtonElement;
+    const k = e.key;
+    if (k === "Escape") {
+      if (this.focus.open) this.closeFocus();
+      else if (this.indexOpen) this.closeIndex();
+      return;
+    }
+    if (this.focus.open) {
+      if (k === "ArrowRight") this.stepFocus(1);
+      if (k === "ArrowLeft") this.stepFocus(-1);
+      return;
+    }
+    if (this.indexOpen) return;
+    const scroller = this.q("[data-archive-scroll]");
+    const fwd = k === "ArrowDown" || k === "PageDown" || k === "ArrowRight" || (k === " " && !onButton && !e.shiftKey);
+    const back = k === "ArrowUp" || k === "PageUp" || k === "ArrowLeft" || (k === " " && !onButton && e.shiftKey);
+    // In a campaign, keys walk the reel first; past its end they change scene.
+    if (this.isCampaign() && (fwd || back)) {
+      e.preventDefault();
+      if (this.busy || this.reelKey(fwd ? 1 : -1)) return;
+      if (fwd) this.next();
+      else this.prev();
+      return;
+    }
+    if (k === "ArrowDown" || k === "PageDown" || (k === " " && !onButton && !e.shiftKey)) {
+      e.preventDefault();
+      if (this.scene === S_ARCHIVE && !this.edges(scroller).bottom) {
+        scroller.scrollBy({ top: this.m.H * 0.6, behavior: "smooth" });
+        return;
+      }
+      this.next();
+    } else if (k === "ArrowUp" || k === "PageUp" || (k === " " && !onButton && e.shiftKey)) {
+      e.preventDefault();
+      if (this.scene === S_ARCHIVE && !this.edges(scroller).top) {
+        scroller.scrollBy({ top: -this.m.H * 0.6, behavior: "smooth" });
+        return;
+      }
+      this.prev();
+    } else if (k === "Home") this.goTo(1);
+    else if (k === "End") this.goTo(LAST);
+    else if (/^[0-6]$/.test(k)) this.goTo(Number(k));
+    else if (k === "Enter" && this.scene === 0 && !onButton) this.goTo(1);
+  }
+
+  private onResize() {
+    const W = this.m.W;
+    this.measure();
+    if (this.busy) return;
+    if (this.focus.open) this.closeFocus(true);
+    this.layoutArchive();
+    this.applyRest(this.scene);
+    this.setTrack(S_POST, this.hx[S_POST]);
+    this.setTrack(S_CYBER, this.hx[S_CYBER]);
+    if (this.scene === S_ARCHIVE && W !== this.m.W) this.q("[data-archive-scroll]").scrollTop = 0;
+    if (this.indexOpen && this.scene === LAST) gsap.set(this.logo, this.gs(this.logoHeader()));
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Archive: filters (world × type) and layout modes (grid / editorial) */
+  /* ---------------------------------------------------------------- */
+
+  private matches(id: string, world = this.world, filter = this.filter) {
+    const m = MEDIA_BY_ID[id];
+    return (world === "all" || m.world === world) && (filter === "all" || m.cat === filter);
+  }
+
+  private visibleIds() {
+    return ARCHIVE_ORDER.filter((id) => this.matches(id));
+  }
+
+  private updateCounts() {
+    const n = (world: WorldFilter, filter: Filter) => ARCHIVE_ORDER.filter((id) => this.matches(id, world, filter)).length;
+    const pad = (v: number) => String(v).padStart(2, "0");
+    this.qa("[data-world]").forEach((b) => {
+      const c = n(b.dataset.world as WorldFilter, this.filter);
+      (b.querySelector("[data-count]") as HTMLElement).textContent = pad(c);
+      b.toggleAttribute("disabled", c === 0 && b.dataset.world !== this.world);
+    });
+    this.qa("[data-filter]").forEach((b) => {
+      const c = n(this.world, b.dataset.filter as Filter);
+      (b.querySelector("[data-count]") as HTMLElement).textContent = pad(c);
+      b.toggleAttribute("disabled", c === 0 && b.dataset.filter !== this.filter);
+    });
+  }
+
+  private masonry(ids: string[], cw: number) {
+    const W = this.m.W;
+    const cols = W >= 1024 ? 4 : W >= 640 ? 3 : 2;
+    const gap = this.m.mob ? 12 : 16;
+    const offsets = cols === 4 ? [0, 136, 48, 216] : cols === 3 ? [0, 104, 40] : [0, 64];
+    const colW = (cw - gap * (cols - 1)) / cols;
+    const rowGap = this.m.mob ? 28 : 48;
+    const heights = offsets.slice();
+    const out = new Map<string, Place>();
+    for (const id of ids) {
+      const c = heights.indexOf(Math.min(...heights));
+      out.set(id, { x: c * (colW + gap), y: heights[c], w: colW });
+      heights[c] += colW / ratio(id) + 30 + rowGap;
+    }
+    return { out, height: Math.max(...heights) };
+  }
+
+  private editorial(ids: string[], cw: number) {
+    const mob = this.m.mob;
+    const gap = mob ? 12 : 16;
+    const colW = (cw - gap * 11) / 12;
+    const span = (s: number) => s * colW + (s - 1) * gap;
+    const yScale = mob ? 1 : Math.min(1.2, this.m.W / 1440);
+    const modules = mob ? EDITORIAL_MOBILE : EDITORIAL_DESKTOP;
+    const out = new Map<string, Place>();
+    let top = 0;
+    let k = 0;
+    let mi = 0;
+    while (k < ids.length) {
+      const mod = modules[mi % modules.length];
+      let bottom = top;
+      for (const slot of mod) {
+        if (k >= ids.length) break;
+        const id = ids[k++];
+        const land = ratio(id) > 1.05;
+        const w = span(land ? slot.sl : slot.sp);
+        const y = top + slot.y * yScale;
+        out.set(id, { x: (slot.c - 1) * (colW + gap), y, w });
+        bottom = Math.max(bottom, y + w / ratio(id) + 30);
+      }
+      top = bottom + (mob ? 48 : 112) * yScale;
+      mi++;
+    }
+    return { out, height: top };
+  }
+
+  private layoutArchive() {
+    const grid = this.q("[data-archive-grid]");
+    const cw = grid.clientWidth || this.m.W - this.m.margin * 2;
+    const ids = this.visibleIds();
+    const { out, height } = this.mode === "grid" ? this.masonry(ids, cw) : this.editorial(ids, cw);
+    for (const id of ARCHIVE_ORDER) {
+      const el = this.q(`[data-tile="${id}"]`);
+      const p = out.get(id);
+      if (!p) {
+        el.style.display = "none";
+        continue;
+      }
+      el.style.display = "block";
+      el.style.left = `${r2(p.x)}px`;
+      el.style.top = `${r2(p.y)}px`;
+      el.style.width = `${r2(p.w)}px`;
+    }
+    grid.style.height = `${Math.ceil(height)}px`;
+  }
+
+  /** Make sure the hand-off tile is visible (resets filters only when they hide it). */
+  private ensureHandoffTile() {
+    if (this.matches(HANDOFF_TILE)) return;
+    this.world = "all";
+    this.filter = "all";
+    this.syncArchiveButtons();
+    this.updateCounts();
+    this.layoutArchive();
+    gsap.set(this.qa("[data-tile-inner]"), { clipPath: "inset(0% 0% 0% 0%)", y: 0, autoAlpha: 1 });
+  }
+
+  private syncArchiveButtons() {
+    this.qa("[data-filter]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === this.filter)));
+    this.qa("[data-world]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.world === this.world)));
+    this.qa("[data-mode]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === this.mode)));
+  }
+
+  /**
+   * Re-layout the same tile elements with GSAP Flip. Used by filters and by
+   * the grid ⇄ editorial switch. `anchor` keeps the first visible tile at the
+   * same screen position so the reader does not lose their place.
+   */
+  private relayout(change: () => void, anchor: boolean) {
+    if (this.archBusy || this.busy || this.focus.open || this.scene !== S_ARCHIVE) return;
+    this.archBusy = true;
+    const tiles = this.qa("[data-tile]");
+    const scroller = this.q("[data-archive-scroll]");
+    const S = rectOf(scroller);
+    let anchorId: string | undefined;
+    let anchorOff = 0;
+    if (anchor) {
+      const cand = tiles
+        .filter((t) => t.style.display !== "none")
+        .map((t) => ({ t, r: rectOf(t) }))
+        .filter(({ r }) => r.t + r.h > S.t + 60)
+        .sort((a, b) => a.r.t - b.r.t || a.r.l - b.r.l)[0];
+      if (cand) {
+        anchorId = cand.t.dataset.tile;
+        anchorOff = cand.r.t - S.t;
+      }
+    }
+
+    const state = Flip.getState(tiles);
+    change();
+    this.syncArchiveButtons();
+    this.updateCounts();
+    this.layoutArchive();
+    if (anchorId && this.matches(anchorId)) {
+      const el = this.q(`[data-tile="${anchorId}"]`);
+      scroller.scrollTop = Math.max(0, scroller.scrollTop + rectOf(el).t - S.t - anchorOff);
+    } else if (!anchor) {
+      // Filtering: keep the header in view if the grid got much shorter.
+      scroller.scrollTop = Math.min(scroller.scrollTop, Math.max(0, scroller.scrollHeight - scroller.clientHeight));
+    }
+
+    const inner = (els: Element[]) => els.map((t) => t.querySelector("[data-tile-inner]") as HTMLElement);
+    const moving = tiles.filter((t) => t.style.display !== "none").length;
+    Flip.from(state, {
+      duration: this.reduced ? 0.01 : 0.95,
+      ease: EASE,
+      absolute: true,
+      stagger: { amount: Math.min(0.5, moving * 0.04) },
+      onEnter: (els) =>
+        gsap.fromTo(
+          inner(els),
+          { clipPath: "inset(100% 0% 0% 0%)", y: 40 },
+          { clipPath: "inset(0% 0% 0% 0%)", y: 0, duration: this.reduced ? 0.01 : 0.9, ease: EASE, delay: 0.3, stagger: 0.05 },
+        ),
+      onLeave: (els) =>
+        gsap.fromTo(inner(els), { clipPath: "inset(0% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 100% 0%)", duration: this.reduced ? 0.01 : 0.5, ease: IN }),
+      onComplete: () => {
+        this.archBusy = false;
+      },
+    });
+    // Safety: never leave the archive locked if Flip had nothing to animate.
+    gsap.delayedCall(2.2, () => (this.archBusy = false));
+  }
+
+  setFilter(f: Filter) {
+    if (f === this.filter) return;
+    this.relayout(() => (this.filter = f), false);
+  }
+
+  setWorld(w: WorldFilter) {
+    if (w === this.world) return;
+    this.relayout(() => (this.world = w), false);
+  }
+
+  setMode(mode: Mode) {
+    if (mode === this.mode) return;
+    this.relayout(() => (this.mode = mode), true);
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Archive focus view                                                */
+  /* ---------------------------------------------------------------- */
+
+  private fillFocus(id: string) {
+    const m = MEDIA_BY_ID[id];
+    const list = this.focus.list;
+    this.q("[data-focus-index]").textContent = `${String(list.indexOf(id) + 1).padStart(2, "0")} / ${String(list.length).padStart(2, "0")}`;
+    this.q("[data-focus-cat]").textContent = m.world === "shared" ? CATEGORY_LABEL[m.cat] : `${CATEGORY_LABEL[m.cat]} — ${WORLD_LABEL[m.world]}`;
+    this.q("[data-focus-title]").textContent = m.title;
+    this.q("[data-focus-desc]").textContent = m.desc;
+    const img = this.q("[data-focus-img] img") as HTMLImageElement;
+    img.src = src(id);
+    img.alt = m.title;
+    const S = rectOf(this.q("[data-focus-stage]"));
+    const r = ratio(id);
+    let w = S.w;
+    let h = w / r;
+    if (h > S.h) {
+      h = S.h;
+      w = h * r;
+    }
+    const box = this.q("[data-focus-img]");
+    const x = this.m.mob ? S.l + (S.w - w) / 2 : S.l;
+    Object.assign(box.style, { left: `${x}px`, top: `${S.t + (S.h - h) / 2}px`, width: `${w}px`, height: `${h}px` });
+  }
+
+  openFocus(id: string) {
+    if (this.busy || this.archBusy || this.scene !== S_ARCHIVE || this.focus.open) return;
+    this.busy = true;
+    this.focus.open = true;
+    this.focus.list = this.visibleIds();
+    this.focus.idx = this.focus.list.indexOf(id);
+    const overlay = this.q("[data-focus]");
+    const scroller = this.q("[data-archive-scroll]");
+    scroller.style.overflowY = "hidden";
+    gsap.set(overlay, { autoAlpha: 1 });
+    this.fillFocus(id);
+
+    const box = this.q("[data-focus-img]");
+    const tileImg = this.q(`[data-tile="${id}"] [data-tile-img]`);
+    gsap.set(box, { x: 0, y: 0, scaleX: 1, scaleY: 1, clipPath: "inset(0% 0% 0% 0%)" });
+    Flip.fit(box, tileImg, { scale: true });
+    gsap.set(tileImg, { autoAlpha: 0 });
+
+    const sel = rectOf(tileImg);
+    const cx = sel.l + sel.w / 2;
+    const cy = sel.t + sel.h / 2;
+    const others = this.qa("[data-tile]")
+      .filter((t) => t.style.display !== "none" && t.dataset.tile !== id)
+      .map((t) => ({ t, r: rectOf(t) }))
+      .filter(({ r }) => r.t < this.m.H && r.t + r.h > 0);
+
+    const tl = gsap.timeline({ defaults: { ease: EASE }, onComplete: () => void (this.busy = false) });
+    if (this.reduced) tl.timeScale(5);
+    tl.to(box, { x: 0, y: 0, scaleX: 1, scaleY: 1, duration: 1.2 }, 0);
+    others.forEach(({ t, r }) => {
+      const dy = r.t + r.h / 2 - cy;
+      const dist = Math.hypot(r.l + r.w / 2 - cx, dy);
+      tl.to(
+        t.querySelector("[data-tile-inner]"),
+        { clipPath: dy < 0 ? "inset(0% 0% 100% 0%)" : "inset(100% 0% 0% 0%)", y: dy < 0 ? -50 : 50, duration: 0.8, ease: IN },
+        Math.min(0.3, (dist / this.m.W) * 0.25),
+      );
+    });
+    tl.to(this.q(`[data-tile="${id}"] [data-tile-cap]`), { clipPath: "inset(0% 0% 100% 0%)", duration: 0.5, ease: IN }, 0);
+    tl.to(this.qa("[data-archive-head] [data-line]"), { yPercent: -110, duration: 0.6, ease: IN, stagger: 0.02 }, 0);
+    tl.to(this.q("[data-archive-head]"), { autoAlpha: 0, duration: 0.01 }, 0.62);
+    tl.fromTo(this.qa("[data-focus] [data-line]"), { yPercent: 110 }, { yPercent: 0, duration: 1, ease: OUT, stagger: 0.06 }, 0.6);
+    (this.q("[data-focus-close]") as HTMLButtonElement).focus({ preventScroll: true });
+  }
+
+  stepFocus(dir: 1 | -1) {
+    if (!this.focus.open || this.busy) return;
+    this.busy = true;
+    const list = this.focus.list;
+    const oldId = list[this.focus.idx];
+    this.focus.idx = (this.focus.idx + dir + list.length) % list.length;
+    const id = list[this.focus.idx];
+    const box = this.q("[data-focus-img]");
+    const info = this.qa("[data-focus] [data-line]").filter((l) => l.querySelector("[data-focus-index],[data-focus-cat],[data-focus-title],[data-focus-desc]"));
+
+    gsap.set(this.q(`[data-tile="${oldId}"] [data-tile-img]`), { autoAlpha: 1 });
+    gsap.set(this.q(`[data-tile="${oldId}"] [data-tile-inner]`), { clipPath: "inset(0% 0% 100% 0%)", y: -50 });
+    gsap.set(this.q(`[data-tile="${oldId}"] [data-tile-cap]`), { clipPath: "inset(0% 0% 0% 0%)" });
+    gsap.set(this.q(`[data-tile="${id}"] [data-tile-img]`), { autoAlpha: 0 });
+    gsap.set(this.q(`[data-tile="${id}"] [data-tile-cap]`), { clipPath: "inset(0% 0% 100% 0%)" });
+
+    const tl = gsap.timeline({ defaults: { ease: EASE }, onComplete: () => void (this.busy = false) });
+    if (this.reduced) tl.timeScale(5);
+    tl.to(box, { clipPath: dir > 0 ? "inset(0% 100% 0% 0%)" : "inset(0% 0% 0% 100%)", duration: 0.7, ease: IN }, 0);
+    tl.to(info, { yPercent: -110 * dir, duration: 0.5, ease: IN, stagger: 0.03 }, 0);
+    tl.add(() => this.fillFocus(id), 0.72);
+    tl.fromTo(box, { clipPath: dir > 0 ? "inset(0% 0% 0% 100%)" : "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1, immediateRender: false }, 0.74);
+    tl.fromTo(info, { yPercent: 110 * dir }, { yPercent: 0, duration: 0.9, ease: OUT, stagger: 0.06, immediateRender: false }, 0.8);
+  }
+
+  closeFocus(instant = false) {
+    if (!this.focus.open || (this.busy && !instant)) return;
+    const id = this.focus.list[this.focus.idx];
+    const overlay = this.q("[data-focus]");
+    const scroller = this.q("[data-archive-scroll]");
+    const box = this.q("[data-focus-img]");
+    const tile = this.q(`[data-tile="${id}"]`);
+    const tileImg = this.q(`[data-tile="${id}"] [data-tile-img]`);
+    const cap = this.q(`[data-tile="${id}"] [data-tile-cap]`);
+    const inners = this.qa("[data-tile]")
+      .filter((t) => t.style.display !== "none" && t.dataset.tile !== id)
+      .map((t) => t.querySelector("[data-tile-inner]") as HTMLElement);
+
+    // Bring the destination tile into view (hidden behind the overlay, so the jump is invisible).
+    const S = rectOf(scroller);
+    const R = rectOf(tile);
+    if (R.t + R.h * 0.5 < S.t || R.t + R.h * 0.5 > S.t + S.h) scroller.scrollTop += R.t - S.t - (S.h - R.h) / 2;
+    gsap.set(this.q(`[data-tile="${id}"] [data-tile-inner]`), { clipPath: "inset(0% 0% 0% 0%)", y: 0 });
+    gsap.set(this.q("[data-archive-head]"), { autoAlpha: 1 });
+
+    const finish = () => {
+      gsap.set(tileImg, { autoAlpha: 1 });
+      gsap.set(cap, { clipPath: "inset(0% 0% 0% 0%)" });
+      gsap.set(overlay, { autoAlpha: 0 });
+      gsap.set(box, { clearProps: "transform,clipPath" });
+      scroller.style.overflowY = "";
+      this.focus.open = false;
+      this.busy = false;
+      (tile as HTMLButtonElement).focus({ preventScroll: true });
+    };
+
+    if (instant) {
+      gsap.killTweensOf([box, ...inners]);
+      gsap.set(inners, { clipPath: "inset(0% 0% 0% 0%)", y: 0 });
+      gsap.set(this.qa("[data-archive-head] [data-line]"), { yPercent: 0 });
+      finish();
+      return;
+    }
+    this.busy = true;
+    const tl = gsap.timeline({ defaults: { ease: EASE }, onComplete: finish });
+    if (this.reduced) tl.timeScale(5);
+    tl.to(this.qa("[data-focus] [data-line]"), { yPercent: -110, duration: 0.5, ease: IN, stagger: 0.02 }, 0);
+    tl.add(Flip.fit(box, tileImg, { scale: true, duration: 1.15, ease: EASE }) as gsap.core.Tween, 0.1);
+    tl.to(inners, { clipPath: "inset(0% 0% 0% 0%)", y: 0, duration: 1, stagger: { amount: 0.5 } }, 0.4);
+    tl.to(this.qa("[data-archive-head] [data-line]"), { yPercent: 0, duration: 0.9, ease: OUT, stagger: 0.04 }, 0.55);
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Index                                                             */
+  /* ---------------------------------------------------------------- */
+
+  private preview(i: number) {
+    this.qa("[data-preview]").forEach((img, k) => {
+      if (k === i) {
+        gsap.set(img, { zIndex: 2, autoAlpha: 1 });
+        gsap.fromTo(img, { clipPath: "inset(100% 0% 0% 0%)", scale: 1.15 }, { clipPath: "inset(0% 0% 0% 0%)", scale: 1, duration: 0.9, ease: EASE, overwrite: true });
+      } else gsap.set(img, { zIndex: 1 });
+    });
+  }
+
+  openIndex() {
+    if (this.busy || this.archBusy || this.indexOpen || this.scene < 2 || this.focus.open) return;
+    this.indexOpen = true;
+    this.busy = true;
+    const nav = this.q("[data-index]");
+    const label = this.q("[data-index-label]");
+    this.q("[data-index-toggle]").setAttribute("aria-expanded", "true");
+    this.qa("[data-index-note]").forEach((n) => (n.textContent = Number(n.dataset.indexNote) === this.scene ? "(Current)" : SCENES[Number(n.dataset.indexNote)].note));
+    this.preview(this.scene);
+    const tl = gsap.timeline({ defaults: { ease: EASE } });
+    if (this.reduced) tl.timeScale(5);
+    tl.add(() => void (this.busy = false), 0.9); // rows are usable while they settle
+    tl.set(nav, { autoAlpha: 1 }, 0);
+    tl.fromTo(nav, { clipPath: "inset(0% 0% 100% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.05 }, 0);
+    if (this.scene === LAST) tl.to(this.logo, { ...this.gs(this.logoHeader()), duration: 1.05 }, 0);
+    tl.fromTo(this.qa("[data-line]", nav), { yPercent: 110 }, { yPercent: 0, duration: 1, ease: OUT, stagger: 0.04 }, 0.35);
+    tl.to(label, { yPercent: -110, duration: 0.3, ease: IN }, 0);
+    tl.add(() => void (label.textContent = "Close (−)"), 0.3);
+    tl.fromTo(label, { yPercent: 110 }, { yPercent: 0, duration: 0.6, ease: OUT, immediateRender: false }, 0.32);
+    (this.q("[data-goto='0']") as HTMLButtonElement).focus({ preventScroll: true });
+  }
+
+  closeIndex(then?: () => void) {
+    if (!this.indexOpen) return;
+    if (this.busy && !then) return;
+    this.busy = true;
+    const nav = this.q("[data-index]");
+    const label = this.q("[data-index-label]");
+    this.q("[data-index-toggle]").setAttribute("aria-expanded", "false");
+    const tl = gsap.timeline({
+      defaults: { ease: EASE },
+      onComplete: () => {
+        gsap.set(nav, { autoAlpha: 0 });
+        this.indexOpen = false;
+        this.busy = false;
+        then?.();
+      },
+    });
+    if (this.reduced) tl.timeScale(5);
+    tl.to(this.qa("[data-line]", nav), { yPercent: -110, duration: 0.45, ease: IN, stagger: 0.015, overwrite: "auto" }, 0);
+    tl.to(nav, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.9 }, 0.2);
+    if (this.scene === LAST) tl.to(this.logo, { ...this.gs(this.logoOutro()), duration: 1.05 }, 0.15);
+    tl.to(label, { yPercent: -110, duration: 0.3, ease: IN }, 0);
+    tl.add(() => void (label.textContent = "Index (+)"), 0.3);
+    tl.fromTo(label, { yPercent: 110 }, { yPercent: 0, duration: 0.6, ease: OUT, immediateRender: false }, 0.32);
+  }
+}
+
+/* -------------------------------------------------------------------- */
+/* Prologue film (real video, or a labelled placeholder built from stills) */
+/* -------------------------------------------------------------------- */
+
+class Film {
+  private video: HTMLVideoElement | null;
+  private tl: gsap.core.Timeline | null = null;
+  private muted = true;
+  private onEnded: () => void;
+  private endedHandler = () => this.onEnded();
+
+  constructor(el: HTMLElement, reduced: boolean, onEnded: () => void) {
+    this.onEnded = onEnded;
+    this.video = el.querySelector("[data-film-video]");
+    if (this.video) {
+      this.video.addEventListener("ended", this.endedHandler);
+      return;
+    }
+    const frames = Array.from(el.querySelectorAll("[data-film-frame]")) as HTMLElement[];
+    gsap.set(frames, { autoAlpha: 0 });
+    const tl = gsap.timeline({ paused: true, onComplete: () => this.onEnded() });
+    const hold = 2.3;
+    frames.forEach((f, i) => {
+      const at = i * hold;
+      tl.fromTo(f, { autoAlpha: 0 }, { autoAlpha: 1, duration: i === 0 ? 1.2 : 0.9, ease: "power1.inOut" }, at);
+      if (!reduced) tl.fromTo(f, { scale: 1.12 }, { scale: 1, duration: hold + 1.2, ease: "none" }, at);
+      if (i > 0) tl.set(frames[i - 1], { autoAlpha: 0 }, at + 0.95);
+    });
+    tl.to({}, { duration: 1.4 });
+    this.tl = tl;
+  }
+
+  play() {
+    if (this.video) void this.video.play().catch(() => {});
+    else this.tl?.play();
+  }
+  pause() {
+    if (this.video) this.video.pause();
+    else this.tl?.pause();
+  }
+  restart() {
+    if (this.video) {
+      this.video.currentTime = 0;
+      void this.video.play().catch(() => {});
+    } else this.tl?.restart();
+  }
+  toggleMute() {
+    this.muted = !this.muted;
+    if (this.video) this.video.muted = this.muted;
+    return this.muted;
+  }
+  destroy() {
+    this.video?.removeEventListener("ended", this.endedHandler);
+    this.tl?.kill();
+  }
+}
