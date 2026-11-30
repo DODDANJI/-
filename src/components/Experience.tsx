@@ -422,6 +422,19 @@ export default function Experience() {
         <div data-bpages className="absolute inset-x-0 bottom-0 top-[var(--hh)] overflow-hidden">
           <BrandPage />
         </div>
+        {/* The cover shows first; the pictogram opens the full brand book, page by page. */}
+        <button data-bopen className="bp-open" aria-label="Open the brand book">
+          <svg viewBox="0 0 64 32" aria-hidden="true">
+            <path d="M2 16Q32 -4 62 16Q32 36 2 16Z" />
+            <path d="M32 9v14M25 16h14" />
+          </svg>
+          <span>Brand book — 자세히 보기</span>
+        </button>
+        <button data-bclose className="bp-close" aria-label="Close the brand book">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M4 4l12 12M16 4L4 16" />
+          </svg>
+        </button>
         <div data-bcount className="absolute right-[var(--m)] bottom-[calc(var(--m)+8px)] t-cap text-mute tabular-nums" aria-hidden="true">
           01 / 16
         </div>

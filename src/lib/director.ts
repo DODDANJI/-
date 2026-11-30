@@ -839,7 +839,8 @@ export class Director {
     // About ↔ the top of the brand book; its end ↔ the start of Chapter 01.
     if (pair === 2) this.setTrack(S_POST, 0);
     // The brand book opens on its first page from the Outro, on its last coming back from Process.
-    if (to === S_BRAND) this.setBrandPage(from < S_BRAND ? 0 : this.brandPages().length - 1);
+    // The brand always opens on its cover; the book itself waits behind the pictogram.
+    if (to === S_BRAND) this.setBrandPage(0, false);
     if (pair === S_POST) {
       this.setTrack(S_POST, Infinity);
       this.setTrack(S_CYBER, 0);
@@ -1786,8 +1787,16 @@ export class Director {
     if (el) el.textContent = `${String(i + 1).padStart(2, "0")} / ${String(this.brandPages().length).padStart(2, "0")}`;
   }
   /** Page i at rest, the others hidden. */
-  private setBrandPage(i: number) {
+  private bopen = false;
+  /** The cover (closed) or the open book: the pictogram, close button and counter follow. */
+  private setBrandOpen(open: boolean, dur = 0.4) {
+    this.bopen = open;
+    gsap.to(this.q("[data-bopen]"), { autoAlpha: open ? 0 : 1, duration: dur, overwrite: true });
+    gsap.to([this.q("[data-bclose]"), this.q("[data-bcount]")], { autoAlpha: open ? 1 : 0, duration: dur, overwrite: true });
+  }
+  private setBrandPage(i: number, open = i > 0) {
     this.layoutBrand();
+    this.setBrandOpen(open, 0);
     this.bpage = i;
     this.brandPages().forEach((p, k) => gsap.set(p, { autoAlpha: k === i ? 1 : 0, yPercent: 0 }));
     // Pieces stand as laid out (their own CSS translates included).
@@ -1802,8 +1811,30 @@ export class Director {
     // The page moves as one sheet; nothing inside it animates on its own.
     tl.fromTo(page, { autoAlpha: 0, yPercent: 10 }, { autoAlpha: 1, yPercent: 0, duration: 0.9, ease: OUT }, at);
   }
+  /** Back to the cover from any page: the open sheet slides down over the cover's return. */
+  private brandClose() {
+    const pages = this.brandPages();
+    const from = pages[this.bpage];
+    const cover = pages[0];
+    if (!from || from === cover) return this.setBrandOpen(false);
+    this.busy = true;
+    this.bpage = 0;
+    this.setBrandOpen(false);
+    gsap.set(cover, { zIndex: 1, autoAlpha: 1, yPercent: -6 });
+    gsap.set(from, { zIndex: 2 });
+    const tl = gsap.timeline({ defaults: { ease: EASE } });
+    tl.to(from, { yPercent: 100, duration: 1.0 }, 0);
+    tl.to(cover, { yPercent: 0, duration: 1.0 }, 0);
+    tl.add(() => {
+      gsap.set(from, { autoAlpha: 0, yPercent: 0, zIndex: 0 });
+      this.busy = false;
+      this.navEnd = performance.now();
+    }, 1.02);
+  }
   /** One scroll, one page. Returns false when there is no page that way (the scene changes). */
-  private brandStep(dir: 1 | -1) {
+  private brandStep(dir: 1 | -1, force = false) {
+    // Closed, the brand is its cover: a scroll moves on to the next scene.
+    if (!this.bopen && !force) return false;
     const pages = this.brandPages();
     const to = this.bpage + dir;
     if (to < 0 || to >= pages.length) return false;
@@ -1828,6 +1859,7 @@ export class Director {
       tl.to(from, { yPercent: 100, duration: 1.0 }, 0);
       tl.to(next, { yPercent: 0, duration: 1.0 }, 0);
     }
+    if (to === 0) this.setBrandOpen(false);
     tl.add(() => {
       gsap.set(from, { autoAlpha: 0, yPercent: 0, zIndex: 0 });
       gsap.set(next, { zIndex: 1 });
@@ -1953,6 +1985,16 @@ export class Director {
       this.qa("[data-cframe]", this.sceneEl(i)).forEach((f) => this.listen(f, "click", () => this.openLightbox(i, f))),
     );
     this.on("[data-lb-close]", () => this.closeLightbox());
+    // Brand book: the pictogram opens it at its first page; × returns to the cover.
+    this.on("[data-bopen]", () => {
+      if (this.scene !== S_BRAND || this.busy || this.bopen) return;
+      this.setBrandOpen(true);
+      this.brandStep(1, true);
+    });
+    this.on("[data-bclose]", () => {
+      if (this.scene !== S_BRAND || this.busy || !this.bopen) return;
+      this.brandClose();
+    });
     // Sound toggle in the header, kept in step with the film's own muted state.
     const fv = this.film.media;
     const soundUi = () => {

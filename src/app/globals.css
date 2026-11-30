@@ -1841,3 +1841,53 @@ html.has-cursor * {
 .bp-fit.ft .ft-label {
   margin-bottom: 40px;
 }
+
+/* Brand book controls: the lens pictogram that opens it, × that closes it. */
+.bp-open {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--m) + 34px);
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-ink);
+}
+.bp-open svg {
+  width: 64px;
+  height: 32px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  transition: transform 0.4s var(--ease);
+}
+.bp-open:hover svg {
+  transform: scale(1.12);
+}
+.bp-close {
+  position: absolute;
+  right: var(--m);
+  top: calc(var(--hh) + 20px);
+  z-index: 3;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  visibility: hidden;
+}
+.bp-close svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 1.3;
+}
+[data-bcount] {
+  visibility: hidden;
+}

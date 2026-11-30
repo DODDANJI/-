@@ -10,6 +10,7 @@ there and applied back to the code.
 | --- | --- | --- | --- |
 | 02 About | `2796:810` | 1440 × 900 (film frame at 0:09 behind a 60% veil) | `Experience.tsx` scene 2, `director.ts` case 0 |
 | 03 Brand | `2848:810` | 1440 × 14012 (brand book, white) | scene 3, `BrandPage.tsx` — text editable; diagrams, photos and swatches are 2× renders of the site |
+| Brand pages | section `2867:810` | 20 frames, 1440 × 900 each | the brand book as the site shows it, one page per frame (01 = cover with the "자세히 보기" pictogram); 01–13 are editable layers cloned from 03 Brand, 14–20 are renders of the code-built pages (`BrandTail.tsx`) |
 | 03 Post-Apocalypse | `2790:810` | 1440 × 4952 (free canvas) | scene 3, `POST_CANVAS` |
 | 04 Cyberpunk | `2790:831` | 1440 × 3834 (composition + vertical reel) | scene 4, `CYBER_REEL` |
 | Chapter 03 (Frame 6) | `2803:1051` | 1440 × 2402 (free canvas) | scene 5, `C3_CANVAS` (v47, v48) |
