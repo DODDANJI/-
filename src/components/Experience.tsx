@@ -332,26 +332,27 @@ export default function Experience() {
         {/* Organic curves run in from the edges and draw the logotype outline where it settles. */}
         <Weave about />
 
-        <div className="absolute inset-x-0 top-0 bottom-[var(--band)] flex flex-col items-center px-[var(--m)] pt-[calc(var(--hh)+7svh)] md:pt-[17svh]">
+        {/* Positions after the Figma frame "02 About" (1440 × 900). */}
+        <div className="absolute inset-x-0 top-0 bottom-[calc(var(--band)+var(--band-lift))] flex flex-col items-center px-[var(--m)] pt-[calc(var(--hh)+7svh)] md:pt-[28.7svh]">
           {/* The logotype docks here. */}
-          <div data-about-slot className="w-[82vw] md:w-[44vw] shrink-0" style={{ aspectRatio: "4300 / 664" }} />
+          <div data-about-slot className="w-[82vw] md:w-[28.5vw] shrink-0" style={{ aspectRatio: "4300 / 664" }} />
 
-          <svg data-about-rule viewBox="0 0 100 4" className="w-[22vw] md:w-[8vw] h-auto mt-[5svh] md:mt-[6svh] shrink-0 text-white" aria-hidden="true" focusable="false">
+          <svg data-about-rule viewBox="0 0 100 4" className="w-[22vw] md:w-[8vw] h-auto mt-[5svh] md:mt-[7.9svh] shrink-0 text-white" aria-hidden="true" focusable="false">
             <path d="M0 2Q50 -0.4 100 2Q50 4.4 0 2Z" fill="currentColor" />
           </svg>
 
-          <div data-scroll className="min-h-0 overflow-y-auto mt-[4svh] md:mt-[4.5svh] w-full flex flex-col items-center gap-[3.2svh] text-center text-white/70">
-            <L className="max-w-[34rem] md:max-w-[44vw] t-about-ko">
+          <div data-scroll className="min-h-0 overflow-y-auto mt-[4svh] md:mt-[7svh] w-full flex flex-col items-center gap-[3.2svh] md:gap-[var(--about-gap)] text-center text-white/70">
+            <L className="max-w-[34rem] md:max-w-[59.6vw] t-about-ko">
               <p lang="ko">VESPER는 유려한 곡선과 정교한 금속 구조가 조화를 이루는 퓨처리스틱 아이웨어 브랜드이다. 얼굴의 윤곽을 따라 흐르는 실버 메탈 프레임과 무한한 연결을 상징하는 인피니티 힌지를 통해 독창적인 실루엣을 완성했다. 은은한 그라데이션 렌즈와 서로 다른 소재의 대비는 미래적인 감각에 우아함을 더하며, 기능을 넘어 하나의 조형적 오브제로서 새로운 아이웨어의 가능성을 제안한다.</p>
             </L>
-            <L className="max-w-[40rem] md:max-w-[56vw] t-about-en">
+            <L className="max-w-[40rem] md:max-w-[59.6vw] t-about-en">
               <p>VESPER is a futuristic eyewear brand that combines fluid curves with refined metal craftsmanship. Its sculptural silver frame follows the natural contours of the face, while the infinity-inspired hinges create a distinctive, continuous silhouette. Soft gradient lenses and contrasting materials bring a sense of elegance to its futuristic aesthetic. Beyond functionality, VESPER reimagines eyewear as a wearable sculptural statement.</p>
             </L>
           </div>
         </div>
 
         {/* Keyframes of the background film: the strip runs with playback, the current frame centred and lit. */}
-        <div data-about-band className="absolute inset-x-0 bottom-0 h-[var(--band)] bg-black/30 overflow-hidden">
+        <div data-about-band className="absolute inset-x-0 bottom-[var(--band-lift)] h-[var(--band)] bg-black/30 overflow-hidden">
           <div data-about-strip className="absolute left-0 top-[8px] bottom-[34px] flex gap-[5px] will-change-transform">
             {[0, 1, 2].flatMap((copy) =>
               FILM_KEYS.map((k, i) => (

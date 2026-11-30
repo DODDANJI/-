@@ -410,6 +410,7 @@ button {
 /* About: centred logotype, rule, bilingual copy and a product band. */
 [data-scene="2"] {
   --band: 11svh;
+  --band-lift: 0px;
 }
 .t-about-ko {
   font-size: 12px;
@@ -424,6 +425,8 @@ button {
 @media (min-width: 768px) {
   [data-scene="2"] {
     --band: max(104px, 12svh);
+    --band-lift: 5.8svh; /* the band floats 52 px above the bottom (at 900 px), as in Figma */
+    --about-gap: 2.9svh;
   }
   .t-about-ko {
     font-size: max(11px, 0.86vw);
