@@ -26,6 +26,8 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const PROCESS = [
   {
     n: "01",
+    word: "BRIEF",
+    prompt: "brief.md\n› one silver frame / two worlds\n› desert at dusk — city at night\n› AGORA 2026, VESPER",
     stage: "Concept",
     ko: "기획",
     tools: ["Brief", "Moodboard"],
@@ -35,6 +37,8 @@ const PROCESS = [
   },
   {
     n: "02",
+    word: "PROMPT",
+    prompt: "prompt ›\nfuturistic eyewear, one polished silver wire, infinity hinge, amber-to-clear gradient lens, model in desert wind, golden hour, editorial, 85mm --ar 4:5 --style raw",
     stage: "Image",
     ko: "이미지",
     tools: ["ChatGPT Image", "Krea"],
@@ -44,6 +48,8 @@ const PROCESS = [
   },
   {
     n: "03",
+    word: "MOTION",
+    prompt: "seedance › image to video\n› 12 s · 24 fps · slow push-in\n› hair in the wind, a flare crosses the lens\n› then the city: neon, rain, a turn of the head",
     stage: "Film",
     ko: "영상",
     tools: ["Seedance"],
@@ -53,6 +59,8 @@ const PROCESS = [
   },
   {
     n: "04",
+    word: "LAYOUT",
+    prompt: "figma › frames 02 – 07\n› 1440 × 900 · grid 12 · margin 40\n› Inter / IBM Plex Mono\n› VSP/26 — every scene as a frame",
     stage: "Design",
     ko: "디자인",
     tools: ["Figma"],
@@ -62,6 +70,8 @@ const PROCESS = [
   },
   {
     n: "05",
+    word: "CODE",
+    prompt: "claude ›\nmake the archive an endless canvas, no overlaps;\nthe grid scrolls with an end;\nopen each lens as it scrolls in.",
     stage: "Web",
     ko: "웹",
     tools: ["Claude Code", "Next.js", "GSAP"],
@@ -620,66 +630,68 @@ export default function Experience() {
       {/* ============================================================ */}
       {/* 07 — PROCESS                                                  */}
       {/* ============================================================ */}
-      <section data-scene="7" className="scene" aria-label="Process">
-        <div className="absolute inset-0 flex flex-col pt-[calc(var(--hh)+20px)] pb-[var(--m)] px-[var(--m)]">
-          <div className="flex items-end justify-between gap-10">
-            <div>
-              <div className="t-idx">
-                <L>N°004 / Process</L>
-              </div>
-              <h2 className="t-h1 mt-3">
-                <L>From prompt to page.</L>
-              </h2>
+      <section data-scene="7" className="scene overflow-hidden" aria-label="Process">
+        {/* One stage per screen: each scroll steps to the next. */}
+        {PROCESS.map((p, i) => (
+          <div key={p.n} data-pstep={i} className="absolute inset-0" style={{ visibility: i ? "hidden" : undefined }}>
+            {/* The stage's word, set huge as type, cropped by the bottom edge. */}
+            <div className="absolute left-[var(--m)] right-[var(--m)] bottom-0 overflow-hidden pointer-events-none" aria-hidden="true">
+              <span data-pword className="process-word block">{p.word}</span>
             </div>
-            <p className="t-body text-mute max-w-[26rem]">
-              <L>How VESPER was made: five stages, from a brief to a working site, with AI at every step.</L>
-            </p>
-          </div>
 
-          {/* The flow: a fluid line runs through every stage. */}
-          <div data-process className="relative flex-1 min-h-0 mt-[7svh]">
-            <svg data-process-line className="absolute inset-0 w-full h-full overflow-visible pointer-events-none" aria-hidden="true">
-              <path fill="none" stroke="currentColor" strokeWidth="1" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1} />
-            </svg>
-            <ol className="relative grid grid-cols-5 gap-[var(--g)] content-start">
-              {PROCESS.map((p) => (
-                <li key={p.n} data-step className="relative flex flex-col min-h-0">
-                  <span data-node className="process-node" />
-                  <div className="flex items-baseline justify-between t-idx mt-6">
-                    <L>{p.n}</L>
-                    {p.out && <L className="text-mute">{p.out} →</L>}
+            <div className="absolute inset-0 grid12 pt-[calc(var(--hh)+20px)] pb-[var(--m)]">
+              <div className="col-span-12 md:col-span-5 flex flex-col">
+                <div className="t-idx flex gap-3">
+                  <L>N°004 / Process</L>
+                  <L className="text-mute">From prompt to page</L>
+                </div>
+                <div className="process-count mt-[3svh]">
+                  <L>
+                    {p.n}
+                    <span className="text-mute"> / 05</span>
+                  </L>
+                </div>
+                <h3 className="t-h2 mt-2">
+                  <L>
+                    {p.stage} <span className="text-mute">{p.ko}</span>
+                  </L>
+                </h3>
+                <div className="flex flex-wrap gap-1.5 mt-4">
+                  {p.tools.map((t) => (
+                    <span key={t} data-chip className="process-chip">
+                      {t}
+                    </span>
+                  ))}
+                </div>
+                <p className="t-body mt-4 max-w-[24rem]">
+                  <L>{p.text}</L>
+                </p>
+                <pre data-prompt={p.prompt} className="process-prompt mt-[3svh]">
+                  <span data-prompt-text />
+                  <span className="process-caret" />
+                </pre>
+              </div>
+              <div data-pimgs className="col-span-12 md:col-start-7 md:col-span-6 h-[52svh] flex gap-[var(--g)]">
+                {p.imgs.map((im) => (
+                  <div key={im} data-pimg className="relative flex-1 min-w-0 overflow-hidden bg-tint">
+                    <img src={im} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} />
                   </div>
-                  <h3 className="t-h3 mt-2">
-                    <L>
-                      {p.stage} <span className="text-mute">{p.ko}</span>
-                    </L>
-                  </h3>
-                  <div className="flex flex-wrap gap-1.5 mt-3">
-                    {p.tools.map((t) => (
-                      <span key={t} data-chip className="process-chip">
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                  <div data-step-img className="relative mt-4 aspect-[4/3] flex gap-1.5 overflow-hidden">
-                    {p.imgs.map((im) => (
-                      <img key={im} src={im} alt="" className="min-w-0 flex-1 h-full object-cover bg-tint" draggable={false} />
-                    ))}
-                  </div>
-                  <p className="t-body text-[15px] leading-[1.5] mt-4 max-w-[22rem]">
-                    <L>{p.text}</L>
-                  </p>
-                </li>
-              ))}
-            </ol>
+                ))}
+              </div>
+            </div>
           </div>
+        ))}
 
-          <div className="flex justify-between items-end mt-6 border-t border-line pt-4 t-idx">
-            <L>Image · Film · Design · Web — AGORA 2026</L>
-            <button data-goto-scene="6" className="u-link">
-              <L i>← Outro</L>
-            </button>
-          </div>
+        {/* Stage rail */}
+        <ol data-prail className="absolute right-[var(--m)] bottom-[calc(var(--m)+36px)] hidden md:flex flex-col gap-2 t-cap text-right z-[2]">
+          {PROCESS.map((p, i) => (
+            <li key={p.n} data-prail-i={i} className="process-rail-item">
+              {p.n} {p.stage}
+            </li>
+          ))}
+        </ol>
+        <div className="absolute right-[var(--m)] bottom-[var(--m)] t-idx z-[2] text-right">
+          <span data-phint>Scroll ↓ — next stage</span>
         </div>
       </section>
 

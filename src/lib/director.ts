@@ -479,28 +479,15 @@ export class Director {
 
       /* 06 → 07 : the logotype docks in the header; a fluid line runs through the five
          stages of the process and each stage appears as the line reaches it. */
+      /* 06 → 07 : the logotype docks in the header and the first stage of the process rises in. */
       case S_OUTRO: {
         const sec = this.sceneEl(LAST);
-        const path = this.layoutProcessLine();
-        const steps = this.qa("[data-step]", sec);
-        const stepLines = new Set(steps.flatMap((st) => this.qa("[data-line]", st)));
-        const headLines = this.lines(LAST).filter((l) => !stepLines.has(l));
-        const dash = (v: number) => ({ attr: { "stroke-dashoffset": v } });
-
         show(sec, 0.15);
         linesOut(this.lines(S_OUTRO), 0, 0.03, 0.55);
         tl.fromTo(logo, this.gs(this.logoOutro()), { ...this.gs(header), duration: 1.2 }, 0);
         tl.fromTo(this.q("[data-logo-light]"), { opacity: 1 }, { opacity: 0, duration: 0.7 }, 0.2);
         tl.fromTo(this.q("[data-header]"), { color: "#ffffff" }, { color: INK, duration: 0.6 }, 0.2);
-        linesIn(headLines, 0.45, 0.06);
-        if (path) tl.fromTo(path, dash(1), { ...dash(0), duration: 2.4, ease: "power2.inOut" }, 0.6);
-        steps.forEach((st, k) => {
-          const at = 0.75 + k * 0.42;
-          tl.fromTo(st.querySelector("[data-node]"), { scale: 0 }, { scale: 1, duration: 0.5, ease: "back.out(2)" }, at);
-          linesIn(this.qa("[data-line]", st), at + 0.05, 0.05, 0.8);
-          tl.fromTo(this.qa("[data-chip]", st), { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.05 }, at + 0.15);
-          tl.fromTo(st.querySelector("[data-step-img]"), { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.0 }, at + 0.2);
-        });
+        this.stageIn(tl, 0, 0.4);
         show(this.sceneEl(S_OUTRO), 1.0, false);
         break;
       }
@@ -630,6 +617,7 @@ export class Director {
     const tl = i === 0 ? this.build(0).progress(0) : this.build(prev).progress(1);
     tl.kill();
     if (i > 0) this.settleVisibility(i);
+    if (i === LAST) this.restStage(this.pstep);
   }
 
   /* ---------------------------------------------------------------- */
@@ -708,6 +696,7 @@ export class Director {
     // About's background film runs whenever About is on screen, including its transitions.
     if (Math.max(from, to) >= 1 && Math.min(from, to) <= 2) void this.q<HTMLVideoElement>("[data-about-video]")?.play().catch(() => {});
     if (from === S_OUTRO || to === S_OUTRO) void this.q<HTMLVideoElement>("[data-outro-video]")?.play().catch(() => {});
+    if (from === LAST || to === LAST) this.restStage(0); // the process is entered and left at its first stage
     // Each campaign is entered/left at the reel end that faces the neighbouring scene:
     // About ↔ start of Post-Apocalypse, Post end ↔ Cyber start, Cyber end ↔ Archive.
     if (pair === 2) this.setTrack(S_POST, 0);
@@ -815,9 +804,11 @@ export class Director {
   }
 
   private next() {
+    if (this.scene === LAST) return void this.processStep(1);
     this.goTo(this.scene + 1);
   }
   private prev() {
+    if (this.scene === LAST && this.processStep(-1)) return;
     this.goTo(this.scene - 1);
   }
 
@@ -1323,30 +1314,85 @@ export class Director {
     this.listen(w, "pointerup", () => c.classList.remove("is-down"));
   }
 
-  /** A fluid curve through the stage nodes, from the left edge to the right edge of the flow. */
-  private layoutProcessLine() {
-    const box = this.q("[data-process]");
-    const svg = box?.querySelector("[data-process-line]") as SVGSVGElement | null;
-    const path = svg?.querySelector("path") as SVGPathElement | null;
-    if (!box || !svg || !path) return null;
-    const B = box.getBoundingClientRect();
-    const pts = this.qa("[data-node]", box).map((n) => {
-      const r = n.getBoundingClientRect();
-      return { x: r.left + r.width / 2 - B.left, y: r.top + r.height / 2 - B.top };
-    });
-    if (!pts.length) return null;
-    const all = [{ x: -this.m.margin, y: pts[0].y }, ...pts, { x: B.width + this.m.margin, y: pts[0].y }];
-    let d = `M${r2(all[0].x)} ${r2(all[0].y)}`;
-    for (let i = 1; i < all.length; i++) {
-      const a = all[i - 1];
-      const b = all[i];
-      const lift = (i % 2 ? -1 : 1) * 26; // the line swells between stages, like the logotype's curves
-      const dx = (b.x - a.x) / 2;
-      d += `C${r2(a.x + dx)} ${r2(a.y + lift)} ${r2(b.x - dx)} ${r2(b.y + lift)} ${r2(b.x)} ${r2(b.y)}`;
-    }
-    path.setAttribute("d", d);
-    return path;
+  /* ---------------------------------------------------------------- */
+  /* Process: one stage per screen, one scroll per stage                */
+  /* ---------------------------------------------------------------- */
+
+  private pstep = 0;
+  private ptl: gsap.core.Timeline | null = null;
+  private stageEl(i: number) {
+    return this.q(`[data-pstep="${i}"]`);
   }
+  private stageCount() {
+    return this.qa("[data-pstep]").length;
+  }
+  private setRail(i: number) {
+    this.qa("[data-prail-i]").forEach((li) => li.classList.toggle("is-on", Number(li.dataset.prailI) === i));
+    const hint = this.q("[data-phint]");
+    if (hint) hint.textContent = i < this.stageCount() - 1 ? "Scroll ↓ — next stage" : "↑ Back through the process";
+  }
+  /** Adds stage i's entrance to tl at `at`: the word rises, the copy and chips follow, the images open and the prompt types itself. */
+  private stageIn(tl: gsap.core.Timeline, i: number, at: number) {
+    const st = this.stageEl(i);
+    if (!st) return;
+    tl.fromTo(st, { autoAlpha: 1 }, { autoAlpha: 1, duration: 0.01 }, at);
+    tl.add(() => this.setRail(i), at);
+    tl.fromTo(st.querySelector("[data-pword]"), { yPercent: 100 }, { yPercent: 0, duration: 1.2, ease: OUT }, at);
+    tl.fromTo(this.qa("[data-line]", st), { yPercent: 110 }, { yPercent: 0, duration: 0.9, ease: OUT, stagger: 0.06 }, at + 0.1);
+    tl.fromTo(this.qa("[data-chip]", st), { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.5, stagger: 0.05 }, at + 0.3);
+    tl.fromTo(this.qa("[data-pimg]", st), { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.1, ease: EASE, stagger: 0.12 }, at + 0.15);
+    tl.fromTo(this.qa("[data-pimg] img", st), { scale: 1.2 }, { scale: 1, duration: 1.5, ease: EASE, stagger: 0.12 }, at + 0.15);
+    const pre = st.querySelector("[data-prompt]") as HTMLElement;
+    const out = st.querySelector("[data-prompt-text]") as HTMLElement;
+    const full = pre.dataset.prompt ?? "";
+    const typed = { n: 0 };
+    tl.fromTo(typed, { n: 0 }, { n: full.length, duration: Math.min(2.2, full.length * 0.018), ease: "none", onUpdate: () => void (out.textContent = full.slice(0, Math.round(typed.n))) }, at + 0.45);
+  }
+  /** Puts the process at rest on stage i (others hidden), without animating. */
+  private restStage(i: number) {
+    this.ptl?.progress(1).kill();
+    this.ptl = null;
+    this.pstep = i;
+    this.qa("[data-pstep]").forEach((st, k) => {
+      gsap.set(st, { autoAlpha: k === i ? 1 : 0 });
+      if (k !== i) return;
+      gsap.set(st.querySelector("[data-pword]"), { yPercent: 0 });
+      gsap.set(this.qa("[data-line]", st), { yPercent: 0 });
+      gsap.set(this.qa("[data-chip]", st), { autoAlpha: 1, y: 0 });
+      gsap.set(this.qa("[data-pimg]", st), { clipPath: "inset(0% 0% 0% 0%)" });
+      gsap.set(this.qa("[data-pimg] img", st), { scale: 1 });
+      const pre = st.querySelector("[data-prompt]") as HTMLElement;
+      (st.querySelector("[data-prompt-text]") as HTMLElement).textContent = pre.dataset.prompt ?? "";
+    });
+    this.setRail(i);
+  }
+  /** One scroll, one stage. Returns false when there is no stage that way. */
+  private processStep(dir: 1 | -1) {
+    const to = this.pstep + dir;
+    if (to < 0 || to >= this.stageCount()) return false;
+    if (this.busy) return true;
+    this.busy = true;
+    this.ptl?.progress(1).kill(); // finish the previous stage's typing at once
+    const from = this.stageEl(this.pstep);
+    this.pstep = to;
+    const tl = gsap.timeline({ defaults: { ease: EASE } });
+    this.ptl = tl;
+    if (this.reduced) tl.timeScale(5);
+    // Input opens again once the new stage stands; its prompt keeps typing.
+    tl.add(() => {
+      this.busy = false;
+      this.navEnd = performance.now();
+    }, 1.3);
+    tl.to(from.querySelector("[data-pword]"), { yPercent: -100 * dir, duration: 0.7, ease: IN }, 0);
+    tl.to(this.qa("[data-line]", from), { yPercent: -110 * dir, duration: 0.5, ease: IN, stagger: 0.02 }, 0);
+    tl.to(this.qa("[data-pimg]", from), { clipPath: dir > 0 ? "inset(0% 0% 100% 0%)" : "inset(100% 0% 0% 0%)", duration: 0.7, ease: IN, stagger: 0.06 }, 0);
+    tl.to(this.qa("[data-chip], [data-prompt]", from), { autoAlpha: 0, duration: 0.4 }, 0);
+    tl.set(from, { autoAlpha: 0 }, 0.75);
+    tl.set(this.qa("[data-prompt]", from), { autoAlpha: 1 }, 0.76);
+    this.stageIn(tl, to, 0.7);
+    return true;
+  }
+
 
   /** Lights the current scene in the header menu (01 belongs to the logotype, 00 to "Intro"). */
   private setNav(i: number) {

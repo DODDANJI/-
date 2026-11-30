@@ -816,3 +816,56 @@ html.has-cursor * {
   object-fit: cover;
   opacity: 0.82;
 }
+
+/* Process, one stage per screen */
+.process-word {
+  font-size: 21.5vw;
+  line-height: 0.74;
+  letter-spacing: -0.065em;
+  font-weight: 500;
+  color: var(--color-ink);
+  white-space: nowrap;
+  translate: -0.04em 0.06em;
+}
+.process-count {
+  font-size: clamp(56px, 6.2vw, 92px);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+.process-prompt {
+  position: relative;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.65;
+  letter-spacing: 0.02em;
+  white-space: pre-wrap;
+  max-width: 30rem;
+  min-height: 7.5em;
+  padding: 12px 14px;
+  border: 1px solid var(--color-line);
+  background: rgba(255, 255, 255, 0.86);
+}
+.process-caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.05em;
+  margin-left: 1px;
+  vertical-align: -0.15em;
+  background: var(--color-ink);
+  animation: caret 1s steps(1) infinite;
+}
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+.process-rail-item {
+  color: var(--color-mute);
+  transition: color 0.4s ease;
+}
+.process-rail-item.is-on {
+  color: var(--color-ink);
+}
+.process-rail-item.is-on::after {
+  content: " —";
+}
