@@ -869,3 +869,22 @@ html.has-cursor * {
 .process-rail-item.is-on::after {
   content: " —";
 }
+
+/* Designer profile */
+.designer-name {
+  font-size: 15.6vw;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  font-weight: 500;
+  white-space: nowrap;
+  translate: -0.03em 0.04em;
+}
+.designer-ko {
+  font-family: var(--font-ko);
+  font-size: 0.16em;
+  letter-spacing: -0.02em;
+  font-weight: 400;
+  margin-left: 0.35em;
+  vertical-align: 0.15em;
+  color: var(--color-mute);
+}

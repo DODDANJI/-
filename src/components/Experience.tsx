@@ -81,6 +81,15 @@ const PROCESS = [
   },
 ];
 
+/** Designer profile: contact rows. */
+const DESIGNER_LINKS = [
+  { k: "Name", v: "Kim Doyeon / 김도연" },
+  { k: "Email", v: "feelhsdy@naver.com", href: "mailto:feelhsdy@naver.com" },
+  { k: "Instagram", v: "@doyeon2022", href: "https://www.instagram.com/doyeon2022/" },
+  { k: "Project", v: "VESPER — Futuristic Eyewear" },
+  { k: "Exhibition", v: "AGORA 2026" },
+];
+
 /** Header clocks: the desert and the neon city. */
 const CLOCKS = [
   { city: "Seoul", coord: "37.56°N 126.97°E", tz: "Asia/Seoul", label: "KST" },
@@ -88,7 +97,7 @@ const CLOCKS = [
 ];
 
 /** Scenes listed in the header (01, the logotype, is the VESPER mark on the left). */
-const NAV = [0, 2, 3, 4, 5, 6, 7];
+const NAV = [0, 2, 3, 4, 5, 6, 7, 8];
 
 /** Each closed contour of the logotype (all commands are absolute, so splitting at M is exact). */
 const WEAVE_CONTOURS = LOGO_PATHS.flatMap((d) => d.split(/(?=M)/));
@@ -692,6 +701,61 @@ export default function Experience() {
         </ol>
         <div className="absolute right-[var(--m)] bottom-[var(--m)] t-idx z-[2] text-right">
           <span data-phint>Scroll ↓ — next stage</span>
+        </div>
+      </section>
+
+      {/* ============================================================ */}
+      {/* 08 — DESIGNER                                                 */}
+      {/* ============================================================ */}
+      <section data-scene="8" className="scene overflow-hidden" aria-label="Designer">
+        <div className="absolute inset-0 grid12 content-start gap-y-8 pt-[calc(var(--hh)+20px)]">
+          <div className="col-span-12 flex justify-between t-idx">
+            <L>N°006 / Designer</L>
+            <L className="text-mute">VESPER — AGORA 2026</L>
+          </div>
+
+          <div className="col-span-12 md:col-span-5 mt-[4svh]">
+            <h3 className="t-h2">
+              <L>Industrial Design,</L>
+              <L>Konkuk University GLOCAL Campus</L>
+            </h3>
+            <p className="t-body mt-6 max-w-[26rem]">
+              <L>
+                An industrial designer working between the hand and the machine. I sketch forms, then build their images, films and sites with AI as a studio partner — from prompt to page.
+              </L>
+            </p>
+          </div>
+
+          <ul className="col-span-12 md:col-start-8 md:col-span-5 mt-[4svh] t-idx">
+            {DESIGNER_LINKS.map((l) => (
+              <li key={l.k} className="relative py-3.5 flex justify-between gap-6">
+                <span data-drow className="absolute left-0 right-0 top-0 h-px bg-line origin-left" aria-hidden="true" />
+                <L className="text-mute">{l.k}</L>
+                <L i>
+                  {l.href ? (
+                    <a href={l.href} target={l.href.startsWith("http") ? "_blank" : undefined} rel="noreferrer" className="u-link">
+                      {l.v}
+                    </a>
+                  ) : (
+                    <span>{l.v}</span>
+                  )}
+                </L>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* The name, set huge along the bottom edge. */}
+        <div className="absolute left-[var(--m)] right-[var(--m)] bottom-[calc(var(--m)+34px)] overflow-hidden pointer-events-none" aria-hidden="true">
+          <span data-dname className="designer-name block">
+            Kim Doyeon<span className="designer-ko">김도연</span>
+          </span>
+        </div>
+        <div className="absolute inset-x-0 bottom-0 px-[var(--m)] pb-[var(--m)] flex justify-between items-end t-idx">
+          <L>© 2026 Kim Doyeon — VESPER</L>
+          <button data-restart className="u-link">
+            <L i>Back to beginning ↺</L>
+          </button>
         </div>
       </section>
 

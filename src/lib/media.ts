@@ -130,6 +130,7 @@ export const SCENES = [
   { name: "Archive", note: "Form, detail and visual identity", preview: "v07" },
   { name: "Outro", note: "Beyond the way we see", preview: "v28" },
   { name: "Process", note: "From prompt to page", preview: "v07" },
+  { name: "Designer", note: "Kim Doyeon", preview: "v28" },
 ];
 
 /* ------------------------------------------------------------------ */

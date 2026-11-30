@@ -26,7 +26,8 @@ const EASE = "vesper";
 const OUT = "expo.out";
 const IN = "power3.in";
 const BASE = 1000;
-const LAST = 7;
+const LAST = 8;
+const S_PROCESS = 7;
 const S_OUTRO = 6;
 const INK = "#191919";
 const S_POST = 3;
@@ -481,7 +482,7 @@ export class Director {
          stages of the process and each stage appears as the line reaches it. */
       /* 06 → 07 : the logotype docks in the header and the first stage of the process rises in. */
       case S_OUTRO: {
-        const sec = this.sceneEl(LAST);
+        const sec = this.sceneEl(S_PROCESS);
         show(sec, 0.15);
         linesOut(this.lines(S_OUTRO), 0, 0.03, 0.55);
         tl.fromTo(logo, this.gs(this.logoOutro()), { ...this.gs(header), duration: 1.2 }, 0);
@@ -489,6 +490,21 @@ export class Director {
         tl.fromTo(this.q("[data-header]"), { color: "#ffffff" }, { color: INK, duration: 0.6 }, 0.2);
         this.stageIn(tl, 0, 0.4);
         show(this.sceneEl(S_OUTRO), 1.0, false);
+        break;
+      }
+
+      /* 07 → 08 : the process steps aside; the designer's name rises along the bottom edge. */
+      case S_PROCESS: {
+        const proc = this.sceneEl(S_PROCESS);
+        const des = this.sceneEl(LAST);
+        show(des, 0);
+        tl.fromTo(proc, { yPercent: 0 }, { yPercent: -18, duration: 1.1, ease: IN }, 0);
+        tl.fromTo(proc, { opacity: 1 }, { opacity: 0, duration: 0.6, ease: "power1.in" }, 0.35);
+        tl.fromTo(des.querySelector("[data-dname]"), { yPercent: 100 }, { yPercent: 0, duration: 1.3, ease: OUT }, 0.55);
+        linesIn(this.lines(LAST), 0.7, 0.05);
+        tl.fromTo(this.qa("[data-drow]", des), { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: EASE, stagger: 0.07 }, 0.75);
+        show(proc, 1.2, false);
+        tl.fromTo(proc, { yPercent: 0, opacity: 1 }, { yPercent: 0, opacity: 1, duration: 0.01, immediateRender: false }, 1.21);
         break;
       }
     }
@@ -617,7 +633,7 @@ export class Director {
     const tl = i === 0 ? this.build(0).progress(0) : this.build(prev).progress(1);
     tl.kill();
     if (i > 0) this.settleVisibility(i);
-    if (i === LAST) this.restStage(this.pstep);
+    if (i === S_PROCESS) this.restStage(this.pstep);
   }
 
   /* ---------------------------------------------------------------- */
@@ -696,7 +712,9 @@ export class Director {
     // About's background film runs whenever About is on screen, including its transitions.
     if (Math.max(from, to) >= 1 && Math.min(from, to) <= 2) void this.q<HTMLVideoElement>("[data-about-video]")?.play().catch(() => {});
     if (from === S_OUTRO || to === S_OUTRO) void this.q<HTMLVideoElement>("[data-outro-video]")?.play().catch(() => {});
-    if (from === LAST || to === LAST) this.restStage(0); // the process is entered and left at its first stage
+    // The process is entered at its first stage (and left at it, back towards the Outro).
+    if (to === S_PROCESS && from < S_PROCESS) this.restStage(0);
+    if (from === S_PROCESS && to < S_PROCESS) this.restStage(0);
     // Each campaign is entered/left at the reel end that faces the neighbouring scene:
     // About ↔ start of Post-Apocalypse, Post end ↔ Cyber start, Cyber end ↔ Archive.
     if (pair === 2) this.setTrack(S_POST, 0);
@@ -804,11 +822,11 @@ export class Director {
   }
 
   private next() {
-    if (this.scene === LAST) return void this.processStep(1);
+    if (this.scene === S_PROCESS && this.processStep(1)) return;
     this.goTo(this.scene + 1);
   }
   private prev() {
-    if (this.scene === LAST && this.processStep(-1)) return;
+    if (this.scene === S_PROCESS && this.processStep(-1)) return;
     this.goTo(this.scene - 1);
   }
 
@@ -1479,7 +1497,7 @@ export class Director {
 
     this.listen(w, "keydown", (e: KeyboardEvent) => this.onKey(e));
 
-    this.on("[data-restart]", () => this.goTo(0));
+    this.qa("[data-restart]").forEach((b) => this.listen(b, "click", () => this.goTo(0)));
     this.on("[data-home]", () => this.goTo(2));
     this.qa("[data-goto-scene]").forEach((b) => this.listen(b, "click", () => this.goTo(Number(b.dataset.gotoScene))));
     this.qa("[data-nav-goto]").forEach((b) => this.listen(b, "click", () => this.goTo(Number(b.dataset.navGoto))));
@@ -1587,7 +1605,7 @@ export class Director {
       this.prev();
     } else if (k === "Home") this.goTo(0);
     else if (k === "End") this.goTo(LAST);
-    else if (/^[0-6]$/.test(k)) this.goTo(Number(k));
+    else if (/^[0-8]$/.test(k)) this.goTo(Number(k));
     else if (k === "Enter" && this.scene === 0 && !onButton) this.goTo(2);
   }
 
