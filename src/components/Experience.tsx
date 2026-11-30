@@ -29,6 +29,7 @@ const PROCESS = [
     word: "BRIEF",
     prompt: "brief.md\n› one silver frame / two worlds\n› desert at dusk — city at night\n› AGORA 2026, VESPER",
     stage: "Concept",
+    koText: "하나의 실버 프레임, 두 개의 세계. 브리프와 무드보드로 사막과 네온 도시의 방향을 정했다.",
     ko: "기획",
     tools: ["Brief", "Moodboard"],
     imgs: [src("v13", "md"), src("v26", "md")],
@@ -40,6 +41,7 @@ const PROCESS = [
     word: "PROMPT",
     prompt: "prompt ›\nfuturistic eyewear, one polished silver wire, infinity hinge, amber-to-clear gradient lens, model in desert wind, golden hour, editorial, 85mm --ar 4:5 --style raw",
     stage: "Image",
+    koText: "제품 렌더와 모델 컷을 생성하고 다듬어, 두 세계 어디에서도 프레임의 형태가 흐트러지지 않게 했다.",
     ko: "이미지",
     tools: ["ChatGPT Image", "Krea"],
     imgs: [src("v07", "md"), src("v18", "md")],
@@ -51,6 +53,7 @@ const PROCESS = [
     word: "MOTION",
     prompt: "seedance › image to video\n› 12 s · 24 fps · slow push-in\n› hair in the wind, a flare crosses the lens\n› then the city: neon, rain, a turn of the head",
     stage: "Film",
+    koText: "스틸 이미지에 움직임을 더해 오프닝 필름과 사이버펑크 트레일러를 만들었다.",
     ko: "영상",
     tools: ["Seedance"],
     imgs: [FILM_KEYS[5], FILM_KEYS[18]],
@@ -62,6 +65,7 @@ const PROCESS = [
     word: "LAYOUT",
     prompt: "figma › frames 02 – 07\n› 1440 × 900 · grid 12 · margin 40\n› Inter / IBM Plex Mono\n› VSP/26 — every scene as a frame",
     stage: "Design",
+    koText: "로고타입과 타이포그래피, 레이아웃, 그리고 모든 장면을 프레임으로 구성했다.",
     ko: "디자인",
     tools: ["Figma"],
     imgs: ["/process/design.jpg"],
@@ -73,6 +77,7 @@ const PROCESS = [
     word: "CODE",
     prompt: "claude ›\nmake the archive an endless canvas, no overlaps;\nthe grid scrolls with an end;\nopen each lens as it scrolls in.",
     stage: "Web",
+    koText: "Claude와 함께 장면과 전환, 아카이브 캔버스를 갖춘 인터랙티브 사이트로 구현하고 다시 피그마에 동기화했다.",
     ko: "웹",
     tools: ["Claude Code", "Next.js", "GSAP"],
     imgs: ["/process/web.jpg"],
@@ -712,6 +717,9 @@ export default function Experience() {
               </div>
               <p className="col-span-12 md:col-start-9 md:col-span-4 t-body text-mute md:mt-12">
                 <L>How VESPER was made: five stages, from a brief to a working site, with AI at every step. Scroll down the line.</L>
+                <L className="process-ko mt-3">
+                  <span lang="ko">VESPER가 만들어진 과정. 브리프에서 실제로 작동하는 사이트까지, 모든 단계에 AI가 함께한 다섯 단계. 선을 따라 스크롤해 보세요.</span>
+                </L>
               </p>
             </div>
 
@@ -745,6 +753,9 @@ export default function Experience() {
                       </div>
                       <p className="t-body mt-4 max-w-[24rem]">
                         <L>{p.text}</L>
+                      </p>
+                      <p lang="ko" className="process-ko mt-2 max-w-[24rem]">
+                        <L>{p.koText}</L>
                       </p>
                       <pre data-prompt={p.prompt} className="process-prompt mt-[3svh]">
                         <span data-prompt-text />
@@ -927,7 +938,7 @@ export default function Experience() {
 
       {/* Cursor: a lens that opens up over images (fine pointers only). */}
       <div data-cursor className="cursor" aria-hidden="true">
-        <svg viewBox="0 0 40 20" className="cursor-lens">
+        <svg viewBox="0 0 40 20" preserveAspectRatio="none" className="cursor-lens">
           <path d="M1 10Q20 -1.5 39 10Q20 21.5 1 10Z" />
         </svg>
         <span className="cursor-label">View</span>

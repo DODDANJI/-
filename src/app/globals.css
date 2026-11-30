@@ -556,8 +556,8 @@ button {
 }
 /* Over the film: a white lens with dark type, readable on any frame. */
 .cursor.is-view.is-wide .cursor-lens {
-  width: 156px;
-  height: 62px;
+  width: 236px;
+  height: 66px;
   fill: rgba(255, 255, 255, 0.92);
   stroke: transparent;
 }
@@ -923,4 +923,13 @@ html.has-cursor * {
   writing-mode: vertical-rl;
   transform: rotate(180deg);
   white-space: nowrap;
+}
+/* Process: the Korean line under each English note, set lighter. */
+.process-ko {
+  font-family: var(--font-ko);
+  font-size: 0.86em;
+  line-height: 1.7;
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+  color: color-mix(in srgb, var(--color-ink) 45%, transparent);
 }

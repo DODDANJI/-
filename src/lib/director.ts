@@ -892,7 +892,8 @@ export class Director {
       el.toggleAttribute("inert", !on);
       el.setAttribute("aria-hidden", on ? "false" : "true");
     }
-    this.q("[data-header]").toggleAttribute("inert", active < 2);
+    // Over the film the header is hidden until the pointer brings it up, and then it must work.
+    this.q("[data-header]").toggleAttribute("inert", active === 1);
     this.q("[data-live]").textContent = `Scene ${String(active).padStart(2, "0")}: ${SCENES[active].name}`;
   }
 
@@ -1407,7 +1408,7 @@ export class Director {
       // Over the opening film: say that a scroll skips it. In a detail view, empty space closes it.
       const skip = this.scene === 0 && !this.busy && !t?.closest("[data-header]");
       const close = (this.lb.open || this.focus.open) && !!t?.closest("[data-lb], [data-focus]") && !this.onDetailContent(t);
-      const label = this.drag.on ? pan : skip ? "Scroll to skip" : close ? "Close" : seek ? "Play" : view ? "View" : canvas ? pan : "";
+      const label = this.drag.on ? pan : skip ? "Scroll or click to skip" : close ? "Close" : seek ? "Play" : view ? "View" : canvas ? pan : "";
       if (c.dataset.label !== label) {
         c.dataset.label = label;
         (c.querySelector(".cursor-label") as HTMLElement).textContent = label;
@@ -1782,6 +1783,10 @@ export class Director {
       this.qa("[data-cframe]", this.sceneEl(i)).forEach((f) => this.listen(f, "click", () => this.openLightbox(i, f))),
     );
     this.on("[data-lb-close]", () => this.closeLightbox());
+    // A click on the opening film skips it, like a scroll.
+    this.listen(this.sceneEl(0), "click", () => {
+      if (this.scene === 0 && !this.busy) this.goTo(2);
+    });
     // A click on empty space closes the detail views as well as the Close button.
     this.listen(this.q("[data-lb]"), "click", (e: MouseEvent) => {
       if (this.lb.open && !this.busy && !this.onDetailContent(e.target)) this.closeLightbox();
