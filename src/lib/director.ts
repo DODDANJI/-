@@ -43,7 +43,7 @@ const S_ARCHIVE = 7;
 const S_C3 = 6;
 const S_BRAND = 3;
 /** Scenes set on black (besides the film, About and the Outro), for the jump veil. */
-const DARK_SCENES: number[] = [S_BRAND];
+const DARK_SCENES: number[] = [];
 
 type Rect = { l: number; t: number; w: number; h: number };
 type XYS = { x: number; y: number; s: number };
@@ -426,7 +426,10 @@ export class Director {
         linesOut(this.lines(2), 0, 0.02, 0.5);
         tl.fromTo(this.q("[data-about-band]"), { yPercent: 0 }, { yPercent: 100, duration: 0.6, ease: IN }, 0);
         tl.fromTo(brand.querySelector("[data-brand-bg]"), { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power2.inOut" }, 0.2);
-        tl.fromTo(brand.querySelector("[data-brand-eye]"), { scaleY: 0.02, opacity: 0 }, { scaleY: 1, opacity: 1, duration: 1.0, ease: EASE }, 0.45);
+        // The film gives way to ivory paper: logotype and header turn to ink.
+        tl.fromTo(this.q("[data-logo-light]"), { opacity: 1 }, { opacity: 0, duration: 0.7, ease: "power2.inOut" }, 0.25);
+        tl.fromTo(this.q("[data-header]"), { color: "#ffffff" }, { color: INK, duration: 0.6 }, 0.3);
+        tl.fromTo(brand.querySelector("[data-brand-eye]"), { scaleY: 0.02, opacity: 0, transformOrigin: "50% 50%" }, { scaleY: 1, opacity: 1, duration: 1.1, ease: EASE }, 0.55);
         linesIn(this.qa("[data-line]", hero), 0.6, 0.06);
         show(this.sceneEl(2), 1.1, false);
         break;
@@ -437,8 +440,6 @@ export class Director {
         const frames = this.frames(S_POST);
         const brand = this.sceneEl(S_BRAND);
         tl.fromTo(logo, this.gs(header), { ...this.gs(header), duration: 0.01 }, 0);
-        tl.fromTo(this.q("[data-logo-light]"), { opacity: 1 }, { opacity: 0, duration: 0.8, ease: "power2.inOut" }, 0.1);
-        tl.fromTo(this.q("[data-header]"), { color: "#ffffff" }, { color: INK, duration: 0.7 }, 0.15);
         show(this.sceneEl(S_POST), 0);
         tl.fromTo(this.track(S_BRAND), { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.45, ease: "power1.in" }, 0);
         tl.fromTo(brand.querySelector("[data-brand-bg]"), { opacity: 1 }, { opacity: 0, duration: 0.7, ease: "power2.inOut" }, 0.15);
@@ -1780,6 +1781,9 @@ export class Director {
   private brandTick = () => {
     if (this.scene !== S_BRAND) return;
     const H = this.m.H;
+    const max = this.trackMax(S_BRAND);
+    const y = -(gsap.getProperty(this.track(S_BRAND), "y") as number) || 0;
+    this.sceneEl(S_BRAND).style.setProperty("--bscroll", max ? (y / max).toFixed(4) : "0");
     for (const el of this.qa("[data-breveal][data-wait]", this.sceneEl(S_BRAND))) {
       const r = el.getBoundingClientRect();
       if (r.top > H * 0.9) continue;

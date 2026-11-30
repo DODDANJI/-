@@ -415,9 +415,14 @@ export default function Experience() {
       {/* ============================================================ */}
       {/* 03 — BRAND: the name and what it stands for                     */}
       {/* ============================================================ */}
-      <section data-scene="3" className="scene text-white" aria-label="Brand">
-        {/* Dusk on black: the hour the name comes from. */}
-        <div data-brand-bg className="absolute inset-0 bg-black brand-dusk" aria-hidden="true" />
+      <section data-scene="3" className="scene" aria-label="Brand">
+        {/* Ivory paper for the brand book. */}
+        <div data-brand-bg className="absolute inset-0 brand-ivory overflow-hidden" aria-hidden="true">
+          {/* The dusk gradient as form: soft lens-shaped light drifting behind the pages. */}
+          <span className="b-orb b-orb-1" />
+          <span className="b-orb b-orb-2" />
+          <span className="b-orb b-orb-3" />
+        </div>
         {/* The brand book scrolls beneath the header line. */}
         <div className="absolute inset-0 overflow-hidden [clip-path:inset(var(--hh)_0_0_0)]">
           <div data-track className="absolute left-0 top-0 w-full will-change-transform">
@@ -966,7 +971,20 @@ export default function Experience() {
       {/* Cursor: a lens that opens up over images (fine pointers only). */}
       <div data-cursor className="cursor" aria-hidden="true">
         <svg viewBox="0 0 40 20" preserveAspectRatio="none" className="cursor-lens">
-          <path d="M1 10Q20 -1.5 39 10Q20 21.5 1 10Z" />
+          <defs>
+            {/* Glass: a dark inner shadow along the rim. */}
+            <filter id="cursor-inner" x="-20%" y="-40%" width="140%" height="180%">
+              <feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="blur" />
+              <feComposite in="SourceAlpha" in2="blur" operator="arithmetic" k2="1" k3="-1" result="rim" />
+              <feFlood floodColor="#000" floodOpacity="0.55" />
+              <feComposite in2="rim" operator="in" result="shade" />
+              <feMerge>
+                <feMergeNode in="SourceGraphic" />
+                <feMergeNode in="shade" />
+              </feMerge>
+            </filter>
+          </defs>
+          <path d="M1 10Q20 -1.5 39 10Q20 21.5 1 10Z" filter="url(#cursor-inner)" />
         </svg>
         <span className="cursor-label">View</span>
       </div>
@@ -976,27 +994,8 @@ export default function Experience() {
       {/* ============================================================ */}
       <header data-header className="absolute inset-x-0 top-0 h-[var(--hh)] z-[50] px-[var(--m)] flex justify-between gap-6 items-center invisible">
         <button data-home className="h-full w-[120px] max-md:w-[96px] shrink-0" aria-label="VESPER — back to the start" />
-        {/* Two cities, two worlds: live local time, like a studio header. */}
-        <div className="header-meta flex gap-8 mr-auto ml-[4vw]" aria-hidden="true">
-          {CLOCKS.map((c) => (
-            <span key={c.tz} className="block">
-              {c.city}
-              <br />
-              <span data-clock={c.tz}>00:00:00</span> {c.label}
-            </span>
-          ))}
-        </div>
-        {/* Sound of the opening film (browsers start it muted until the first gesture). */}
-        <button data-sound className="sound-btn t-cap mr-6 shrink-0" aria-pressed="false">
-          <span className="sound-bars" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
-          <span data-sound-label>Sound off</span>
-        </button>
         {/* Every scene is one click away; the current one is lit. */}
-        <nav data-nav className="flex gap-x-5 t-nav whitespace-nowrap" aria-label="Scenes">
+        <nav data-nav className="flex gap-x-7 t-nav whitespace-nowrap" aria-label="Scenes">
           {NAV.map((i) => (
             <button key={i} data-nav-goto={i} className="nav-item u-link">
               <span className="mask">
@@ -1005,6 +1004,24 @@ export default function Experience() {
             </button>
           ))}
         </nav>
+        {/* Bottom edge: two cities, two worlds (live local time) and the film's sound. */}
+        <div className="meta-strip absolute left-[var(--m)] right-[var(--m)] top-[calc(100svh-24px)] flex justify-between items-center t-cap pointer-events-none">
+          <div className="flex gap-6" aria-hidden="true">
+            {CLOCKS.map((c) => (
+              <span key={c.tz}>
+                {c.city} <span data-clock={c.tz}>00:00:00</span> {c.label}
+              </span>
+            ))}
+          </div>
+          <button data-sound className="sound-btn t-cap pointer-events-auto" aria-pressed="false">
+            <span className="sound-bars" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+            <span data-sound-label>Sound off</span>
+          </button>
+        </div>
       </header>
 
       {/* Shared-element carrier: an image flies between frames of two scenes. */}
