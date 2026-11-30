@@ -180,15 +180,15 @@ function Frame({ k, id, n, className, style, cap: showCap = true }: { k: string;
       <div data-cframe-inner className="absolute inset-0 overflow-hidden bg-tint">
         <img data-cimg src={src(id)} alt={MEDIA_BY_ID[id].title} className="absolute inset-0 w-full h-full object-cover" draggable={false} />
       </div>
-      {/* A single point marks the frame; its details live in the detail view. */}
-      <span className="deco" aria-hidden="true" data-n={n}>
-        <i className="deco-dot" />
+      {/* Text as point and line: one number at the corner (a point), one row underneath (a line). */}
+      <span className="deco" aria-hidden="true">
+        {n ? <span className="deco-pt">{String(n).padStart(2, "0")}</span> : null}
       </span>
-      {/* Under the photo: a hairline and a point (amber for a new frame), no words. */}
       {showCap && (
         <p className="spec-cap" aria-hidden="true">
-          <i className="spec-line" />
-          <i className={`spec-dot ${cap.isNew ? "is-new" : ""}`} />
+          <span className="spec-row">
+            {cap.code} — {MEDIA_BY_ID[id].title}
+          </span>
         </p>
       )}
     </div>
@@ -546,8 +546,9 @@ export default function Experience() {
                         <img src={src(id, "md")} alt="" loading="lazy" draggable={false} />
                       </span>
                       <span data-tile-cap className="spec-tile" aria-hidden="true">
-                        <i className="spec-line" />
-                        <i className={`spec-dot ${specCaption(id).isNew ? "is-new" : ""}`} />
+                        <span className="spec-row">
+                          {specCaption(id).code} — {m.title}
+                        </span>
                       </span>
                     </span>
                     </span>

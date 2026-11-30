@@ -1901,45 +1901,34 @@ html.has-cursor * {
   visibility: hidden;
 }
 
-/* Photos carry points and lines instead of words. */
+/* Text as point and line: a lone number on the photo, a single caption row beneath. */
 .deco::before,
-.deco::after,
-.deco > span {
+.deco::after {
   display: none !important;
 }
-.deco-dot {
+.deco > .deco-pt {
   position: absolute;
   left: 2px;
-  top: 2px;
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #fff;
+  top: 0;
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
 }
 .spec-cap,
 .spec-tile {
-  display: flex !important;
-  align-items: center;
-  gap: 6px;
-  height: 5px;
+  display: block !important;
+  white-space: nowrap;
+  overflow: hidden;
 }
 .spec-tile {
-  margin-top: 10px;
+  margin-top: 8px;
 }
-.spec-line {
+.spec-row {
   display: block;
-  width: 28px;
-  height: 1px;
-  background: var(--color-ink);
-  opacity: 0.55;
-}
-.spec-dot {
-  display: block;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--color-ink);
-}
-.spec-dot.is-new {
-  background: var(--amber);
+  overflow: hidden;
+  text-overflow: clip;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-ink);
 }
