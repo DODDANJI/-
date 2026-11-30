@@ -1772,14 +1772,39 @@ export class Director {
     if (!box) return;
     const W = box.clientWidth;
     const H = box.clientHeight;
-    const top = Math.round(Math.min(56, H * 0.06));
-    const room = H - top - 56;
-    const k = Math.min(W / 1440, room / 760);
+    // Every page is a 1440 × 900 Figma frame, fitted whole to the screen and centred.
+    const k = Math.min(W / 1440, H / 900);
     for (const page of this.brandPages()) {
       const fit = page.querySelector("[data-bfit]") as HTMLElement;
-      const h = fit.offsetHeight;
-      const kk = Math.min(k, room / h);
-      gsap.set(fit, { scale: kk, x: (W - 1440 * kk) / 2, y: top });
+      gsap.set(fit, { scale: k, x: (W - 1440 * k) / 2, y: (H - 900 * k) / 2 });
+    }
+  }
+  /** A page's own motion, played as it arrives (see BrandPage: spread, wander, draw). */
+  private animPage(tl: gsap.core.Timeline, i: number, at: number) {
+    const page = this.brandPages()[i];
+    if (!page || this.reduced) return;
+    for (const el of this.qa("[data-anim]", page)) {
+      const kind = el.dataset.anim;
+      if (kind === "spread") {
+        // Colour opens from the centre of the diagram outwards.
+        tl.fromTo(el, { clipPath: "circle(0px at 720px 312px)" }, { clipPath: "circle(760px at 720px 312px)", duration: 2.0, ease: "power2.inOut" }, at);
+      } else if (kind === "draw") {
+        // The sight lines run out from the observer to the worlds.
+        tl.fromTo(el, { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.6, ease: "power2.inOut" }, at);
+      } else if (kind === "wander") {
+        // VESPER drifts across the map, hesitating, and settles in its corner.
+        const path = [
+          { x: -470, y: 330 },
+          { x: -560, y: 80 },
+          { x: -170, y: 380 },
+          { x: -300, y: 150 },
+          { x: 40, y: 60 },
+          { x: 0, y: 0 },
+        ];
+        tl.set(el, { x: -470, y: 330, opacity: 0 }, at);
+        tl.to(el, { opacity: 1, duration: 0.4 }, at);
+        path.slice(1).forEach((p, k) => tl.to(el, { ...p, duration: k === path.length - 2 ? 0.9 : 0.55, ease: k === path.length - 2 ? "power3.out" : "sine.inOut" }, at + 0.2 + k * 0.55));
+      }
     }
   }
   private setBrandCount(i: number) {
@@ -1846,7 +1871,13 @@ export class Director {
     const tl = gsap.timeline({ defaults: { ease: EASE } });
     if (this.reduced) tl.timeScale(5);
     tl.add(() => this.setBrandCount(to), 0);
-    if (dir > 0) {
+    if ("bmorph" in from.dataset && "bmorph" in next.dataset) {
+      // Pages 7–9 share one layout: the sheet stays, only the pictures and words change.
+      gsap.set(from, { zIndex: 1 });
+      gsap.set(next, { zIndex: 2, autoAlpha: 0, yPercent: 0 });
+      tl.to(from, { autoAlpha: 0, duration: 0.45, ease: "power1.in" }, 0);
+      tl.to(next, { autoAlpha: 1, duration: 0.6, ease: "power1.out" }, 0.3);
+    } else if (dir > 0) {
       // Forward: the next sheet slides up over the current one, which stays where it is.
       gsap.set(from, { zIndex: 1 });
       gsap.set(next, { zIndex: 2, autoAlpha: 1, yPercent: 100 });
@@ -1860,6 +1891,7 @@ export class Director {
       tl.to(next, { yPercent: 0, duration: 1.0 }, 0);
     }
     if (to === 0) this.setBrandOpen(false);
+    this.animPage(tl, to, 0.45);
     tl.add(() => {
       gsap.set(from, { autoAlpha: 0, yPercent: 0, zIndex: 0 });
       gsap.set(next, { zIndex: 1 });

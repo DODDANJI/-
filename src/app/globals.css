@@ -1872,8 +1872,8 @@ html.has-cursor * {
 }
 .bp-close {
   position: absolute;
-  right: var(--m);
-  top: calc(var(--hh) + 20px);
+  right: calc(var(--m) - 9px);
+  bottom: calc(var(--m) + 34px);
   z-index: 3;
   width: 36px;
   height: 36px;

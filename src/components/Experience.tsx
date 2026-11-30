@@ -419,7 +419,7 @@ export default function Experience() {
         {/* Ivory paper for the brand book. */}
         <div data-brand-bg className="absolute inset-0 bg-white" aria-hidden="true" />
         {/* The brand book, one page at a time; a scroll turns the page. */}
-        <div data-bpages className="absolute inset-x-0 bottom-0 top-[var(--hh)] overflow-hidden">
+        <div data-bpages className="absolute inset-0 overflow-hidden">
           <BrandPage />
         </div>
         {/* The cover shows first; the pictogram opens the full brand book, page by page. */}

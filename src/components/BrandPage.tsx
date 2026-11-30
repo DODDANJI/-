@@ -1,747 +1,457 @@
 /* eslint-disable @next/next/no-img-element */
-import { TailPages } from "./BrandTail";
 /*
- * Brand (scene 03): the brand book exactly as laid out in the Figma frame "03 Brand"
- * (node 2848:810, 1440 × 15233). Positions are the frame's own, on an artboard scaled
- * to the viewport width (see .fb-stage / .fb-board). Assets live in public/brand.
- * Regenerated from Figma's design context; keep edits in Figma and re-export.
+ * Brand (scene 08): the brand book as the eleven 1440 × 900 frames of the Figma section
+ * "VESPER 웹 · Brand pages" (2867:810), one frame per page. Page 1 is the cover; the
+ * pictogram opens the rest. The director scales each frame to the screen and plays the
+ * page's own motion (data-anim) as it arrives:
+ *   spread — colour spreads from the centre of the diagram outwards (page 3)
+ *   wander — the VESPER marker drifts across the map before it settles (page 5)
+ *   draw   — the sight lines draw out from the observer to the worlds (page 6)
+ * Pages 7–9 (data-bmorph) share one layout, so only their images and words change.
  */
-const imgImage = "/brand/image.jpg";
-const imgImage1 = "/brand/image1.jpg";
-const imgDesignDnaImage = "/brand/design-dna-image.jpg";
-const imgDesignDnaImage1 = "/brand/design-dna-image1.jpg";
-const imgDesignDnaImage2 = "/brand/design-dna-image2.jpg";
-const imgDesignDnaImage3 = "/brand/design-dna-image3.jpg";
-const imgDesignDnaImage4 = "/brand/design-dna-image4.jpg";
-const imgCmfSwatch = "/brand/cmf-swatch.jpg";
-const imgCmfSwatch1 = "/brand/cmf-swatch1.jpg";
-const imgCmfSwatch2 = "/brand/cmf-swatch2.jpg";
-const imgSignatureGradient = "/brand/signature-gradient.jpg";
-const imgVesperLogotype = "/brand/vesper-logotype.png";
-const imgVesperLogotype1 = "/brand/vesper-logotype1.png";
-const imgImage192 = "/brand/image192.jpg";
-const imgImage194 = "/brand/image194.jpg";
-const imgImage197 = "/brand/image197.jpg";
-const imgImage198 = "/brand/image198.jpg";
-const imgImage195 = "/brand/image195.jpg";
-const imgImage196 = "/brand/image196.jpg";
-const imgEllipse18 = "/brand/ellipse18.svg";
-const imgEllipse19 = "/brand/ellipse19.svg";
-const imgEllipse20 = "/brand/ellipse20.svg";
-const imgGroup1437256450 = "/brand/group1437256450.svg";
-const imgEllipse7 = "/brand/ellipse7.svg";
-const imgEllipse9 = "/brand/ellipse9.svg";
-const imgEllipse10 = "/brand/ellipse10.svg";
-const imgEllipse8 = "/brand/ellipse8.svg";
-const imgIntersect = "/brand/intersect.svg";
-const imgVector222 = "/brand/vector222.svg";
-const imgVector223 = "/brand/vector223.svg";
-const imgVector224 = "/brand/vector224.svg";
-const imgVector234 = "/brand/vector234.svg";
-const imgEllipse11 = "/brand/ellipse11.svg";
-const imgEllipse15 = "/brand/ellipse15.svg";
-const imgGroup1437256451 = "/brand/group1437256451.svg";
-const imgGroup1437256459 = "/brand/group1437256459.svg";
-const imgVector240 = "/brand/vector240.svg";
-const imgStar1 = "/brand/star1.svg";
-const imgGroup1437256460 = "/brand/group1437256460.svg";
-const imgUnion = "/brand/union.svg";
-const imgEllipse25 = "/brand/ellipse25.svg";
-const imgEllipse23 = "/brand/ellipse23.svg";
-const imgEllipse24 = "/brand/ellipse24.svg";
-const imgEllipse26 = "/brand/ellipse26.svg";
-const imgEllipse27 = "/brand/ellipse27.svg";
 
-/** The Figma artboard "03 Brand" (1440 × 15233), drawn once per page and offset to that page's range. */
-function FigmaBoard({ y }: { y: number }) {
+const A = (f: string) => `/brand2/${f}`;
+
+function Frame({ children, morph = false }: { children: React.ReactNode; morph?: boolean }) {
   return (
-    <div className="fb-board bg-white" style={{ top: -y }} data-node-id="2848:810" data-name="03 Brand">
-      <div className="absolute h-[70px] left-[1198px] top-[4111px] w-[131px]" data-breveal data-node-id="2858:119">
-        <div className="absolute inset-[-34.29%_-18.32%]">
-          <img alt="" className="block max-w-none size-full" src={imgEllipse18} />
-        </div>
-      </div>
-      <div className="absolute h-[70px] left-[1198px] top-[4270px] w-[131px]" data-breveal data-node-id="2858:120">
-        <div className="absolute inset-[-34.29%_-18.32%]">
-          <img alt="" className="block max-w-none size-full" src={imgEllipse19} />
-        </div>
-      </div>
-      <div className="absolute h-[70px] left-[1198px] top-[4438px] w-[131px]" data-breveal data-node-id="2858:121">
-        <div className="absolute inset-[-34.29%_-18.32%]">
-          <img alt="" className="block max-w-none size-full" src={imgEllipse20} />
-        </div>
-      </div>
-      <div className="absolute h-[840px] left-[40px] top-[7284px] w-[672px]" data-breveal data-node-id="2848:832" data-name="Image">
-        <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={imgImage} />
-      </div>
-      <div className="absolute h-[840px] left-[728px] top-[7284px] w-[672px]" data-breveal data-node-id="2848:833" data-name="Image">
-        <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={imgImage1} />
-      </div>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[40px] not-italic text-[#8b8780] text-[10.5px] top-[112px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2849:810">
-        VESPER — BRAND BOOK
-      </p>
-      <p className="-translate-x-1/2 [word-break:break-word] absolute fb-mono h-[15.8px] leading-[15.8px] left-[721.05px] not-italic text-[#8b8780] text-[10.5px] text-center top-[112px] tracking-[1.3px] w-[444.7px]" data-breveal data-node-id="2849:811">
-        01. Brand Identity
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[40px] not-italic text-[#8b8780] text-[10.5px] top-[3748px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2858:98">
-        VESPER — BRAND BOOK
-      </p>
-      <p className="-translate-x-1/2 [word-break:break-word] absolute fb-mono h-[15.8px] leading-[15.8px] left-[721.05px] not-italic text-[#8b8780] text-[10.5px] text-center top-[3748px] tracking-[1.3px] w-[444.7px]" data-breveal data-node-id="2858:99">
-        01. Brand Identity
-      </p>
-      <p className="-translate-x-1/2 [word-break:break-word] absolute fb-mono h-[15.8px] leading-[15.8px] left-[721.05px] not-italic text-[#8b8780] text-[10.5px] text-center top-[786px] tracking-[1.3px] w-[444.7px]" data-breveal data-node-id="2855:28">
-        02. Brand Naming
-      </p>
-      <p className="[word-break:break-word] absolute fb-light leading-[1.5] left-[calc(50%-182px)] not-italic text-[#191919] text-[33.605px] top-[583px] tracking-[0.3913px] whitespace-nowrap" data-breveal data-node-id="2849:813">
-        Beyond the way we see.
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal leading-[1.5] left-[507px] text-[#191919] text-[28.108px] top-[547px] tracking-[-0.5795px] whitespace-nowrap" data-breveal data-node-id="2849:815">
-        우리가 세계를 바라보는 방식, 그 너머.
-      </p>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[57.114px] left-[calc(50%-264px)] not-italic text-[#191919] text-[69.25px] top-[1058px] tracking-[-1.9831px] whitespace-nowrap" data-breveal data-node-id="2849:837">
-        The Evening Star
-      </p>
-      <div className="-translate-x-1/2 [word-break:break-word] absolute fb-ko font-normal leading-[0] left-[calc(50%+1px)] text-[#4a4744] text-[14.7px] text-center top-[1161px] tracking-[-0.1px] w-[756px]" data-breveal data-node-id="2849:840">
-        <p className="leading-[27.9px] mb-0">낮과 밤이 교차하는 황혼의 시간. 익숙한 세계가 서서히 낯선 모습으로 전환되는 순간을 의미한다.</p>
-        <p className="leading-[27.9px]">VESPER는 이러한 경계의 순간에서 영감을 받아 기존의 관습과 정형화된 아름다움을 벗어나 새로운 미적 가능성을 탐구한다.</p>
-      </div>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[43.2px] left-[40px] not-italic text-[#191919] text-[43.2px] top-[1707px] tracking-[-1.5px] whitespace-nowrap" data-breveal data-node-id="2849:842">
-        Between Worlds
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal leading-[19.5px] left-[40px] text-[#8b8780] text-[13px] top-[1758.2px] tracking-[-0.1px] whitespace-nowrap" data-breveal data-node-id="2849:843">
-        세계와 세계의 경계
-      </p>
-      <div className="[word-break:break-word] absolute fb-ko font-normal h-[82px] leading-[0] left-[613px] text-[#4a4744] text-[14.7px] top-[1707px] tracking-[-0.1px] w-[743px]" data-breveal data-node-id="2855:36">
-        <p className="leading-[27.9px] mb-0">아이웨어는 인간의 시선과 외부 세계 사이에 존재하는 오브제다.</p>
-        <p className="leading-[27.9px] mb-0">VESPER는 아이웨어를 단순한 패션 액세서리가 아닌, 세계를 바라보는 방식을 변화시키는 매개체로 해석한다.</p>
-        <p className="leading-[27.9px]">현실과 비현실, 자연과 인공, 현재와 미래. 서로 다른 영역의 경계를 탐구하고 그 사이에서 새로운 조형적 아름다움을 발견한다.</p>
-      </div>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[43.2px] left-[40px] not-italic text-[#191919] text-[43.2px] top-[2421px] tracking-[-1.5px] whitespace-nowrap" data-breveal data-node-id="2849:846">
-        Core Values
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal leading-[19.5px] left-[40px] text-[#8b8780] text-[13px] top-[2472.2px] tracking-[-0.1px] whitespace-nowrap" data-breveal data-node-id="2849:847">
-        태도 · 원리 · 방향
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[16.5px] left-[40px] not-italic text-[#8b8780] text-[11px] top-[2551px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2849:848">
-        i
-      </p>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[33.3px] left-[40px] not-italic text-[#191919] text-[31.7px] top-[2593.5px] tracking-[-1px] whitespace-nowrap" data-breveal data-node-id="2849:849">
-        Perception
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal leading-[19.5px] left-[40px] text-[#8b8780] text-[13px] top-[2634.8px] tracking-[-0.1px] whitespace-nowrap" data-breveal data-node-id="2849:850">
-        인식과 시선
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal leading-[27.9px] left-[40px] text-[#4a4744] text-[14.7px] top-[2673.9px] tracking-[-0.1px] whitespace-nowrap" data-breveal data-node-id="2849:851">
-        익숙한 대상을 낯선 시선으로 바라보는 태도.
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[16.5px] left-[498.7px] not-italic text-[#8b8780] text-[11px] top-[2551px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2849:852">
-        ii
-      </p>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[33.3px] left-[498.7px] not-italic text-[#191919] text-[31.7px] top-[2593.5px] tracking-[-1px] whitespace-nowrap" data-breveal data-node-id="2849:853">
-        Duality
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal leading-[19.5px] left-[498.7px] text-[#8b8780] text-[13px] top-[2634.8px] tracking-[-0.1px] whitespace-nowrap" data-breveal data-node-id="2849:854">
-        상반된 감각의 공존
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal leading-[27.9px] left-[498.7px] text-[#4a4744] text-[14.7px] top-[2674.3px] tracking-[-0.1px] whitespace-nowrap" data-breveal data-node-id="2849:855">
-        상반된 형태와 감각의 공존에서 발견하는 아름다움.
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[16.5px] left-[957.3px] not-italic text-[#8b8780] text-[11px] top-[2551px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2849:856">
-        iii
-      </p>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[33.3px] left-[957.3px] not-italic text-[#191919] text-[31.7px] top-[2593.5px] tracking-[-1px] whitespace-nowrap" data-breveal data-node-id="2849:857">
-        Transcendence
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal leading-[19.5px] left-[957.3px] text-[#8b8780] text-[13px] top-[2634.8px] tracking-[-0.1px] whitespace-nowrap" data-breveal data-node-id="2849:858">
-        경계의 초월
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal leading-[27.9px] left-[957.3px] text-[#4a4744] text-[14.7px] top-[2674.3px] tracking-[-0.1px] whitespace-nowrap" data-breveal data-node-id="2850:810">
-        기존의 미적 기준과 시대적 경계를 넘어서는 조형적 실험.
-      </p>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[43.2px] left-[40px] not-italic text-[#191919] text-[43.2px] top-[2996px] tracking-[-1.5px] whitespace-nowrap" data-breveal data-node-id="2850:811">
-        Positioning
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal leading-[19.5px] left-[40px] text-[#8b8780] text-[13px] top-[3047.2px] tracking-[-0.1px] whitespace-nowrap" data-breveal data-node-id="2850:812">
-        세계관 기반의 실험적 패션 아이웨어
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal h-[65.128px] leading-[33.649px] left-[40px] text-[#4a4744] text-[17.729px] top-[3103.44px] tracking-[-0.1206px] w-[556px]" data-breveal data-node-id="2850:813">
-        기능과 외형을 넘어 아이웨어에 독자적인 서사와 감각을 부여하며, 세계관을 기반으로 새로운 미적 가능성을 탐구하는 실험적 아이웨어 브랜드를 지향한다.
-      </p>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[120.3px] left-[40px] not-italic text-[#191919] text-[121px] top-[3852px] tracking-[-6px] w-[1276px]" data-breveal data-node-id="2850:816">
-        The world is not fixed.
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal leading-[54.251px] left-[40px] text-[#191919] text-[33.841px] top-[4043px] tracking-[-0.6978px] whitespace-nowrap" data-breveal data-node-id="2850:817">
-        세계는 하나의 모습으로 고정되어 있지 않다.
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal h-[82px] leading-[27.9px] left-[40px] text-[#4a4744] text-[14.7px] text-justify top-[4119px] tracking-[-0.1px] w-[592px]" data-breveal data-node-id="2850:820">
-        VESPER는 세계를 하나의 고정된 형태로 바라보지 않는다. 같은 대상도 빛과 환경, 시대적 맥락, 바라보는 시선에 따라 새로운 형태와 의미를 갖는다. VESPER는 이러한 인식의 변화에 주목하며, 하나의 오브제가 서로 다른 세계 속에서 어떻게 재해석될 수 있는지를 제품과 캠페인을 통해 탐구한다.
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono font-normal leading-[15.8px] left-[532px] text-[#8b8780] text-[10.5px] top-[4361px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2858:122">
-        세계를 바라보는 인간
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono font-normal leading-[15.8px] left-[782px] text-[#8b8780] text-[10.5px] top-[4492px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2858:123">
-        시선을 잇는 아이웨어
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[786px] not-italic text-[#8b8780] text-[10.5px] top-[4476px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2858:128">
-        vesper eyewear
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono font-normal leading-[15.8px] left-[1206px] text-[#8b8780] text-[10.5px] top-[4548px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2858:124">
-        다양하게 인식되는 세계
-      </p>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[43.2px] left-[40px] not-italic text-[#191919] text-[43.2px] top-[6448px] tracking-[-1.5px] whitespace-nowrap" data-breveal data-node-id="2850:831">
-        Symbols
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal leading-[19.5px] left-[40px] text-[#8b8780] text-[13px] top-[6499.2px] tracking-[-0.1px] whitespace-nowrap" data-breveal data-node-id="2850:832">
-        세계관의 상징 체계
-      </p>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[19.9px] left-[127px] not-italic text-[#191919] text-[19px] top-[6830px] tracking-[-0.6px] whitespace-nowrap" data-breveal data-node-id="2850:833">
-        The Evening Star
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal leading-[19.5px] left-[131px] text-[#8b8780] text-[13px] top-[6857.9px] tracking-[-0.1px] whitespace-nowrap" data-breveal data-node-id="2850:834">
-        전환 · 시작 · 경계의 순간
-      </p>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[19.9px] left-[502px] not-italic text-[#191919] text-[19px] top-[6830px] tracking-[-0.6px] whitespace-nowrap" data-breveal data-node-id="2850:835">
-        The Aperture
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal leading-[19.5px] left-[465px] text-[#8b8780] text-[13px] top-[6857.9px] tracking-[-0.1px] whitespace-nowrap" data-breveal data-node-id="2850:836">
-        시선 · 인식 · 세계를 바라보는 통로
-      </p>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[19.9px] left-[831px] not-italic text-[#191919] text-[19px] top-[6830px] tracking-[-0.6px] whitespace-nowrap" data-breveal data-node-id="2850:837">
-        The Infinite Loop
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal leading-[19.5px] left-[809px] text-[#8b8780] text-[13px] top-[6857.9px] tracking-[-0.1px] whitespace-nowrap" data-breveal data-node-id="2850:838">
-        연속성 · 순환 · 끊어지지 않는 연결
-      </p>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[19.9px] left-[1177px] not-italic text-[#191919] text-[19px] top-[6830px] tracking-[-0.6px] whitespace-nowrap" data-breveal data-node-id="2850:839">
-        The Horizon
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal leading-[19.5px] left-[1153px] text-[#8b8780] text-[13px] top-[6857.9px] tracking-[-0.1px] whitespace-nowrap" data-breveal data-node-id="2850:840">
-        서로 다른 영역의 접점 · 변화
-      </p>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[43.2px] left-[40px] not-italic text-[#191919] text-[43.2px] top-[7148px] tracking-[-1.5px] whitespace-nowrap" data-breveal data-node-id="2850:842">
-        Collection 001
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal leading-[19.5px] left-[40px] text-[#8b8780] text-[13px] top-[7199.2px] tracking-[-0.1px] whitespace-nowrap" data-breveal data-node-id="2850:843">
-        One form, two worlds.
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[40px] not-italic text-[#8b8780] text-[10.5px] top-[8151px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2850:844">
-        WORLD 01 — THE DECONSTRUCTED FUTURE
-      </p>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[33.3px] left-[40px] not-italic text-[#191919] text-[31.7px] top-[8175px] tracking-[-1px] whitespace-nowrap" data-breveal data-node-id="2850:845">
-        When civilization fades.
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[728px] not-italic text-[#8b8780] text-[10.5px] top-[8151px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2850:847">
-        WORLD 02 — THE HYPERDEVELOPED FUTURE
-      </p>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[33.3px] left-[728px] not-italic text-[#191919] text-[31.7px] top-[8175px] tracking-[-1px] whitespace-nowrap" data-breveal data-node-id="2850:848">
-        When civilization exceeds itself.
-      </p>
-      <p className="-translate-x-1/2 [word-break:break-word] absolute fb-ko font-normal h-[54px] leading-[27.9px] left-[calc(50%+0.5px)] text-[#4a4744] text-[14.7px] text-center top-[8818px] tracking-[-0.1px] w-[585px]" data-breveal data-node-id="2850:850">
-        미래는 하나의 정해진 모습으로 존재하지 않는다. 첫 번째 컬렉션은 상반된 두 미래 속에서 하나의 아이웨어가 어떤 의미를 갖는지 탐구한다. 환경과 인물, 빛과 색은 변하지만 조형은 유지된다.
-      </p>
-      <div className="-translate-x-1/2 absolute h-[383px] left-[calc(50%+0.5px)] top-[8989px] w-[535px]" data-breveal data-node-id="2860:208">
-        <div className="-translate-x-1/2 [word-break:break-word] absolute contents left-[calc(50%+69.5px)] top-0" data-node-id="2860:207">
-          <p className="absolute fb-mono h-[15.8px] leading-[15.8px] left-[calc(50%-92.8px)] not-italic text-[#b0703f] text-[10.5px] top-0 tracking-[1.3px] w-[235.8px]" data-node-id="2850:851">
-            POST-APOCALYPSE
-          </p>
-          <p className="absolute fb-mono h-[15.8px] leading-[15.8px] left-[calc(50%+141px)] not-italic text-[#7953b5] text-[10.5px] top-0 tracking-[1.3px] w-[265.5px]" data-node-id="2850:852">
-            CYBERPUNK
-          </p>
-          <p className="absolute fb-ko font-normal leading-[21px] left-[calc(50%-267.5px)] text-[#8b8780] text-[14px] top-[40.3px] whitespace-nowrap" data-node-id="2850:853">
-            문명
-          </p>
-          <p className="absolute fb-ko font-normal leading-[21px] left-[calc(50%-92.8px)] text-[#191919] text-[14px] top-[40.3px] whitespace-nowrap" data-node-id="2850:854">
-            해체
-          </p>
-          <p className="absolute fb-ko font-normal leading-[21px] left-[calc(50%+141px)] text-[#191919] text-[14px] top-[40.3px] whitespace-nowrap" data-node-id="2850:855">
-            극대화
-          </p>
-          <p className="absolute fb-ko font-normal leading-[21px] left-[calc(50%-267.5px)] text-[#8b8780] text-[14px] top-[86.3px] whitespace-nowrap" data-node-id="2850:856">
-            환경
-          </p>
-          <p className="absolute fb-ko font-normal leading-[21px] left-[calc(50%-92.8px)] text-[#191919] text-[14px] top-[86.3px] whitespace-nowrap" data-node-id="2850:857">
-            자연적
-          </p>
-          <p className="absolute fb-ko font-normal leading-[21px] left-[calc(50%+141px)] text-[#191919] text-[14px] top-[86.3px] whitespace-nowrap" data-node-id="2850:858">
-            인공적
-          </p>
-          <p className="absolute fb-ko font-normal leading-[21px] left-[calc(50%-267.5px)] text-[#8b8780] text-[14px] top-[132.3px] whitespace-nowrap" data-node-id="2852:810">
-            시간
-          </p>
-          <p className="absolute fb-ko font-normal leading-[21px] left-[calc(50%-92.8px)] text-[#191919] text-[14px] top-[132.3px] whitespace-nowrap" data-node-id="2852:811">
-            황혼
-          </p>
-          <p className="absolute fb-ko font-normal leading-[21px] left-[calc(50%+141px)] text-[#191919] text-[14px] top-[132.3px] whitespace-nowrap" data-node-id="2852:812">
-            심야
-          </p>
-          <p className="absolute fb-ko font-normal leading-[21px] left-[calc(50%-267.5px)] text-[#8b8780] text-[14px] top-[178.3px] whitespace-nowrap" data-node-id="2852:813">
-            색채
-          </p>
-          <p className="absolute fb-ko font-normal leading-[21px] left-[calc(50%-92.8px)] text-[#191919] text-[14px] top-[178.3px] whitespace-nowrap" data-node-id="2852:814">
-            Amber, Rust
-          </p>
-          <p className="absolute fb-ko font-normal leading-[21px] left-[calc(50%+141px)] text-[#191919] text-[14px] top-[178.3px] whitespace-nowrap" data-node-id="2852:815">
-            Violet, Electric Blue
-          </p>
-          <p className="absolute fb-ko font-normal leading-[21px] left-[calc(50%-267.5px)] text-[#8b8780] text-[14px] top-[224.3px] whitespace-nowrap" data-node-id="2852:816">
-            빛
-          </p>
-          <p className="absolute fb-ko font-normal leading-[21px] left-[calc(50%-92.8px)] text-[#191919] text-[14px] top-[224.3px] whitespace-nowrap" data-node-id="2852:817">
-            태양광
-          </p>
-          <p className="absolute fb-ko font-normal leading-[21px] left-[calc(50%+141px)] text-[#191919] text-[14px] top-[224.3px] whitespace-nowrap" data-node-id="2852:818">
-            인공광
-          </p>
-          <p className="absolute fb-ko font-normal leading-[21px] left-[calc(50%-267.5px)] text-[#8b8780] text-[14px] top-[270.3px] whitespace-nowrap" data-node-id="2852:819">
-            질감
-          </p>
-          <p className="absolute fb-ko font-normal leading-[21px] left-[calc(50%-92.8px)] text-[#191919] text-[14px] top-[270.3px] whitespace-nowrap" data-node-id="2852:820">
-            거칠고 불규칙함
-          </p>
-          <p className="absolute fb-ko font-normal leading-[21px] left-[calc(50%+141px)] text-[#191919] text-[14px] top-[270.3px] whitespace-nowrap" data-node-id="2852:821">
-            매끄럽고 반사적임
-          </p>
-          <p className="absolute fb-ko font-normal leading-[21px] left-[calc(50%-267.5px)] text-[#8b8780] text-[14px] top-[316.3px] whitespace-nowrap" data-node-id="2852:822">
-            움직임
-          </p>
-          <p className="absolute fb-ko font-normal leading-[21px] left-[calc(50%-92.8px)] text-[#191919] text-[14px] top-[316.3px] whitespace-nowrap" data-node-id="2852:823">
-            유기적
-          </p>
-          <p className="absolute fb-ko font-normal leading-[21px] left-[calc(50%+141px)] text-[#191919] text-[14px] top-[316.3px] whitespace-nowrap" data-node-id="2852:824">
-            정교하고 통제됨
-          </p>
-          <p className="absolute fb-ko font-normal leading-[21px] left-[calc(50%-267.5px)] text-[#8b8780] text-[14px] top-[362.3px] whitespace-nowrap" data-node-id="2852:825">
-            인간의 태도
-          </p>
-          <p className="absolute fb-ko font-normal leading-[21px] left-[calc(50%-92.8px)] text-[#191919] text-[14px] top-[362.3px] whitespace-nowrap" data-node-id="2852:826">
-            본능과 자유
-          </p>
-          <p className="absolute fb-ko font-normal leading-[21px] left-[calc(50%+141px)] text-[#191919] text-[14px] top-[362.3px] whitespace-nowrap" data-node-id="2852:827">
-            이성과 통제
-          </p>
-        </div>
-      </div>
-      <div className="absolute inset-[2.3%_21.11%_96.79%_21.25%]" data-breveal data-node-id="2855:6">
-        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgGroup1437256450} />
-      </div>
-      <div className="absolute bg-[#d9d9d9] left-[63px] size-[226px] top-[1033px]" data-breveal data-node-id="2855:29" />
-      <div className="absolute bg-[#d9d9d9] left-[214px] size-[138px] top-[949px]" data-breveal data-node-id="2855:31" />
-      <div className="absolute bg-[#d9d9d9] left-[1099px] size-[138px] top-[1284px]" data-breveal data-node-id="2855:32" />
-      <div className="absolute bg-[#d9d9d9] left-[902px] size-[138px] top-[856px]" data-breveal data-node-id="2855:33" />
-      <div className="absolute bg-[#d9d9d9] left-[507px] size-[107px] top-[1353px]" data-breveal data-node-id="2855:34" />
-      <div className="absolute bg-[#d9d9d9] left-[622px] size-[55px] top-[1312px]" data-breveal data-node-id="2855:35" />
-      <div className="absolute bg-[#d9d9d9] left-[1133px] size-[226px] top-[1033px]" data-breveal data-node-id="2855:30" />
-      <div className="absolute left-[572px] size-[402px] top-[1914px]" data-breveal data-node-id="2855:40">
-        <div className="absolute inset-[-5.57%]">
-          <img alt="" className="block max-w-none size-full" src={imgEllipse7} />
-        </div>
-      </div>
-      <div className="absolute left-[536px] size-[453px] top-[1888px]" data-breveal data-node-id="2858:51">
-        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgEllipse9} />
-      </div>
-      <div className="absolute flex items-center justify-center left-[809px] size-[453px] top-[1888px]" data-breveal data-node-id="2858:53">
-        <div className="-scale-y-100 flex-none rotate-180">
-          <div className="relative size-[453px]">
-            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgEllipse10} />
-          </div>
-        </div>
-      </div>
-      <div className="absolute left-[856px] size-[360px] top-[1935px]" data-breveal data-node-id="2855:41">
-        <div className="absolute inset-[-6.22%]">
-          <img alt="" className="block max-w-none size-full" src={imgEllipse8} />
-        </div>
-      </div>
-      <div className="absolute h-[266.53px] left-[856px] top-[1981.73px] w-[118px]" data-breveal data-node-id="2855:39" data-name="Intersect">
-        <div className="absolute inset-[-4.13%_-9.32%]">
-          <img alt="" className="block max-w-none size-full" src={imgIntersect} />
-        </div>
-      </div>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[24.923px] left-[870px] not-italic text-[#191919] text-[24.923px] top-[2102.5px] tracking-[-0.8654px] whitespace-nowrap" data-breveal data-node-id="2855:43">
-        VESPER
-      </p>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[24.923px] left-[704px] not-italic text-[#191919] text-[24.923px] top-[2060px] tracking-[-0.8654px] whitespace-nowrap" data-breveal data-node-id="2855:44">
-        VESPER
-      </p>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[24.923px] left-[1029px] not-italic text-[#191919] text-[24.923px] top-[2060px] tracking-[-0.8654px] whitespace-nowrap" data-breveal data-node-id="2858:47">
-        VESPER
-      </p>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[24.923px] left-[704px] not-italic text-[#191919] text-[24.923px] top-[2102px] tracking-[-0.8654px] whitespace-nowrap" data-breveal data-node-id="2855:45">
-        VESPER
-      </p>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[24.923px] left-[1029px] not-italic text-[#191919] text-[24.923px] top-[2102px] tracking-[-0.8654px] whitespace-nowrap" data-breveal data-node-id="2858:48">
-        VESPER
-      </p>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[24.923px] left-[704px] not-italic text-[#191919] text-[24.923px] top-[2144px] tracking-[-0.8654px] whitespace-nowrap" data-breveal data-node-id="2855:46">
-        VESPER
-      </p>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[24.923px] left-[1029px] not-italic text-[#191919] text-[24.923px] top-[2144px] tracking-[-0.8654px] whitespace-nowrap" data-breveal data-node-id="2858:49">
-        VESPER
-      </p>
-      <div className="absolute h-[510px] left-[603px] top-[3111px] w-[740px]" data-breveal data-node-id="2858:74">
-        <div className="absolute h-[433.151px] left-[370px] top-[28.57px] w-0" data-node-id="2858:54">
-          <div className="absolute inset-[0_-0.47px]">
-            <img alt="" className="block max-w-none size-full" src={imgVector222} />
-          </div>
-        </div>
-        <div className="absolute flex h-0 items-center justify-center left-[27.46px] top-[244.91px] w-[685.071px]" data-node-id="2858:55">
-          <div className="flex-none rotate-90">
-            <div className="h-[685.071px] relative w-0">
-              <div className="absolute inset-[0_-0.47px]">
-                <img alt="" className="block max-w-none size-full" src={imgVector223} />
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="absolute h-[8.065px] left-[58.78px] top-[241.11px] w-0" data-node-id="2858:57">
-          <div className="absolute inset-[0_-0.47px]">
-            <img alt="" className="block max-w-none size-full" src={imgVector224} />
-          </div>
-        </div>
-        <div className="absolute h-[8.065px] left-[430.73px] top-[241.11px] w-0" data-node-id="2858:63">
-          <div className="absolute inset-[0_-0.47px]">
-            <img alt="" className="block max-w-none size-full" src={imgVector224} />
-          </div>
-        </div>
-        <div className="absolute h-[8.065px] left-[121.4px] top-[241.11px] w-0" data-node-id="2858:58">
-          <div className="absolute inset-[0_-0.47px]">
-            <img alt="" className="block max-w-none size-full" src={imgVector224} />
-          </div>
-        </div>
-        <div className="absolute h-[8.065px] left-[493.35px] top-[241.11px] w-0" data-node-id="2858:64">
-          <div className="absolute inset-[0_-0.47px]">
-            <img alt="" className="block max-w-none size-full" src={imgVector224} />
-          </div>
-        </div>
-        <div className="absolute h-[8.065px] left-[184.02px] top-[241.11px] w-0" data-node-id="2858:59">
-          <div className="absolute inset-[0_-0.47px]">
-            <img alt="" className="block max-w-none size-full" src={imgVector224} />
-          </div>
-        </div>
-        <div className="absolute h-[8.065px] left-[555.98px] top-[241.11px] w-0" data-node-id="2858:65">
-          <div className="absolute inset-[0_-0.47px]">
-            <img alt="" className="block max-w-none size-full" src={imgVector224} />
-          </div>
-        </div>
-        <div className="absolute h-[8.065px] left-[246.65px] top-[241.11px] w-0" data-node-id="2858:60">
-          <div className="absolute inset-[0_-0.47px]">
-            <img alt="" className="block max-w-none size-full" src={imgVector224} />
-          </div>
-        </div>
-        <div className="absolute h-[8.065px] left-[618.6px] top-[241.11px] w-0" data-node-id="2858:66">
-          <div className="absolute inset-[0_-0.47px]">
-            <img alt="" className="block max-w-none size-full" src={imgVector224} />
-          </div>
-        </div>
-        <div className="absolute h-[8.065px] left-[309.27px] top-[241.11px] w-0" data-node-id="2858:61">
-          <div className="absolute inset-[0_-0.47px]">
-            <img alt="" className="block max-w-none size-full" src={imgVector224} />
-          </div>
-        </div>
-        <div className="absolute flex h-0 items-center justify-center left-[366.2px] top-[172.8px] w-[8.065px]" data-node-id="2858:68">
-          <div className="flex-none rotate-90">
-            <div className="h-[8.065px] relative w-0">
-              <div className="absolute inset-[0_-0.47px]">
-                <img alt="" className="block max-w-none size-full" src={imgVector234} />
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="absolute flex h-0 items-center justify-center left-[366.2px] top-[462.2px] w-[8.065px]" data-node-id="2858:71">
-          <div className="flex-none rotate-90">
-            <div className="h-[8.065px] relative w-0">
-              <div className="absolute inset-[0_-0.47px]">
-                <img alt="" className="block max-w-none size-full" src={imgVector234} />
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="absolute flex h-0 items-center justify-center left-[366.2px] top-[97.84px] w-[8.065px]" data-node-id="2858:69">
-          <div className="flex-none rotate-90">
-            <div className="h-[8.065px] relative w-0">
-              <div className="absolute inset-[0_-0.47px]">
-                <img alt="" className="block max-w-none size-full" src={imgVector234} />
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="absolute flex h-0 items-center justify-center left-[366.2px] top-[387.24px] w-[8.065px]" data-node-id="2858:72">
-          <div className="flex-none rotate-90">
-            <div className="h-[8.065px] relative w-0">
-              <div className="absolute inset-[0_-0.47px]">
-                <img alt="" className="block max-w-none size-full" src={imgVector234} />
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="absolute flex h-0 items-center justify-center left-[366.2px] top-[28.57px] w-[8.065px]" data-node-id="2858:70">
-          <div className="flex-none rotate-90">
-            <div className="h-[8.065px] relative w-0">
-              <div className="absolute inset-[0_-0.47px]">
-                <img alt="" className="block max-w-none size-full" src={imgVector234} />
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="absolute flex h-0 items-center justify-center left-[366.2px] top-[317.97px] w-[8.065px]" data-node-id="2858:73">
-          <div className="flex-none rotate-90">
-            <div className="h-[8.065px] relative w-0">
-              <div className="absolute inset-[0_-0.47px]">
-                <img alt="" className="block max-w-none size-full" src={imgVector234} />
-              </div>
-            </div>
-          </div>
-        </div>
-        <div className="absolute h-[8.065px] left-[681.22px] top-[241.11px] w-0" data-node-id="2858:67">
-          <div className="absolute inset-[0_-0.47px]">
-            <img alt="" className="block max-w-none size-full" src={imgVector224} />
-          </div>
-        </div>
-        <div className="absolute left-[167.89px] size-[10.437px] top-[334.11px]" data-node-id="2858:75">
-          <div className="absolute inset-[-7.27%]">
-            <img alt="" className="block max-w-none size-full" src={imgEllipse11} />
-          </div>
-        </div>
-        <div className="absolute left-[539.84px] size-[10.437px] top-[322.71px]" data-node-id="2858:79">
-          <div className="absolute inset-[-7.27%]">
-            <img alt="" className="block max-w-none size-full" src={imgEllipse11} />
-          </div>
-        </div>
-        <div className="absolute left-[437.37px] size-[10.437px] top-[179.44px]" data-node-id="2858:82">
-          <div className="absolute inset-[-7.27%]">
-            <img alt="" className="block max-w-none size-full" src={imgEllipse11} />
-          </div>
-        </div>
-        <div className="absolute left-[199.21px] size-[10.437px] top-[136.74px]" data-node-id="2858:85">
-          <div className="absolute inset-[-7.27%]">
-            <img alt="" className="block max-w-none size-full" src={imgEllipse11} />
-          </div>
-        </div>
-        <p className="[word-break:break-word] absolute fb-inter font-normal leading-[18.74px] left-[184.97px] not-italic text-[12.454px] text-black top-[329.36px] tracking-[0.3558px] whitespace-nowrap" data-node-id="2858:76">
-          Classic eyewear
-        </p>
-        <p className="[word-break:break-word] absolute fb-inter font-normal leading-[18.74px] left-[556.92px] not-italic text-[12.454px] text-black top-[317.97px] tracking-[0.3558px] whitespace-nowrap" data-node-id="2858:80">
-          TECHCICAL eyewear
-        </p>
-        <p className="[word-break:break-word] absolute fb-inter font-normal leading-[18.74px] left-[618.6px] not-italic text-[#8e8e8e] text-[12.454px] top-[216.45px] tracking-[0.3558px] whitespace-nowrap" data-node-id="2858:88">
-          Future - Facing
-        </p>
-        <p className="[word-break:break-word] absolute fb-inter font-normal leading-[18.74px] left-[26.52px] not-italic text-[#8e8e8e] text-[12.454px] top-[216.45px] tracking-[0.3558px] whitespace-nowrap" data-node-id="2858:89">
-          Classic
-        </p>
-        <p className="[word-break:break-word] absolute fb-inter font-normal leading-[18.74px] left-[454.45px] not-italic text-[12.454px] text-black top-[174.7px] tracking-[0.3558px] whitespace-nowrap" data-node-id="2858:83">
-          TREND FASHION
-        </p>
-        <p className="[word-break:break-word] absolute fb-inter font-normal leading-[18.74px] left-[216.29px] not-italic text-[12.454px] text-black top-[132px] tracking-[0.3558px] whitespace-nowrap" data-node-id="2858:86">
-          Luxury fashion
-        </p>
-        <p className="[word-break:break-word] absolute fb-ko font-normal leading-[14.992px] left-[184.97px] text-[9.963px] text-black top-[346.44px] tracking-[1.2335px] whitespace-nowrap" data-node-id="2858:77">
-          클래식 아이웨어
-        </p>
-        <p className="[word-break:break-word] absolute fb-ko font-normal leading-[14.992px] left-[556.92px] text-[9.963px] text-black top-[335.05px] tracking-[1.2335px] whitespace-nowrap" data-node-id="2858:81">
-          테크니컬 아이웨어
-        </p>
-        <p className="[word-break:break-word] absolute fb-ko font-normal leading-[14.992px] left-[454.45px] text-[9.963px] text-black top-[191.77px] tracking-[1.2335px] whitespace-nowrap" data-node-id="2858:84">
-          트렌드 패션
-        </p>
-        <p className="[word-break:break-word] absolute fb-ko font-normal leading-[14.992px] left-[216.29px] text-[9.963px] text-black top-[149.08px] tracking-[1.2335px] whitespace-nowrap" data-node-id="2858:87">
-          럭셔리 패션
-        </p>
-        <p className="[word-break:break-word] absolute fb-inter font-normal leading-[18.74px] left-[301.68px] not-italic text-[#8e8e8e] text-[12.454px] top-[475.48px] tracking-[0.3558px] whitespace-nowrap" data-node-id="2858:90">
-          Universal - Functional
-        </p>
-        <p className="[word-break:break-word] absolute fb-inter font-normal leading-[18.74px] left-[301.68px] not-italic text-[#8e8e8e] text-[12.454px] top-[0.11px] tracking-[0.3558px] whitespace-nowrap" data-node-id="2858:91">
-          Experimental - Sculptural
-        </p>
-        <div className="absolute left-[579.7px] size-[59.778px] top-[57.99px]" data-node-id="2858:92">
-          <div className="absolute inset-[-19.84%]">
-            <img alt="" className="block max-w-none size-full" src={imgEllipse15} />
-          </div>
-        </div>
-        <div className="absolute inset-[15.83%_12.69%_81.93%_77.44%]" data-node-id="2858:93">
-          <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgGroup1437256451} />
-        </div>
-      </div>
-      <div className="absolute h-[43.293px] left-[546px] top-[4286px] w-[85.5px]" data-breveal data-node-id="2858:113">
-        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgGroup1437256459} />
-      </div>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[17.469px] left-[546px] not-italic text-[#191919] text-[17.469px] top-[4342px] tracking-[1.4814px] whitespace-nowrap" data-breveal data-node-id="2858:114">
-        Observer
-      </p>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[17.469px] left-[1224px] not-italic text-[#191919] text-[17.469px] top-[4137px] tracking-[1.4814px] whitespace-nowrap" data-breveal data-node-id="2858:129">
-        WORLD A
-      </p>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[17.469px] left-[1224px] not-italic text-[#191919] text-[17.469px] top-[4299px] tracking-[1.4814px] whitespace-nowrap" data-breveal data-node-id="2858:130">
-        WORLD B
-      </p>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[17.469px] left-[1224px] not-italic text-[#191919] text-[17.469px] top-[4465px] tracking-[1.4814px] whitespace-nowrap" data-breveal data-node-id="2858:131">
-        WORLD C
-      </p>
-      <div className="absolute h-[331.773px] left-[670px] top-[4142px] w-[536px]" data-breveal data-node-id="2858:115">
-        <div className="absolute inset-[-0.77%_-0.26%_-0.77%_0]">
-          <img alt="" className="block max-w-none size-full" src={imgVector240} />
-        </div>
-      </div>
-      <div className="absolute bg-[#d9d9d9] left-[798px] size-[82px] top-[4181px]" data-breveal data-node-id="2858:125" />
-      <div className="absolute bg-[#d9d9d9] left-[798px] size-[82px] top-[4267px]" data-breveal data-node-id="2858:126" />
-      <div className="absolute bg-[#d9d9d9] left-[798px] size-[82px] top-[4353px]" data-breveal data-node-id="2858:127" />
-      <div className="absolute content-stretch flex flex-col gap-[30px] items-center leading-[0] left-[383px] top-[4926px] w-[674px]" data-breveal data-node-id="2858:161">
-        <div className="grid-cols-[max-content] grid-rows-[max-content] inline-grid place-items-start relative shrink-0" data-node-id="2858:160">
-          <div className="col-1 h-[247px] ml-0 mt-0 relative row-1 w-[330px]" data-node-id="2858:133" data-name="image 192">
-            <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={imgImage192} />
-          </div>
-          <div className="col-1 h-[247px] ml-[344px] mt-px relative row-1 w-[330px]" data-node-id="2858:143" data-name="image 194">
-            <div aria-hidden className="absolute inset-0 pointer-events-none">
-              <img alt="" className="absolute max-w-none object-cover size-full" src={imgImage192} />
-              <img alt="" className="absolute max-w-none object-cover size-full" src={imgImage194} />
-            </div>
-          </div>
-        </div>
-        <div className="[word-break:break-word] font-normal grid-cols-[max-content] grid-rows-[max-content] inline-grid place-items-start relative shrink-0 whitespace-nowrap" data-node-id="2858:156">
-          <p className="col-1 fb-inter leading-[43.2px] ml-0 mt-0 not-italic relative row-1 text-[#191919] text-[28.8px] tracking-[-0.9px]" data-node-id="2850:822">
-            Reality
-          </p>
-          <p className="col-1 fb-inter leading-[43.2px] ml-[442px] mt-0 not-italic relative row-1 text-[#191919] text-[28.8px] tracking-[-0.9px]" data-node-id="2850:823">
-            Unreality
-          </p>
-          <p className="col-1 fb-ko leading-[27.9px] ml-[53px] mt-[52px] relative row-1 text-[#4a4744] text-[14.7px] tracking-[-0.1px]" data-node-id="2850:824">
-            현실적인 제품을 비현실적인 공간과 서사 속에 배치해 새로운 감각을 유도한다.
-          </p>
-        </div>
-      </div>
-      <div className="absolute content-stretch flex flex-col gap-[30px] items-center leading-[0] left-[383px] top-[5789px] w-[674px]" data-breveal data-node-id="2858:163">
-        <div className="grid-cols-[max-content] grid-rows-[max-content] inline-grid place-items-start relative shrink-0" data-node-id="2858:158">
-          <div className="col-1 h-[247px] ml-0 mt-0 relative row-1 w-[330px]" data-node-id="2858:150" data-name="image 197">
-            <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={imgImage197} />
-          </div>
-          <div className="col-1 h-[247px] ml-[344px] mt-px relative row-1 w-[330px]" data-node-id="2858:151" data-name="image 198">
-            <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={imgImage198} />
-          </div>
-        </div>
-        <div className="[word-break:break-word] font-normal grid-cols-[max-content] grid-rows-[max-content] inline-grid place-items-start relative shrink-0 whitespace-nowrap" data-node-id="2858:155">
-          <p className="col-1 fb-inter leading-[43.2px] ml-0 mt-0 not-italic relative row-1 text-[#191919] text-[28.8px] tracking-[-0.9px]" data-node-id="2850:828">
-            Nature
-          </p>
-          <p className="col-1 fb-inter leading-[43.2px] ml-[432px] mt-0 not-italic relative row-1 text-[#191919] text-[28.8px] tracking-[-0.9px]" data-node-id="2850:829">
-            Artificiality
-          </p>
-          <p className="col-1 fb-ko leading-[27.9px] ml-[28px] mt-[61.2px] relative row-1 text-[#4a4744] text-[14.7px] tracking-[-0.1px]" data-node-id="2850:830">
-            유기적인 곡선과 정교한 구조, 서로 다른 기원의 형태와 소재를 하나의 조형으로 잇는다.
-          </p>
-        </div>
-      </div>
-      <div className="absolute content-stretch flex flex-col gap-[30px] items-center leading-[0] left-[383px] top-[5327px] w-[674px]" data-breveal data-node-id="2858:162">
-        <div className="grid-cols-[max-content] grid-rows-[max-content] inline-grid place-items-start relative shrink-0" data-node-id="2858:159">
-          <div className="col-1 h-[247px] ml-0 mt-0 relative row-1 w-[330px]" data-node-id="2858:148" data-name="image 195">
-            <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={imgImage195} />
-          </div>
-          <div className="col-1 h-[247px] ml-[344px] mt-px relative row-1 w-[330px]" data-node-id="2858:149" data-name="image 196">
-            <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={imgImage196} />
-          </div>
-        </div>
-        <div className="[word-break:break-word] font-normal grid-cols-[max-content] grid-rows-[max-content] inline-grid place-items-start relative shrink-0 whitespace-nowrap" data-node-id="2858:154">
-          <p className="col-1 fb-inter leading-[43.2px] ml-0 mt-0 not-italic relative row-1 text-[#191919] text-[28.8px] tracking-[-0.9px]" data-node-id="2850:825">
-            Present
-          </p>
-          <p className="col-1 fb-inter leading-[43.2px] ml-[464px] mt-0 not-italic relative row-1 text-[#191919] text-[28.8px] tracking-[-0.9px]" data-node-id="2850:826">
-            Future
-          </p>
-          <p className="col-1 fb-ko leading-[27.9px] ml-[79px] mt-[61.2px] relative row-1 text-[#4a4744] text-[14.7px] tracking-[-0.1px]" data-node-id="2850:827">
-            현재의 기술과 소재로 아직 존재하지 않는 시대의 미적 언어를 탐구한다.
-          </p>
-        </div>
-      </div>
-      <div className="absolute left-[126px] size-[147px] top-[6618px]" data-breveal data-node-id="2859:164">
-        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgStar1} />
-      </div>
-      <div className="absolute h-[88.199px] left-[471px] top-[6647px] w-[174.187px]" data-breveal data-node-id="2859:169">
-        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgGroup1437256460} />
-      </div>
-      <div className="absolute h-[73.36px] left-[816px] top-[6654px] w-[173px]" data-breveal data-node-id="2859:178" data-name="Union">
-        <div className="absolute inset-[-4.77%_-2.02%]">
-          <img alt="" className="block max-w-none size-full" src={imgUnion} />
-        </div>
-      </div>
-      <div className="absolute left-[1153px] size-[152px] top-[6615px]" data-breveal data-node-id="2859:179" style={{ backgroundImage: "linear-gradient(180deg, rgb(227, 203, 177) 12.019%, rgb(223, 214, 237) 31.731%, rgb(223, 214, 237) 69.712%, rgb(102, 86, 79) 100%)" }} />
-      <div className="absolute contents left-[228px] top-[8412px]" data-breveal data-node-id="2860:198">
-        <p className="[word-break:break-word] absolute fb-inter font-normal leading-[33.3px] left-[269px] not-italic text-[#191919] text-[19px] top-[8677px] tracking-[-1px] whitespace-nowrap" data-node-id="2860:192">
-          해체된 미래
-        </p>
-        <p className="[word-break:break-word] absolute fb-inter font-normal leading-[33.3px] left-[228px] not-italic text-[#858585] text-[19px] top-[8412px] tracking-[-1px] whitespace-nowrap" data-node-id="2860:194">
-          POST-APOCALYPSE
-        </p>
-        <div className="absolute left-[247px] size-[131px] top-[8496px]" data-node-id="2860:187">
-          <div className="absolute inset-[-24.5%]">
-            <img alt="" className="block max-w-none size-full" src={imgEllipse25} />
-          </div>
-        </div>
-      </div>
-      <div className="-translate-x-1/2 absolute contents left-[calc(50%+0.5px)] top-[8365px]" data-breveal data-node-id="2860:199">
-        <p className="[word-break:break-word] absolute fb-inter font-normal leading-[53.636px] left-[calc(50%-42px)] not-italic text-[#191919] text-[19px] top-[8694px] tracking-[-1.6107px] whitespace-nowrap" data-node-id="2860:189">
-          하나의 형태
-        </p>
-        <p className="[word-break:break-word] absolute fb-inter font-normal leading-[53.636px] left-[calc(50%-53.46px)] not-italic text-[#858585] text-[30.603px] top-[8365px] tracking-[-1.6107px] whitespace-nowrap" data-node-id="2860:196">
-          VESPER
-        </p>
-        <div className="-translate-x-1/2 absolute left-[calc(50%+0.5px)] size-[169px] top-[8467px]" data-node-id="2860:184">
-          <div className="absolute inset-[-30.59%]">
-            <img alt="" className="block max-w-none size-full" src={imgEllipse23} />
-          </div>
-        </div>
-      </div>
-      <div className="absolute contents left-[1082px] top-[8412px]" data-breveal data-node-id="2860:200">
-        <p className="[word-break:break-word] absolute fb-inter font-normal leading-[33.3px] left-[1094px] not-italic text-[#858585] text-[19px] top-[8412px] tracking-[-1px] whitespace-nowrap" data-node-id="2860:197">
-          CYBERPUNK
-        </p>
-        <p className="[word-break:break-word] absolute fb-inter font-normal leading-[33.3px] left-[1104px] not-italic text-[#191919] text-[19px] top-[8677px] tracking-[-1px] whitespace-nowrap" data-node-id="2860:191">
-          확장된 미래
-        </p>
-        <div className="absolute left-[1082px] size-[131px] top-[8496px]" data-node-id="2860:185">
-          <div className="absolute inset-[-24.5%]">
-            <img alt="" className="block max-w-none size-full" src={imgEllipse24} />
-          </div>
-        </div>
-      </div>
-      <div className="absolute left-[706px] size-[28px] top-[8538px]" data-breveal data-node-id="2860:203">
-        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgEllipse26} />
-      </div>
-      <div className="absolute left-[666px] size-[108px] top-[8498px]" data-breveal data-node-id="2860:204">
-        <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgEllipse27} />
+    <div data-bpage className="bp-page" {...(morph ? { "data-bmorph": "" } : {})}>
+      <div data-bfit className="bp-fit">
+        <div className="bg-white relative w-[1440px] h-[900px]">{children}</div>
       </div>
     </div>
   );
 }
 
-/** Ranges of the artboard shown as pages (top, bottom), from the Figma frame. */
-const FIGMA_PAGES: [number, number][] = [
-  [72, 673],
-  [746, 1500],
-  [1667, 2381],
-  [2381, 2742],
-  [2956, 3661],
-  [3708, 4604],
-  [4886, 5324],
-  [5287, 5734],
-  [5749, 6196],
-  [6408, 6918],
-  [7108, 8248],
-  [8325, 8912],
-  [8949, 9412],
-];
-/*
- * The brand book as pages: one screen at a time, turned by a scroll (see director.brandStep).
- * Each page holds a 1440-wide sheet that the director scales to fit the screen.
- */
-export default function BrandPage() {
+const MONO = "absolute fb-mono text-[#8b8780] text-[10.5px] leading-[15.8px] tracking-[1.3px] whitespace-nowrap";
+const TITLE = "absolute fb-inter text-[#191919] text-[43.2px] leading-[43.2px] tracking-[-1.5px] whitespace-nowrap";
+const SUB = "absolute fb-ko text-[#8b8780] text-[13px] leading-[19.5px] tracking-[-0.1px] whitespace-nowrap";
+
+/* 01 — Cover */
+function Cover() {
   return (
-    <>
-      {FIGMA_PAGES.map(([a, b], i) => (
-        <div key={a} data-bpage={i} className="bp-page">
-          <div data-bfit className="bp-fit" style={{ height: b - a }}>
-            <FigmaBoard y={a} />
+    <Frame>
+      <div className="absolute h-[601px] left-0 top-[20px] w-[1440px]">
+        <p className={`${MONO} left-[40px] top-[40px]`}>VESPER — BRAND BOOK</p>
+        <p className={`${MONO} -translate-x-1/2 left-[721.05px] top-[40px] w-[444.7px] text-center`}>01. Brand Identity</p>
+        <p className="absolute fb-light leading-[1.5] left-[calc(50%-182px)] text-[#191919] text-[33.605px] top-[511px] tracking-[0.3913px] whitespace-nowrap">Beyond the way we see.</p>
+        <p className="absolute fb-ko leading-[1.5] left-[507px] text-[#191919] text-[28.108px] top-[475px] tracking-[-0.5795px] whitespace-nowrap">우리가 세계를 바라보는 방식, 그 너머.</p>
+        <div className="absolute inset-[46.27%_21.11%_30.59%_21.25%]">
+          <img alt="VESPER" className="absolute block inset-0 max-w-none size-full" src={A("cover-logo.svg")} />
+        </div>
+      </div>
+    </Frame>
+  );
+}
+
+/* 02 — The Evening Star */
+function EveningStar() {
+  const sq: [number, number, number][] = [[63, 287, 226], [214, 203, 138], [1099, 538, 138], [902, 110, 138], [507, 607, 107], [622, 566, 55], [1133, 287, 226]];
+  return (
+    <Frame>
+      <div className="absolute h-[754px] left-0 top-[20px] w-[1440px]">
+        <p className={`${MONO} -translate-x-1/2 left-[721.05px] top-[40px] w-[444.7px] text-center`}>02. Brand Naming</p>
+        {sq.map(([x, y, s]) => (
+          <div key={`${x}-${y}`} className="absolute bg-[#d9d9d9]" style={{ left: x, top: y, width: s, height: s }} />
+        ))}
+        <p className="absolute fb-inter leading-[57.114px] left-[calc(50%-264px)] text-[#191919] text-[69.25px] top-[354px] tracking-[-1.9831px] whitespace-nowrap">The Evening Star</p>
+        <div className="-translate-x-1/2 absolute fb-ko left-[calc(50%+1px)] text-[#4a4744] text-[14.7px] text-center top-[457px] tracking-[-0.1px] w-[756px] leading-[27.9px]">
+          <p>낮과 밤이 교차하는 황혼의 시간. 익숙한 세계가 서서히 낯선 모습으로 전환되는 순간을 의미한다.</p>
+          <p>VESPER는 이러한 경계의 순간에서 영감을 받아 기존의 관습과 정형화된 아름다움을 벗어나 새로운 미적 가능성을 탐구한다.</p>
+        </div>
+      </div>
+    </Frame>
+  );
+}
+
+/* 03 — Between Worlds + Core Values */
+function BetweenWorlds() {
+  const values = [
+    ["i", "Perception", "인식과 시선", "익숙한 대상을 낯선 시선으로 바라보는 태도.", 40],
+    ["ii", "Duality", "상반된 감각의 공존", "상반된 형태와 감각의 공존에서 발견하는 아름다움.", 498.7],
+    ["iii", "Transcendence", "경계의 초월", "기존의 미적 기준과 시대적 경계를 넘어서는 조형적 실험.", 957.3],
+  ] as const;
+  const v = "absolute fb-inter leading-[15.208px] text-[#191919] text-[15.208px] tracking-[-0.5281px] whitespace-nowrap";
+  return (
+    <Frame>
+      <p className={`${TITLE} left-[40px] top-[60px]`}>Between Worlds</p>
+      <p className={`${SUB} left-[40px] top-[111.2px]`}>세계와 세계의 경계</p>
+      <p className="absolute fb-ko left-[calc(20%+182px)] text-[#4a4744] text-[14.7px] top-[64px] tracking-[-0.1px] w-[887px] leading-[22.9px]">
+        아이웨어는 인간의 시선과 외부 세계 사이에 존재하는 오브제다. VESPER는 아이웨어를 단순한 패션 액세서리가 아닌, 세계를 바라보는 방식을 변화시키는 매개체로 해석한다. 현실과 비현실, 자연과
+        인공, 현재와 미래. 서로 다른 영역의 경계를 탐구하고 그 사이에서 새로운 조형적 아름다움을 발견한다.
+      </p>
+      {/* the diagram: its colour spreads from the centre outwards */}
+      <div data-anim="spread" className="absolute inset-0">
+        <div className="-translate-x-1/2 absolute left-[calc(50%-76.38px)] size-[245.298px] top-[calc(20%+9.87px)]">
+          <div className="absolute inset-[-5.57%]">
+            <img alt="" className="block max-w-none size-full" src={A("p3-e7.svg")} />
+          </div>
+        </div>
+        <div className="-translate-x-1/2 absolute left-[calc(50%-82.79px)] size-[276.417px] top-[174px]">
+          <img alt="" className="absolute block inset-0 max-w-none size-full" src={A("p3-e9.svg")} />
+        </div>
+        <div className="-translate-x-1/2 absolute flex items-center justify-center left-[calc(50%+83.79px)] size-[276.417px] top-[174px]">
+          <div className="-scale-y-100 flex-none rotate-180">
+            <div className="relative size-[276.417px]">
+              <img alt="" className="absolute block inset-0 max-w-none size-full" src={A("p3-e10.svg")} />
+            </div>
+          </div>
+        </div>
+        <div className="-translate-x-1/2 absolute left-[calc(50%+84.1px)] size-[219.669px] top-[calc(20%+22.68px)]">
+          <div className="absolute inset-[-6.22%]">
+            <img alt="" className="block max-w-none size-full" src={A("p3-e8.svg")} />
+          </div>
+        </div>
+        <div className="-translate-x-1/2 absolute left-[calc(50%-63.57px)] size-[219.669px] top-[calc(20%+22.68px)]">
+          <div className="absolute inset-[-6.22%]">
+            <img alt="" className="block max-w-none size-full" src={A("p3-e11.svg")} />
+          </div>
+        </div>
+        <div className="-translate-x-1/2 absolute left-[calc(50%+84.1px)] size-[219.669px] top-[calc(20%+22.68px)]">
+          <div className="absolute inset-[-6.22%]">
+            <img alt="" className="block max-w-none size-full" src={A("p3-e8.svg")} />
+          </div>
+        </div>
+        <p className={`${v} left-[calc(50%-17.2px)] top-[calc(20%+124.89px)]`}>VESPER</p>
+        {[98.95, 124.58, 150.21].map((t) => (
+          <p key={t} className={`${v} left-[calc(50%-118.49px)]`} style={{ top: `calc(20% + ${t}px)` }}>
+            VESPER
+          </p>
+        ))}
+        {[98.95, 124.58, 150.21].map((t) => (
+          <p key={`r${t}`} className={`${v} left-[calc(50%+79.83px)]`} style={{ top: `calc(20% + ${t}px)` }}>
+            VESPER
+          </p>
+        ))}
+      </div>
+      <div className="absolute h-[293px] left-0 top-[calc(40%+168px)] w-[1440px] whitespace-nowrap">
+        <p className={`${TITLE} left-[40px] top-[24px]`}>Core Values</p>
+        <p className={`${SUB} left-[40px] top-[75.2px]`}>태도 · 원리 · 방향</p>
+        {values.map(([n, en, ko, text, x]) => (
+          <div key={n}>
+            <p className="absolute fb-mono leading-[16.5px] text-[#8b8780] text-[11px] top-[102px] tracking-[1.3px]" style={{ left: x }}>
+              {n}
+            </p>
+            <p className="absolute fb-inter leading-[33.3px] text-[#191919] text-[31.7px] top-[144.5px] tracking-[-1px]" style={{ left: x }}>
+              {en}
+            </p>
+            <p className={`${SUB} top-[185.8px]`} style={{ left: x }}>
+              {ko}
+            </p>
+            <p className="absolute fb-ko leading-[27.9px] text-[#4a4744] text-[14.7px] top-[225px] tracking-[-0.1px]" style={{ left: x }}>
+              {text}
+            </p>
+          </div>
+        ))}
+      </div>
+    </Frame>
+  );
+}
+
+/* 05 — Positioning */
+function Positioning() {
+  const xTicks = [71.11, 146.87, 222.63, 298.4, 374.16, 521.09, 596.86, 672.62, 748.38, 824.15];
+  const yTicks = [34.57, 118.37, 209.05, 384.68, 468.48, 559.16];
+  const dots: [number, number][] = [[203.12, 404.2], [653.1, 390.43], [529.13, 217.09], [241, 165.42]];
+  const lab = "absolute fb-inter leading-[22.672px] text-[15.067px] tracking-[0.4305px] whitespace-nowrap";
+  const ko = "absolute fb-ko leading-[18.137px] text-[12.053px] text-black tracking-[1.4923px] whitespace-nowrap";
+  return (
+    <Frame>
+      <p className={`${TITLE} left-[40px] top-[60px]`}>Positioning</p>
+      <p className={`${SUB} left-[40px] top-[111.2px]`}>세계관 기반의 실험적 패션 아이웨어</p>
+      <p className="absolute fb-ko h-[54px] leading-[27.9px] left-[40px] text-[#4a4744] text-[14.7px] top-[167px] tracking-[-0.1206px] w-[459px]">
+        기능과 외형을 넘어 아이웨어에 독자적인 서사와 감각을 부여하며, 세계관을 기반으로 새로운 미적 가능성을 탐구하는 실험적 아이웨어 브랜드를 지향한다.
+      </p>
+      <div className="absolute h-[617px] left-[499px] top-[175px] w-[895.255px]">
+        <div className="absolute h-[524.028px] left-[447.63px] top-[34.57px] w-0">
+          <div className="absolute inset-[0_-0.57px]">
+            <img alt="" className="block max-w-none size-full" src={A("p5-v222.svg")} />
+          </div>
+        </div>
+        <div className="absolute flex h-0 items-center justify-center left-[33.23px] top-[296.29px] w-[828.802px]">
+          <div className="flex-none rotate-90">
+            <div className="h-[828.802px] relative w-0">
+              <div className="absolute inset-[0_-0.57px]">
+                <img alt="" className="block max-w-none size-full" src={A("p5-v223.svg")} />
+              </div>
+            </div>
+          </div>
+        </div>
+        {xTicks.map((x) => (
+          <div key={x} className="absolute h-[9.757px] top-[291.7px] w-0" style={{ left: x }}>
+            <div className="absolute inset-[0_-0.57px]">
+              <img alt="" className="block max-w-none size-full" src={A("p5-v224.svg")} />
+            </div>
+          </div>
+        ))}
+        {yTicks.map((y) => (
+          <div key={y} className="absolute flex h-0 items-center justify-center left-[443.03px] w-[9.757px]" style={{ top: y }}>
+            <div className="flex-none rotate-90">
+              <div className="h-[9.757px] relative w-0">
+                <div className="absolute inset-[0_-0.57px]">
+                  <img alt="" className="block max-w-none size-full" src={A("p5-v234.svg")} />
+                </div>
+              </div>
+            </div>
+          </div>
+        ))}
+        {dots.map(([x, y]) => (
+          <div key={x} className="absolute size-[12.627px]" style={{ left: x, top: y }}>
+            <div className="absolute inset-[-7.27%]">
+              <img alt="" className="block max-w-none size-full" src={A("p5-e11.svg")} />
+            </div>
+          </div>
+        ))}
+        <p className={`${lab} text-black left-[223.78px] top-[398.46px]`}>Classic eyewear</p>
+        <p className={`${lab} text-black left-[673.77px] top-[384.68px]`}>TECHCICAL eyewear</p>
+        <p className={`${lab} text-[#8e8e8e] left-[748.38px] top-[261.86px]`}>Future - Facing</p>
+        <p className={`${lab} text-[#8e8e8e] left-[32.08px] top-[261.86px]`}>Classic</p>
+        <p className={`${lab} text-black left-[549.79px] top-[211.34px]`}>TREND FASHION</p>
+        <p className={`${lab} text-black left-[261.66px] top-[159.7px]`}>Luxury fashion</p>
+        <p className={`${ko} left-[223.78px] top-[419.13px]`}>클래식 아이웨어</p>
+        <p className={`${ko} left-[673.77px] top-[405.35px]`}>테크니컬 아이웨어</p>
+        <p className={`${ko} left-[549.79px] top-[232.01px]`}>트렌드 패션</p>
+        <p className={`${ko} left-[261.66px] top-[180.35px]`}>럭셔리 패션</p>
+        <p className={`${lab} text-[#8e8e8e] left-[364.98px] top-[575.24px]`}>Universal - Functional</p>
+        <p className={`${lab} text-[#8e8e8e] left-[364.98px] top-[0.13px]`}>Experimental - Sculptural</p>
+        {/* VESPER drifts across the map, then settles where it belongs */}
+        <div data-anim="wander" className="absolute inset-0">
+          <div className="absolute left-[701.32px] size-[72.319px] top-[70.15px]">
+            <div className="absolute inset-[-19.84%]">
+              <img alt="" className="block max-w-none size-full" src={A("p5-e15.svg")} />
+            </div>
+          </div>
+          <div className="absolute inset-[15.84%_12.69%_81.93%_77.44%]">
+            <img alt="VESPER" className="absolute block inset-0 max-w-none size-full" src={A("p5-g451.svg")} />
+          </div>
+        </div>
+      </div>
+    </Frame>
+  );
+}
+
+/* 06 — The world is not fixed */
+function WorldNotFixed() {
+  const lbl = "absolute fb-mono leading-[18.254px] text-[#8b8780] text-[12.131px] tracking-[1.5019px] whitespace-nowrap";
+  const w = "absolute fb-inter leading-[20.183px] text-[#191919] text-[20.183px] tracking-[1.7116px] whitespace-nowrap";
+  return (
+    <Frame>
+      {(["p6-e18.svg", "p6-e19.svg", "p6-e20.svg"] as const).map((f, i) => (
+        <div key={f} className="absolute h-[80.874px] left-[calc(60%+152.46px)] w-[151.35px]" style={{ top: ["146px", "calc(20% + 149.7px)", "calc(40% + 163.79px)"][i] }}>
+          <div className="absolute inset-[-34.29%_-18.32%]">
+            <img alt="" className="block max-w-none size-full" src={A(f)} />
           </div>
         </div>
       ))}
-      <TailPages from={FIGMA_PAGES.length} />
+      <p className="absolute fb-mono leading-[13.402px] left-[143.21px] text-[#8b8780] text-[8.906px] top-[53.93px] tracking-[1.1027px] whitespace-nowrap">VESPER — BRAND BOOK</p>
+      <p className="-translate-x-1/2 absolute fb-mono leading-[13.402px] left-[calc(20%+432.89px)] text-[#8b8780] text-[8.906px] text-center top-[53.93px] tracking-[1.1027px] w-[377.201px]">01. Brand Identity</p>
+      <p className="absolute fb-inter leading-[65.712px] left-[20px] text-[#191919] text-[66.095px] top-[calc(80%+4px)] tracking-[-3.2774px] w-[697px]">The world is not fixed.</p>
+      <p className="absolute fb-ko leading-[56.1px] left-[20px] text-[#191919] text-[34.995px] top-[calc(80%+75.52px)] tracking-[-0.7215px] whitespace-nowrap">세계는 하나의 모습으로 고정되어 있지 않다.</p>
+      <p className="absolute fb-ko h-[70px] leading-[23.665px] left-[calc(40%+163px)] text-[#4a4744] text-[12.469px] text-justify top-[calc(80%+6px)] tracking-[-0.0848px] w-[567px]">
+        VESPER는 세계를 하나의 고정된 형태로 바라보지 않는다. 같은 대상도 빛과 환경, 시대적 맥락, 바라보는 시선에 따라 새로운 형태와 의미를 갖는다. VESPER는 이러한 인식의 변화에 주목하며, 하나의
+        오브제가 서로 다른 세계 속에서 어떻게 재해석될 수 있는지를 제품과 캠페인을 통해 탐구한다.
+      </p>
+      <p className={`${lbl} left-[247px] top-[calc(40%+74.84px)]`}>세계를 바라보는 인간</p>
+      <p className={`${lbl} left-[calc(20%+247.84px)] top-[calc(60%+46.18px)]`}>시선을 잇는 아이웨어</p>
+      <p className={`${lbl} left-[calc(20%+252.46px)] top-[calc(60%+27.71px)]`}>vesper eyewear</p>
+      <p className={`${lbl} left-[calc(60%+161.7px)] top-[calc(60%+87px)]`}>다양하게 인식되는 세계</p>
+      <div className="absolute h-[50.018px] left-[263.18px] top-[calc(20%+168.18px)] w-[98.782px]">
+        <img alt="" className="absolute block inset-0 max-w-none size-full" src={A("p6-g459.svg")} />
+      </div>
+      <p className={`${w} left-[263.18px] top-[calc(40%+52.87px)]`}>Observer</p>
+      <p className={`${w} left-[calc(60%+182.5px)] top-[calc(20%-3.96px)]`}>WORLD A</p>
+      <p className={`${w} left-[calc(60%+182.5px)] top-[calc(40%+3.21px)]`}>WORLD B</p>
+      <p className={`${w} left-[calc(60%+182.5px)] top-[calc(60%+21px)]`}>WORLD C</p>
+      {/* the sight lines draw out from the observer to the three worlds */}
+      <div data-anim="draw" className="absolute h-[383.312px] left-[calc(20%+118.44px)] top-[calc(20%+1.82px)] w-[619.263px]">
+        <div className="absolute inset-[-0.77%_-0.26%_-0.77%_0]">
+          <img alt="" className="block max-w-none size-full" src={A("p6-v240.svg")} />
+        </div>
+      </div>
+      {["calc(20% + 46.87px)", "calc(20% + 146.22px)", "calc(40% + 65.6px)"].map((t) => (
+        <div key={t} className="absolute bg-[#d9d9d9] left-[calc(20%+266.32px)] size-[94.738px]" style={{ top: t }} />
+      ))}
+    </Frame>
+  );
+}
+
+/* 07–09 — the three axes: one layout, the images and words change */
+function Axis({ a, b, ko, img1, img2, gap, koLeft, koTop }: { a: string; b: string; ko: string; img1: string; img2: string; gap: number; koLeft: number; koTop: number }) {
+  return (
+    <Frame morph>
+      <div className="absolute h-[447px] left-0 top-[calc(20%+46px)] w-[1440px]">
+        <div className="absolute flex flex-col gap-[30px] items-center left-[383px] top-[40px] w-[674px]">
+          <div className="relative w-[674px] h-[248px]">
+            <div className="absolute h-[247px] left-0 top-0 w-[330px]">
+              <img alt="" className="absolute inset-0 max-w-none object-cover size-full" src={A(img1)} />
+            </div>
+            <div className="absolute h-[247px] left-[344px] top-px w-[330px]">
+              <img alt="" className="absolute inset-0 max-w-none object-cover size-full" src={A(img2)} />
+            </div>
+          </div>
+          <div className="relative whitespace-nowrap" style={{ width: gap + 140, height: koTop + 28 }}>
+            <p className="absolute fb-inter leading-[43.2px] left-0 top-0 text-[#191919] text-[28.8px] tracking-[-0.9px]">{a}</p>
+            <p className="absolute fb-inter leading-[43.2px] top-0 text-[#191919] text-[28.8px] tracking-[-0.9px]" style={{ left: gap }}>
+              {b}
+            </p>
+            <p className="absolute fb-ko leading-[27.9px] text-[#4a4744] text-[14.7px] tracking-[-0.1px]" style={{ left: koLeft, top: koTop }}>
+              {ko}
+            </p>
+          </div>
+        </div>
+        <div className="-translate-x-1/2 absolute h-0 left-[calc(50%+0.25px)] top-[413.5px] w-[498.5px]">
+          <div className="absolute inset-[-2.89px_0]">
+            <img alt="" className="block max-w-none size-full" src={A("p7-line.svg")} />
+          </div>
+        </div>
+      </div>
+    </Frame>
+  );
+}
+
+/* 10 — Symbols */
+function Symbols() {
+  const items = [
+    ["The Evening Star", 127, "전환 · 시작 · 경계의 순간", 131],
+    ["The Aperture", 502, "시선 · 인식 · 세계를 바라보는 통로", 465],
+    ["The Infinite Loop", 831, "연속성 · 순환 · 끊어지지 않는 연결", 809],
+    ["The Horizon", 1177, "서로 다른 영역의 접점 · 변화", 1153],
+  ] as const;
+  return (
+    <Frame>
+      <div className="absolute h-[510px] left-0 top-[100px] w-[1440px]">
+        <p className={`${TITLE} left-[40px] top-[40px]`}>Symbols</p>
+        <p className={`${SUB} left-[40px] top-[91.2px]`}>세계관의 상징 체계</p>
+        {items.map(([en, x, ko, kx]) => (
+          <div key={en}>
+            <p className="absolute fb-inter leading-[19.9px] text-[#191919] text-[19px] top-[422px] tracking-[-0.6px] whitespace-nowrap" style={{ left: x }}>
+              {en}
+            </p>
+            <p className={`${SUB} top-[449.9px]`} style={{ left: kx }}>
+              {ko}
+            </p>
+          </div>
+        ))}
+        <div className="absolute left-[126px] size-[147px] top-[210px]">
+          <img alt="" className="absolute block inset-0 max-w-none size-full" src={A("p10-star.svg")} />
+        </div>
+        <div className="absolute h-[88.199px] left-[471px] top-[239px] w-[174.187px]">
+          <img alt="" className="absolute block inset-0 max-w-none size-full" src={A("p10-eye.svg")} />
+        </div>
+        <div className="absolute h-[73.36px] left-[816px] top-[246px] w-[173px]">
+          <div className="absolute inset-[-4.77%_-2.02%]">
+            <img alt="" className="block max-w-none size-full" src={A("p10-loop.svg")} />
+          </div>
+        </div>
+        <div className="absolute left-[1153px] size-[152px] top-[207px]" style={{ backgroundImage: "linear-gradient(180deg, rgb(227, 203, 177) 12.019%, rgb(223, 214, 237) 31.731%, rgb(223, 214, 237) 69.712%, rgb(102, 86, 79) 100%)" }} />
+      </div>
+    </Frame>
+  );
+}
+
+/* 11 — Collection 001 */
+function Collection() {
+  const left = ["해체", "자연적", "황혼", "Amber, Rust", "태양광", "거칠고 불규칙함", "유기적", "본능과 자유"];
+  const right = ["극대화", "인공적", "심야", "Violet, Electric Blue", "인공광", "매끄럽고 반사적임", "정교하고 통제됨", "이성과 통제"];
+  const col = "absolute flex flex-col fb-ko gap-[14px] h-[266px] items-center leading-[21px] text-[#707070] text-[14px] text-center top-[calc(40%+21px)]";
+  const t13 = "absolute fb-inter leading-[22.635px] text-[12.915px] tracking-[-0.6797px] whitespace-nowrap";
+  return (
+    <Frame>
+      <p className="absolute fb-inter leading-[28.8px] left-[40px] text-[#191919] text-[28.8px] top-[60px] tracking-[-1px] whitespace-nowrap">Collection 001</p>
+      <p className="absolute fb-ko leading-[13px] left-[40px] text-[#8b8780] text-[8.667px] top-[94.14px] whitespace-nowrap">One form, two worlds.</p>
+      <p className="absolute fb-mono leading-[17.852px] left-[calc(20%+273px)] text-[#8b8780] text-[11.864px] top-[calc(20%+48px)] tracking-[1.4688px] whitespace-nowrap">WORLD 01 — THE DECONSTRUCTED FUTURE</p>
+      <p className="absolute fb-inter leading-[37.625px] left-[calc(20%+236px)] text-[#191919] text-[35.817px] top-[calc(20%+75.11px)] tracking-[-1.1299px] whitespace-nowrap">When civilization fades.</p>
+      <p className="absolute fb-mono leading-[17.852px] left-[calc(20%+268px)] text-[#8b8780] text-[11.864px] top-[121px] tracking-[1.4688px] whitespace-nowrap">WORLD 02 — THE HYPERDEVELOPED FUTURE</p>
+      <p className="absolute fb-inter leading-[37.625px] left-[calc(20%+172px)] text-[#191919] text-[35.817px] top-[148.11px] tracking-[-1.1299px] whitespace-nowrap">When civilization exceeds itself.</p>
+      <div className="-translate-x-1/2 absolute h-[399px] left-1/2 top-[calc(20%+155px)] w-[978.807px]">
+        <p className="-translate-x-1/2 absolute fb-ko h-[36.705px] leading-[18.964px] left-[calc(50%+0.34px)] text-[#4a4744] text-[9.992px] text-center top-[335.11px] w-[397.641px]">
+          미래는 하나의 정해진 모습으로 존재하지 않는다. 첫 번째 컬렉션은 상반된 두 미래 속에서 하나의 아이웨어가 어떤 의미를 갖는지 탐구한다. 환경과 인물, 빛과 색은 변하지만 조형은 유지된다.
+        </p>
+        <p className={`${t13} left-[182.85px] text-[#191919] top-[239.27px]`}>해체된 미래</p>
+        <p className={`${t13} left-[154.98px] text-[#858585] top-[59.14px]`}>POST-APOCALYPSE</p>
+        <div className="absolute left-[167.89px] size-[89.044px] top-[116.24px]">
+          <div className="absolute inset-[-24.5%]">
+            <img alt="" className="block max-w-none size-full" src={A("p11-e25.svg")} />
+          </div>
+        </div>
+        <p className="absolute fb-inter leading-[36.458px] left-[calc(50%-28.55px)] text-[#191919] text-[12.915px] top-[250.82px] tracking-[-1.0948px] whitespace-nowrap">하나의 형태</p>
+        <p className="absolute fb-inter leading-[36.458px] left-[calc(50%-36.34px)] text-[#858585] text-[20.802px] top-[27.19px] tracking-[-1.0948px] whitespace-nowrap">VESPER</p>
+        <div className="-translate-x-1/2 absolute left-[calc(50%+0.34px)] size-[114.874px] top-[96.52px]">
+          <div className="absolute inset-[-30.59%]">
+            <img alt="" className="block max-w-none size-full" src={A("p11-e23.svg")} />
+          </div>
+        </div>
+        <p className={`${t13} left-[743.62px] text-[#858585] top-[59.14px]`}>CYBERPUNK</p>
+        <p className={`${t13} left-[750.42px] text-[#191919] top-[239.27px]`}>확장된 미래</p>
+        <div className="absolute left-[735.46px] size-[89.044px] top-[116.24px]">
+          <div className="absolute inset-[-24.5%]">
+            <img alt="" className="block max-w-none size-full" src={A("p11-e24.svg")} />
+          </div>
+        </div>
+        <div className="absolute left-[479.89px] size-[19.032px] top-[144.78px]">
+          <img alt="" className="absolute block inset-0 max-w-none size-full" src={A("p11-e26.svg")} />
+        </div>
+        <div className="absolute left-[452.7px] size-[73.411px] top-[117.59px]">
+          <img alt="" className="absolute block inset-0 max-w-none size-full" src={A("p11-e27.svg")} />
+        </div>
+      </div>
+      <div className={`${col} left-[110px] w-[94px]`}>
+        {left.map((t) => (
+          <p key={t} className="w-full whitespace-nowrap">
+            {t}
+          </p>
+        ))}
+      </div>
+      <div className={`${col} left-[calc(80%+54px)] w-[126px]`}>
+        {right.map((t) => (
+          <p key={t} className="w-full whitespace-nowrap">
+            {t}
+          </p>
+        ))}
+      </div>
+    </Frame>
+  );
+}
+
+/* 12 — Typography (Figma frame "Brand / 15") */
+function Typography() {
+  return (
+    <Frame>
+      <div className="absolute h-[98.8px] left-[calc(20%+127px)] top-[172px] w-[640px]">
+        <img alt="VESPER" className="absolute inset-0 max-w-none object-cover size-full" src={A("p15-logo.png")} />
+      </div>
+      <p className={`${MONO} left-[calc(80%+11.9px)] top-[91.5px]`}>NIGHT</p>
+      <p className={`${TITLE} left-[40px] top-[60px]`}>Typography</p>
+      <p className={`${SUB} left-[40px] top-[111.2px]`}>세 가지 계층</p>
+      <p className={`${MONO} left-[calc(20%+127px)] top-[60px]`}>01 — DISPLAY · SERIF</p>
+      <p className={`${MONO} left-[calc(20%+127px)] top-[calc(40%+21px)]`}>02 — HEADLINE · SANS-SERIF</p>
+      <p className="absolute fb-inter leading-[47.7px] left-[calc(20%+127px)] text-[#191919] text-[51.8px] top-[calc(40%+80px)] tracking-[-2.6px] whitespace-nowrap">The evening star.</p>
+      <p className="absolute fb-inter leading-[47.7px] left-[calc(20%+127px)] text-[#858585] text-[51.8px] top-[calc(40%+133px)] tracking-[-2.6px] whitespace-nowrap">One form, two worlds.</p>
+      <p className={`${MONO} left-[calc(20%+127px)] top-[calc(60%+127px)]`}>03 — RECORD · MONOSPACE</p>
+      <div className="absolute fb-mono left-[calc(20%+127px)] text-[#191919] text-[14px] top-[calc(60%+158.8px)] tracking-[1.1px] w-[788.7px] leading-[29.4px]">
+        <p>VESPER / ARCHIVE — N° 001 DUSK</p>
+        <p>00:26:14:02 — FRAME 032</p>
+      </div>
+      <button data-goto-scene="9" className="absolute right-[40px] bottom-[40px] fb-mono text-[10.5px] tracking-[1.3px] text-[#191919] u-link">
+        NEXT — PROCESS →
+      </button>
+    </Frame>
+  );
+}
+
+export default function BrandPage() {
+  return (
+    <>
+      <Cover />
+      <EveningStar />
+      <BetweenWorlds />
+      <Positioning />
+      <WorldNotFixed />
+      <Axis a="Reality" b="Unreality" gap={442} koLeft={53} koTop={52} img1="p7-a.jpg" img2="p7-b.jpg" ko="현실적인 제품을 비현실적인 공간과 서사 속에 배치해 새로운 감각을 유도한다." />
+      <Axis a="Present" b="Future" gap={464} koLeft={79} koTop={61.2} img1="p8-a.jpg" img2="p8-b.jpg" ko="현재의 기술과 소재로 아직 존재하지 않는 시대의 미적 언어를 탐구한다." />
+      <Axis a="Nature" b="Artificiality" gap={432} koLeft={28} koTop={61.2} img1="p9-a.jpg" img2="p9-b.jpg" ko="유기적인 곡선과 정교한 구조, 서로 다른 기원의 형태와 소재를 하나의 조형으로 잇는다." />
+      <Symbols />
+      <Collection />
+      <Typography />
     </>
   );
 }
