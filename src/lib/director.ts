@@ -1472,6 +1472,7 @@ export class Director {
     this.listen(w, "pointermove", (e: PointerEvent) => {
       toX(e.clientX);
       toY(e.clientY);
+      gsap.killTweensOf(c, "opacity");
       gsap.set(c, { opacity: 1 });
       const t = e.target as Element | null;
       const view = !!t?.closest("[data-cframe], [data-tile], [data-about-tile]") && !this.lb.open && !this.focus.open;
@@ -1678,7 +1679,11 @@ export class Director {
       gsap.to(this.q("[data-peek-shade]"), { opacity: 1, duration: 0.4, overwrite: true });
       gsap.set(this.qa("[data-nav-line]"), { yPercent: 0 });
     }
-    this.peekTimer = window.setTimeout(() => this.hidePeek(), 2400);
+    this.peekTimer = window.setTimeout(() => {
+      this.hidePeek();
+      // Over the film a still pointer disappears too; the next move brings it back.
+      if (this.scene === 0) gsap.to(this.q("[data-cursor]"), { opacity: 0, duration: 0.5 });
+    }, 2400);
   }
   private hidePeek(now = false) {
     clearTimeout(this.peekTimer);
