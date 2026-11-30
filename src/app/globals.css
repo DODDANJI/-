@@ -20,8 +20,8 @@
 
 /* Accent: the VESPER lens gradient, amber dusk to violet night. */
 :root {
-  --amber: #e8925a;
-  --violet: #a5679a;
+  --amber: #d39761;
+  --violet: #7953b5;
 }
 
 /*
@@ -1027,4 +1027,189 @@ html.has-cursor * {
 .nav-item[aria-current="true"]::after {
   transform: scaleX(1);
   background: linear-gradient(90deg, var(--amber), var(--violet));
+}
+
+/* ------------------------------------------------------------------ */
+/* Brand book (scene 03)                                               */
+/* ------------------------------------------------------------------ */
+.b-page {
+  color: #f2efea;
+}
+.b-sec {
+  padding-top: 13svh;
+  padding-bottom: 4svh;
+  align-items: start;
+}
+.b-h {
+  font-size: clamp(26px, 2.5vw, 40px);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+.b-h-ko {
+  font-family: var(--font-ko);
+  font-size: 13px;
+  letter-spacing: -0.01em;
+  color: rgba(242, 239, 234, 0.5);
+}
+.b-ko {
+  font-family: var(--font-ko);
+  font-size: clamp(14px, 1.05vw, 16px);
+  line-height: 1.85;
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+  color: rgba(242, 239, 234, 0.74);
+}
+.b-ko b {
+  color: #fff;
+  font-weight: 600;
+}
+.b-ko-lead {
+  font-family: var(--font-ko);
+  font-size: clamp(15px, 1.25vw, 19px);
+  color: rgba(242, 239, 234, 0.6);
+}
+.b-table > div {
+  display: grid;
+  grid-template-columns: 34% 1fr;
+  gap: 24px;
+  padding: 15px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.b-table > div:last-child {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+.b-table dt {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(242, 239, 234, 0.5);
+  padding-top: 3px;
+}
+.b-table dd {
+  font-size: 16px;
+}
+.b-table dd[lang="ko"] {
+  font-family: var(--font-ko);
+}
+.b-row {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  gap: 16px;
+  padding: 28px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.b-row-n {
+  font-size: 40px;
+  line-height: 1;
+  font-weight: 300;
+  color: rgba(242, 239, 234, 0.4);
+}
+.b-card {
+  aspect-ratio: 16 / 10;
+  background: #111113;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  display: grid;
+  place-items: center;
+}
+.b-contrast {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.b-contrast th {
+  text-align: left;
+  font-weight: 500;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25);
+}
+.b-contrast th:nth-child(2) {
+  color: var(--amber);
+}
+.b-contrast th:nth-child(3) {
+  color: #9b86d6;
+}
+.b-contrast td {
+  font-family: var(--font-ko);
+  padding: 11px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  color: rgba(242, 239, 234, 0.78);
+}
+.b-contrast td:first-child,
+.b-contrast th:first-child {
+  width: 26%;
+  color: rgba(242, 239, 234, 0.5);
+}
+.b-dna {
+  display: grid;
+  grid-template-columns: 132px 1fr;
+  gap: 28px;
+  padding: 24px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  align-items: start;
+}
+.b-dna-img {
+  width: 132px;
+  height: 132px;
+  overflow: hidden;
+  background: #fff;
+}
+.b-dna-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.9);
+}
+.b-swatch {
+  height: 30svh;
+  min-height: 180px;
+}
+.b-swatch-silver {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 3px),
+    linear-gradient(160deg, #e7dccf, #b9ab9a 55%, #8d806f);
+}
+.b-swatch-dusk {
+  height: 18svh;
+  background: linear-gradient(90deg, #c3a9cb, #d4abbd 40%, #e2c0b0 70%, #eed3a6);
+}
+.b-chip {
+  height: 72px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.b-signature {
+  height: 16svh;
+  background: linear-gradient(90deg, #d39761 0%, #c39fa8 35%, #7953b5 68%, #090e24 100%);
+}
+.b-type {
+  padding: 34px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.brand-logo {
+  width: min(52vw, 680px);
+  aspect-ratio: 4300 / 664;
+  background: #f2efea;
+  -webkit-mask: url("/vesper-logotype.svg") 0 0 / 100% 100% no-repeat;
+  mask: url("/vesper-logotype.svg") 0 0 / 100% 100% no-repeat;
+}
+.brand-logo-sm {
+  width: min(26vw, 340px);
+}
+.b-mono {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 2;
+  letter-spacing: 0.06em;
+}
+.b-manifesto {
+  padding-top: 18svh;
+  padding-bottom: 10svh;
+}
+.b-manifesto-line {
+  font-family: var(--font-ko);
+  font-size: clamp(20px, 1.9vw, 30px);
+  line-height: 1.6;
+  letter-spacing: -0.02em;
+  word-break: keep-all;
+  color: #f2efea;
 }

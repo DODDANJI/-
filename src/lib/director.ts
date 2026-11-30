@@ -180,6 +180,7 @@ export class Director {
     gsap.ticker.add(this.revealTick);
     gsap.ticker.add(this.lineTick);
     gsap.ticker.add(this.shutterTick);
+    gsap.ticker.add(this.brandTick);
     gsap.ticker.add(this.canvasTick);
     this.initCursor();
     this.startClocks();
@@ -216,6 +217,7 @@ export class Director {
     gsap.ticker.remove(this.revealTick);
     gsap.ticker.remove(this.lineTick);
     gsap.ticker.remove(this.shutterTick);
+    gsap.ticker.remove(this.brandTick);
     clearTimeout(this.idleTimer);
     clearTimeout(this.peekTimer);
     gsap.ticker.remove(this.canvasTick);
@@ -414,18 +416,18 @@ export class Director {
         break;
       }
 
-      /* 02 → 03 : the logotype docks in the header; the Post-Apocalypse composition opens beneath it. */
       /* 02 → 03 : the logotype docks in the header; the film gives way to dusk on black and
-         the name's meaning rises in. */
+         the brand book opens on its aperture. */
       case 2: {
         const brand = this.sceneEl(S_BRAND);
+        const hero = brand.querySelector("[data-bhero]") as HTMLElement;
         show(brand, 0);
         tl.fromTo(logo, this.gs(this.logoAbout()), { ...this.gs(header), duration: 1.1 }, 0);
         linesOut(this.lines(2), 0, 0.02, 0.5);
         tl.fromTo(this.q("[data-about-band]"), { yPercent: 0 }, { yPercent: 100, duration: 0.6, ease: IN }, 0);
         tl.fromTo(brand.querySelector("[data-brand-bg]"), { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power2.inOut" }, 0.2);
-        linesIn(this.lines(S_BRAND), 0.55, 0.05);
-        tl.fromTo(this.qa("[data-brand-rule]", brand), { scaleX: 0 }, { scaleX: 1, duration: 1.0, ease: EASE, stagger: 0.1 }, 0.8);
+        tl.fromTo(brand.querySelector("[data-brand-eye]"), { scaleY: 0.02, opacity: 0 }, { scaleY: 1, opacity: 1, duration: 1.0, ease: EASE }, 0.45);
+        linesIn(this.qa("[data-line]", hero), 0.6, 0.06);
         show(this.sceneEl(2), 1.1, false);
         break;
       }
@@ -438,12 +440,13 @@ export class Director {
         tl.fromTo(this.q("[data-logo-light]"), { opacity: 1 }, { opacity: 0, duration: 0.8, ease: "power2.inOut" }, 0.1);
         tl.fromTo(this.q("[data-header]"), { color: "#ffffff" }, { color: INK, duration: 0.7 }, 0.15);
         show(this.sceneEl(S_POST), 0);
-        linesOut(this.lines(S_BRAND), 0, 0.015, 0.5);
+        tl.fromTo(this.track(S_BRAND), { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.45, ease: "power1.in" }, 0);
         tl.fromTo(brand.querySelector("[data-brand-bg]"), { opacity: 1 }, { opacity: 0, duration: 0.7, ease: "power2.inOut" }, 0.15);
         tl.fromTo(frames, { autoAlpha: 1, clipPath: "inset(100% 0% 0% 0%)" }, { autoAlpha: 1, clipPath: "inset(0% 0% 0% 0%)", duration: 1.1, stagger: 0.1 }, 0.35);
         tl.fromTo(frames.map((f) => f.querySelector("img")), { scale: 1.25 }, { scale: 1, duration: 1.4, stagger: 0.1 }, 0.35);
         linesIn(this.lines(S_POST), 0.7, 0.08);
         show(brand, 0.9, false);
+        tl.fromTo(this.track(S_BRAND), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01, immediateRender: false }, 0.92);
         break;
       }
 
@@ -712,6 +715,7 @@ export class Director {
       }
       if (this.isCampaign(target) && target !== S_PROCESS) this.setTrack(target, 0);
       if (target === S_PROCESS) this.resetProcess(false);
+      if (target === S_BRAND) this.armBrand();
       if (target === S_ARCHIVE) this.centerRegion();
       this.scene = target;
       this.settleVisibility(target);
@@ -834,7 +838,14 @@ export class Director {
     if (to === S_PROCESS && from > S_PROCESS) this.resetProcess(true);
     // Each campaign is entered/left at the reel end that faces the neighbouring scene:
     // About ↔ start of Post-Apocalypse, Post end ↔ Cyber start, Cyber end ↔ Archive.
-    if (pair === S_BRAND) this.setTrack(S_POST, 0);
+    // About ↔ the top of the brand book; its end ↔ the start of Chapter 01.
+    if (pair === 2) this.setTrack(S_BRAND, 0);
+    if (to === S_BRAND && from < S_BRAND) this.armBrand();
+    if (to === S_BRAND && from > S_BRAND) this.armBrand(true);
+    if (pair === S_BRAND) {
+      this.setTrack(S_BRAND, Infinity);
+      this.setTrack(S_POST, 0);
+    }
     if (pair === S_POST) {
       this.setTrack(S_POST, Infinity);
       this.setTrack(S_CYBER, 0);
@@ -859,7 +870,7 @@ export class Director {
   /* ---------------------------------------------------------------- */
 
   private isCampaign(i = this.scene) {
-    return i === S_POST || i === S_CYBER || i === S_C3 || i === S_PROCESS;
+    return i === S_BRAND || i === S_POST || i === S_CYBER || i === S_C3 || i === S_PROCESS;
   }
   private track(i: number) {
     return this.q(`[data-scene="${i}"] [data-track]`);
@@ -1744,6 +1755,38 @@ export class Director {
   private onDetailContent(t: EventTarget | null) {
     return !!(t as Element | null)?.closest?.("button, a, [data-lb-img], [data-focus-img], h3, p, [data-line]");
   }
+
+  /* ---------------------------------------------------------------- */
+  /* Brand book: blocks rise in as they scroll into view                */
+  /* ---------------------------------------------------------------- */
+
+  /** Sets every block of the brand book waiting (or all shown, when entered from below). */
+  private armBrand(shown = false) {
+    const els = this.qa("[data-breveal]", this.sceneEl(S_BRAND));
+    gsap.killTweensOf(els);
+    els.forEach((el) => {
+      if (shown || this.reduced) {
+        delete el.dataset.wait;
+        gsap.set(el, { autoAlpha: 1, y: 0 });
+      } else {
+        el.dataset.wait = "";
+        gsap.set(el, { autoAlpha: 0, y: 48 });
+      }
+    });
+    // The hero's lines are part of the entrance; the rest of the book's lines stand.
+    const hero = this.q("[data-bhero]", this.sceneEl(S_BRAND));
+    gsap.set(this.lines(S_BRAND).filter((l) => !hero?.contains(l)), { yPercent: 0 });
+  }
+  private brandTick = () => {
+    if (this.scene !== S_BRAND) return;
+    const H = this.m.H;
+    for (const el of this.qa("[data-breveal][data-wait]", this.sceneEl(S_BRAND))) {
+      const r = el.getBoundingClientRect();
+      if (r.top > H * 0.9) continue;
+      delete el.dataset.wait;
+      gsap.to(el, { autoAlpha: 1, y: 0, duration: 1.0, ease: OUT, overwrite: true });
+    }
+  };
 
   /** Lights the current scene in the header menu (01 belongs to the logotype, 00 to "Intro"). */
   private setNav(i: number) {

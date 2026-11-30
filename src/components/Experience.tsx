@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
+import BrandPage from "./BrandPage";
 import { useEffect, useRef } from "react";
 import { Director } from "@/lib/director";
 import { LOGO_PATHS, LOGO_VIEWBOX } from "@/lib/logo";
@@ -84,13 +85,6 @@ const PROCESS = [
     text: "Built with Claude as an interactive site — scenes, transitions, the archive canvas — and synced back to Figma.",
     out: "",
   },
-];
-
-/** Brand scene: the three ideas behind the frame. */
-const BRAND_KEYS = [
-  { n: "01", en: "Fluid", text: "One silver line follows the face, with no break between brow and temple.", ko: "끊김 없이 얼굴을 따라 흐르는 하나의 실버 라인." },
-  { n: "02", en: "Infinite", text: "The hinge loops like ∞: a joint that reads as a single, endless form.", ko: "∞처럼 이어지는 인피니티 힌지, 끝없이 이어지는 하나의 형태." },
-  { n: "03", en: "Two Worlds", text: "Amber dusk and violet night meet in one gradient lens.", ko: "앰버빛 황혼과 보랏빛 밤이 하나의 그라데이션 렌즈에서 만난다." },
 ];
 
 /** Designer profile: contact rows. */
@@ -424,45 +418,11 @@ export default function Experience() {
       <section data-scene="3" className="scene text-white" aria-label="Brand">
         {/* Dusk on black: the hour the name comes from. */}
         <div data-brand-bg className="absolute inset-0 bg-black brand-dusk" aria-hidden="true" />
-        <div className="absolute inset-0 grid12 content-start pt-[calc(var(--hh)+5svh)] pb-[var(--m)]">
-          <div className="col-span-12 md:col-span-6 t-idx text-white/60">
-            <L>N°000 / Brand</L>
+        {/* The brand book scrolls beneath the header line. */}
+        <div className="absolute inset-0 overflow-hidden [clip-path:inset(var(--hh)_0_0_0)]">
+          <div data-track className="absolute left-0 top-0 w-full will-change-transform">
+            <BrandPage />
           </div>
-          <div className="col-span-12 md:col-span-6 t-idx text-white/60 md:text-right">
-            <L>ves·per /ˈves-pər/ — noun</L>
-          </div>
-
-          <h2 className="col-span-12 brand-statement mt-[7svh]">
-            <L>The evening star.</L>
-            <L className="text-white/45">One form, two worlds.</L>
-          </h2>
-
-          <div className="col-span-12 md:col-span-6 mt-[4svh]">
-            <p className="t-body text-white/80 max-w-[30rem]">
-              <L>Vesper is the first star of the evening: the hour between dusk and night. VESPER the eyewear lives in that hour, between a desert at sunset and a city after dark.</L>
-            </p>
-            <p lang="ko" className="process-ko brand-ko mt-2 max-w-[30rem]">
-              <L>베스퍼는 저녁에 가장 먼저 뜨는 별, 해 질 녘과 밤 사이의 시간이다. VESPER는 그 시간 위에 선다. 해 지는 사막과 어둠이 내린 도시, 두 세계 사이에.</L>
-            </p>
-          </div>
-
-          <ol className="col-span-12 grid grid-cols-1 md:grid-cols-3 gap-x-[var(--g)] mt-[8svh]">
-            {BRAND_KEYS.map((k) => (
-              <li key={k.n} className="relative pt-4">
-                <span data-brand-rule className="brand-rule" aria-hidden="true" />
-                <div className="flex items-baseline gap-3">
-                  <L className="t-idx text-white/50">{k.n}</L>
-                  <L className="t-h2">{k.en}</L>
-                </div>
-                <p className="t-body text-white/70 mt-2 max-w-[22rem]">
-                  <L>{k.text}</L>
-                </p>
-                <p lang="ko" className="process-ko brand-ko mt-1">
-                  <L>{k.ko}</L>
-                </p>
-              </li>
-            ))}
-          </ol>
         </div>
       </section>
 
