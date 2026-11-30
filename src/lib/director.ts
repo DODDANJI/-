@@ -1156,26 +1156,34 @@ export class Director {
    * meter under "Next — Outro" (in grid mode, only once the end of the page is reached) and,
    * when it is full, the archive runs on into the Outro.
    */
-  private travel = 0;
+  private travel = 0; // > 0: on towards the Outro; < 0: back towards Chapter 03
   private archTravel(dy: number) {
     if (this.scene !== S_ARCHIVE || this.busy || this.archBusy) return;
     let d = dy * 1.6;
     if (this.mode === "grid") {
+      // Sorted mode: only travel past the ends of the page counts.
       const L = this.camLimits();
       if (this.cam.ty < L.bottom - 2 && d > 0) d = 0;
+      if (this.cam.ty > L.top + 2 && d < 0) d = 0;
     }
-    const full = this.mode === "grid" ? this.m.H * 0.5 : this.m.H * 1.4;
-    this.travel = Math.max(0, Math.min(full, this.travel + d));
-    const p = this.travel / full;
-    gsap.to(this.q("[data-arch-meter]"), { scaleX: p, duration: 0.4, ease: "power2.out", overwrite: true });
-    if (p >= 1 && this.wheelOk()) {
+    // Changing direction starts the other meter afresh.
+    if (Math.sign(d) && Math.sign(d) !== Math.sign(this.travel)) this.travel = 0;
+    const fwd = this.mode === "grid" ? this.m.H * 0.5 : this.m.H * 1.4;
+    const back = this.mode === "grid" ? this.m.H * 0.4 : this.m.H * 0.9;
+    this.travel = Math.max(-back, Math.min(fwd, this.travel + d));
+    const pf = Math.max(0, this.travel) / fwd;
+    const pb = Math.max(0, -this.travel) / back;
+    gsap.to(this.q("[data-arch-meter]"), { scaleX: pf, duration: 0.4, ease: "power2.out", overwrite: true });
+    gsap.to(this.q("[data-arch-meter-back]"), { scaleX: pb, duration: 0.4, ease: "power2.out", overwrite: true });
+    if ((pf >= 1 || pb >= 1) && this.wheelOk()) {
       this.travel = 0;
-      this.next();
+      if (pf >= 1) this.next();
+      else this.prev();
     }
   }
   private resetTravel() {
     this.travel = 0;
-    gsap.set(this.q("[data-arch-meter]"), { scaleX: 0 });
+    gsap.set([this.q("[data-arch-meter]"), this.q("[data-arch-meter-back]")], { scaleX: 0 });
   }
 
   /** Sorted mode scrolls vertically only, between the top of the page and its end. */

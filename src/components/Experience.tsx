@@ -584,6 +584,13 @@ export default function Experience() {
               </span>
             </L>
           </div>
+          <div className="absolute left-[var(--m)] bottom-[var(--m)] t-idx pointer-events-auto">
+            <button data-goto-scene="5" className="u-link relative">
+              <L i>← Chapter 03</L>
+              {/* Fills as the visitor scrolls back up; when full, the archive returns to Chapter 03. */}
+              <span data-arch-meter-back className="absolute left-0 right-0 -bottom-1.5 h-px bg-current origin-right" style={{ transform: "scaleX(0)" }} aria-hidden="true" />
+            </button>
+          </div>
           <div className="absolute right-[var(--m)] bottom-[var(--m)] t-idx pointer-events-auto">
             <button data-goto-scene="7" className="u-link relative">
               <L i>Next — Outro →</L>
