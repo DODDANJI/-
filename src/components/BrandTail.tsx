@@ -54,7 +54,6 @@ export default function BrandTail() {
           모든 환경을 걷어내면, 하나의 조형만 남는다.
         </p>
         <div data-breveal className="ft-hero">
-          <span className="ft-orb ft-orb-hero" aria-hidden="true" />
           <img src={src("v47")} alt="VESPER, front" draggable={false} />
         </div>
         <div data-breveal className="ft-two">
@@ -81,7 +80,6 @@ export default function BrandTail() {
           {DNA.map((d, i) => (
             <li key={d.n} data-breveal className="ft-dna-item" style={{ marginTop: `calc(var(--u) * ${i % 2 ? 90 : 0})` }}>
               <div className="ft-dna-disc">
-                <span className="ft-orb ft-orb-disc" aria-hidden="true" />
                 <img src={src(d.img, "md")} alt="" style={{ objectPosition: d.pos }} draggable={false} />
               </div>
               <div className="ft-n">{d.n}</div>
@@ -140,7 +138,7 @@ export default function BrandTail() {
               <div className="ft-dots">
                 {p.c.map(([n, hex]) => (
                   <div key={n} className="ft-dot-item">
-                    <span className="ft-dot" style={{ background: hex, boxShadow: `0 calc(var(--u) * 18) calc(var(--u) * 40) ${hex}55` }} />
+                    <span className="ft-dot" style={{ background: hex }} />
                     <span className="ft-dot-name">{n}</span>
                     <span className="ft-dot-hex">{hex}</span>
                   </div>
@@ -192,8 +190,8 @@ export default function BrandTail() {
 
       <div className="ft-end">
         <span>End of brand book</span>
-        <button data-goto-scene="4" className="u-link">
-          Next — Chapter 01 →
+        <button data-goto-scene="9" className="u-link">
+          Next — Process →
         </button>
       </div>
     </div>

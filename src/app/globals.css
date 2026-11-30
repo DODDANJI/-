@@ -585,9 +585,9 @@ html.has-cursor * {
 
 /* Chapter images: room for the scroll drift, and the light band that crosses the
    glass as an image opens (moved by --sheen). */
+[data-scene="3"] [data-cimg],
 [data-scene="4"] [data-cimg],
-[data-scene="5"] [data-cimg],
-[data-scene="6"] [data-cimg] {
+[data-scene="5"] [data-cimg] {
   scale: 1.08;
 }
 [data-cframe]::after {
@@ -607,9 +607,9 @@ html.has-cursor * {
 /* ------------------------------------------------------------------ */
 /* Chapter photos: viewfinder marks and small captions in the corners.  */
 /* ------------------------------------------------------------------ */
+[data-scene="3"],
 [data-scene="4"],
-[data-scene="5"],
-[data-scene="6"] {
+[data-scene="5"] {
   counter-reset: frame;
 }
 [data-cframe] {

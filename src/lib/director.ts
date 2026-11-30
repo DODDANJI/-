@@ -35,13 +35,13 @@ const SHUT = 0.45;
 const IDLE_MS = 90_000;
 /** Longest a scene-to-scene transition may run (s). */
 const MAX_STEP = 1.5;
-const S_OUTRO = 8;
+const S_OUTRO = 7;
 const INK = "#191919";
-const S_POST = 4;
-const S_CYBER = 5;
-const S_ARCHIVE = 7;
-const S_C3 = 6;
-const S_BRAND = 3;
+const S_POST = 3;
+const S_CYBER = 4;
+const S_ARCHIVE = 6;
+const S_C3 = 5;
+const S_BRAND = 8;
 /** Scenes set on black (besides the film, About and the Outro), for the jump veil. */
 const DARK_SCENES: number[] = [];
 
@@ -420,38 +420,18 @@ export class Director {
 
       /* 02 → 03 : the logotype docks in the header; the film gives way to dusk on black and
          the brand book opens on its aperture. */
+      /* 02 → 03 : the logotype docks in the header; Chapter 01's frames open. */
       case 2: {
-        const brand = this.sceneEl(S_BRAND);
-        const hero = brand.querySelector("[data-bhero]") as HTMLElement | null;
-        show(brand, 0);
-        tl.fromTo(logo, this.gs(this.logoAbout()), { ...this.gs(header), duration: 1.1 }, 0);
-        linesOut(this.lines(2), 0, 0.02, 0.5);
-        tl.fromTo(this.q("[data-about-band]"), { yPercent: 0 }, { yPercent: 100, duration: 0.6, ease: IN }, 0);
-        tl.fromTo(brand.querySelector("[data-brand-bg]"), { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power2.inOut" }, 0.2);
-        // The film gives way to ivory paper: logotype and header turn to ink.
-        tl.fromTo(this.q("[data-logo-light]"), { opacity: 1 }, { opacity: 0, duration: 0.7, ease: "power2.inOut" }, 0.25);
-        tl.fromTo(this.q("[data-header]"), { color: "#ffffff" }, { color: INK, duration: 0.6 }, 0.3);
-        tl.fromTo(brand.querySelector("[data-brand-eye]"), { scaleY: 0.02, opacity: 0, transformOrigin: "50% 50%" }, { scaleY: 1, opacity: 1, duration: 1.1, ease: EASE }, 0.55);
-        if (hero) linesIn(this.qa("[data-line]", hero), 0.6, 0.06);
-        // The first screen of the brand book rises in with the page.
-        tl.fromTo(this.qa("[data-breveal]", brand).filter((e) => e.getBoundingClientRect().top < H), { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 1.0, ease: OUT, stagger: 0.04 }, 0.6);
-        show(this.sceneEl(2), 1.1, false);
-        break;
-      }
-
-      /* 03 → 04 : the page turns light; Chapter 01's frames open. */
-      case S_BRAND: {
         const frames = this.frames(S_POST);
-        const brand = this.sceneEl(S_BRAND);
-        tl.fromTo(logo, this.gs(header), { ...this.gs(header), duration: 0.01 }, 0);
+        tl.fromTo(logo, this.gs(this.logoAbout()), { ...this.gs(header), duration: 1.3 }, 0);
+        tl.fromTo(this.q("[data-logo-light]"), { opacity: 1 }, { opacity: 0, duration: 0.9, ease: "power2.inOut" }, 0.1);
+        tl.fromTo(this.q("[data-header]"), { color: "#ffffff" }, { color: INK, duration: 0.7 }, 0.2);
         show(this.sceneEl(S_POST), 0);
-        tl.fromTo(this.track(S_BRAND), { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.45, ease: "power1.in" }, 0);
-        tl.fromTo(brand.querySelector("[data-brand-bg]"), { opacity: 1 }, { opacity: 0, duration: 0.7, ease: "power2.inOut" }, 0.15);
-        tl.fromTo(frames, { autoAlpha: 1, clipPath: "inset(100% 0% 0% 0%)" }, { autoAlpha: 1, clipPath: "inset(0% 0% 0% 0%)", duration: 1.1, stagger: 0.1 }, 0.35);
-        tl.fromTo(frames.map((f) => f.querySelector("img")), { scale: 1.25 }, { scale: 1, duration: 1.4, stagger: 0.1 }, 0.35);
-        linesIn(this.lines(S_POST), 0.7, 0.08);
-        show(brand, 0.9, false);
-        tl.fromTo(this.track(S_BRAND), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01, immediateRender: false }, 0.92);
+        linesOut(this.lines(2), 0, 0.025, 0.6);
+        tl.fromTo(frames, { autoAlpha: 1, clipPath: "inset(100% 0% 0% 0%)" }, { autoAlpha: 1, clipPath: "inset(0% 0% 0% 0%)", duration: 1.2, stagger: 0.12 }, 0.35);
+        tl.fromTo(frames.map((f) => f.querySelector("img")), { scale: 1.25 }, { scale: 1, duration: 1.5, stagger: 0.12 }, 0.35);
+        linesIn(this.lines(S_POST), 0.8, 0.08);
+        show(this.sceneEl(2), 1.4, false);
         break;
       }
 
@@ -552,15 +532,30 @@ export class Director {
 
       /* 06 → 07 : the logotype docks in the header; a fluid line runs through the five
          stages of the process and each stage appears as the line reaches it. */
+      /* Outro → Brand : the logotype docks in the header, the dark gives way to the white
+         page of the brand book and its first screen rises in. */
       case S_OUTRO: {
-        const sec = this.sceneEl(S_PROCESS);
-        show(sec, 0.15);
+        const brand = this.sceneEl(S_BRAND);
+        show(brand, 0.15);
         linesOut(this.lines(S_OUTRO), 0, 0.03, 0.55);
         tl.fromTo(logo, this.gs(this.logoOutro()), { ...this.gs(header), duration: 1.2 }, 0);
         tl.fromTo(this.q("[data-logo-light]"), { opacity: 1 }, { opacity: 0, duration: 0.7 }, 0.2);
         tl.fromTo(this.q("[data-header]"), { color: "#ffffff" }, { color: INK, duration: 0.6 }, 0.2);
-        tl.fromTo(this.qa("[data-line]", this.q("[data-pintro]")), { yPercent: 110 }, { yPercent: 0, duration: 1, ease: OUT, stagger: 0.07 }, 0.4);
+        tl.fromTo(brand.querySelector("[data-brand-bg]"), { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power2.inOut" }, 0.15);
+        tl.fromTo(this.qa("[data-breveal]", brand).filter((e) => e.getBoundingClientRect().top < H), { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 1.0, ease: OUT, stagger: 0.04 }, 0.5);
         show(this.sceneEl(S_OUTRO), 1.0, false);
+        break;
+      }
+
+      /* Brand → Process : the brand book fades; the process page opens on its title. */
+      case S_BRAND: {
+        const brand = this.sceneEl(S_BRAND);
+        show(this.sceneEl(S_PROCESS), 0);
+        tl.fromTo(logo, this.gs(header), { ...this.gs(header), duration: 0.01 }, 0);
+        tl.fromTo(this.track(S_BRAND), { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.45, ease: "power1.in" }, 0);
+        tl.fromTo(this.qa("[data-line]", this.q("[data-pintro]")), { yPercent: 110 }, { yPercent: 0, duration: 1, ease: OUT, stagger: 0.07 }, 0.4);
+        show(brand, 0.9, false);
+        tl.fromTo(this.track(S_BRAND), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01, immediateRender: false }, 0.92);
         break;
       }
 
@@ -844,13 +839,11 @@ export class Director {
     // Each campaign is entered/left at the reel end that faces the neighbouring scene:
     // About ↔ start of Post-Apocalypse, Post end ↔ Cyber start, Cyber end ↔ Archive.
     // About ↔ the top of the brand book; its end ↔ the start of Chapter 01.
-    if (pair === 2) this.setTrack(S_BRAND, 0);
+    if (pair === 2) this.setTrack(S_POST, 0);
+    if (pair === S_OUTRO) this.setTrack(S_BRAND, 0);
     if (to === S_BRAND && from < S_BRAND) this.armBrand();
     if (to === S_BRAND && from > S_BRAND) this.armBrand(true);
-    if (pair === S_BRAND) {
-      this.setTrack(S_BRAND, Infinity);
-      this.setTrack(S_POST, 0);
-    }
+    if (pair === S_BRAND) this.setTrack(S_BRAND, Infinity);
     if (pair === S_POST) {
       this.setTrack(S_POST, Infinity);
       this.setTrack(S_CYBER, 0);

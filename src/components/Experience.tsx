@@ -415,7 +415,7 @@ export default function Experience() {
       {/* ============================================================ */}
       {/* 03 — BRAND: the name and what it stands for                     */}
       {/* ============================================================ */}
-      <section data-scene="3" className="scene" aria-label="Brand">
+      <section data-scene="8" className="scene" aria-label="Brand">
         {/* Ivory paper for the brand book. */}
         <div data-brand-bg className="absolute inset-0 bg-white" aria-hidden="true" />
         {/* The brand book scrolls beneath the header line. */}
@@ -429,7 +429,7 @@ export default function Experience() {
       {/* ============================================================ */}
       {/* 03 — CAMPAIGN 01 · POST-APOCALYPSE (free canvas from Figma)      */}
       {/* ============================================================ */}
-      <section data-scene="4" className="scene" aria-label="Campaign 01, Post-Apocalypse">
+      <section data-scene="3" className="scene" aria-label="Campaign 01, Post-Apocalypse">
         {/* The reel scrolls beneath the header line, never under it. */}
         <div className="absolute inset-0 overflow-hidden [clip-path:inset(var(--hh)_0_0_0)]">
         <div data-track className="absolute left-0 top-0 w-full flex flex-col will-change-transform">
@@ -446,7 +446,7 @@ export default function Experience() {
           </div>
           <div className="place flex flex-col items-start gap-3 t-idx" style={pos(40, 6752)}>
             <L>01 / Post-Apocalypse — End</L>
-            <button data-goto-scene="5" className="u-link self-start">
+            <button data-goto-scene="4" className="u-link self-start">
               <L i>Next — 02 / Cyberpunk →</L>
             </button>
           </div>
@@ -459,7 +459,7 @@ export default function Experience() {
       {/* ============================================================ */}
       {/* 04 — CAMPAIGN 02 · CYBERPUNK (free canvas from Figma)           */}
       {/* ============================================================ */}
-      <section data-scene="5" className="scene" aria-label="Campaign 02, Cyberpunk">
+      <section data-scene="4" className="scene" aria-label="Campaign 02, Cyberpunk">
         {/* The reel scrolls beneath the header line, never under it. */}
         <div className="absolute inset-0 overflow-hidden [clip-path:inset(var(--hh)_0_0_0)]">
         <div data-track className="absolute left-0 top-0 w-full flex flex-col will-change-transform">
@@ -472,7 +472,7 @@ export default function Experience() {
           </h2>
           <div className="place flex flex-col items-start gap-1 t-idx" style={pos(238, 803)}>
             <L>One form. Two perspectives.</L>
-            <button data-goto-scene="4" className="u-link">
+            <button data-goto-scene="3" className="u-link">
               <L i>← 01 / Post-Apocalypse</L>
             </button>
             <L className="text-mute">Scroll ↓</L>
@@ -480,7 +480,7 @@ export default function Experience() {
           {/* Set over the photograph, as in the Figma frame: difference keeps it legible. */}
           <div className="place flex flex-col items-start gap-3 t-idx text-white mix-blend-difference" style={pos(1057, 4949)}>
             <L>02 / Cyberpunk — End</L>
-            <button data-goto-scene="6" className="u-link self-start">
+            <button data-goto-scene="5" className="u-link self-start">
               <L i>Next — Chapter 03 →</L>
             </button>
           </div>
@@ -493,7 +493,7 @@ export default function Experience() {
       {/* ============================================================ */}
       {/* 05 — CHAPTER 03 (free canvas from Figma)                        */}
       {/* ============================================================ */}
-      <section data-scene="6" className="scene" aria-label="Chapter 03">
+      <section data-scene="5" className="scene" aria-label="Chapter 03">
         <div className="absolute inset-0 overflow-hidden [clip-path:inset(var(--hh)_0_0_0)]">
         <div data-track className="absolute left-0 top-0 w-full flex flex-col will-change-transform">
         <Canvas spec={C3_CANVAS}>
@@ -503,14 +503,14 @@ export default function Experience() {
           <div className="place flex flex-col items-start gap-1 t-idx" style={pos(1160, 125)}>
             <L>N°003 / Campaign</L>
             <L className="text-mute">The frame. Five views.</L>
-            <button data-goto-scene="5" className="u-link">
+            <button data-goto-scene="4" className="u-link">
               <L i>← 02 / Cyberpunk</L>
             </button>
             <L className="text-mute">Scroll ↓</L>
           </div>
           <div className="place flex flex-col items-start gap-3 t-idx" style={pos(760, 2900)}>
             <L>03 / The Frame — End</L>
-            <button data-goto-scene="7" className="u-link self-start">
+            <button data-goto-scene="6" className="u-link self-start">
               <L i>Next — Archive →</L>
             </button>
           </div>
@@ -523,7 +523,7 @@ export default function Experience() {
       {/* ============================================================ */}
       {/* 06 — ARCHIVE                                                  */}
       {/* ============================================================ */}
-      <section data-scene="7" className="scene" aria-label="Visual archive">
+      <section data-scene="6" className="scene" aria-label="Visual archive">
         {/* An endless canvas: frames scattered across white, dragged or scrolled in any direction. */}
         <div data-archive-scroll data-canvas className="absolute inset-x-0 bottom-0 top-[var(--hh)] overflow-hidden touch-none select-none">
           <div data-archive-grid className="absolute inset-0">
@@ -605,14 +605,14 @@ export default function Experience() {
             </L>
           </div>
           <div className="absolute left-[var(--m)] bottom-[var(--m)] t-idx pointer-events-auto">
-            <button data-goto-scene="6" className="u-link relative">
+            <button data-goto-scene="5" className="u-link relative">
               <L i>← Chapter 03</L>
               {/* Fills as the visitor scrolls back up; when full, the archive returns to Chapter 03. */}
               <span data-arch-meter-back className="absolute left-0 right-0 -bottom-1.5 h-px bg-current origin-right" style={{ transform: "scaleX(0)" }} aria-hidden="true" />
             </button>
           </div>
           <div className="absolute right-[var(--m)] bottom-[var(--m)] t-idx pointer-events-auto">
-            <button data-goto-scene="8" className="u-link relative">
+            <button data-goto-scene="7" className="u-link relative">
               <L i>Next — Outro →</L>
               {/* Fills as the visitor keeps scrolling; when full, the archive runs on into the Outro. */}
               <span data-arch-meter className="absolute left-0 right-0 -bottom-1.5 h-px bg-current origin-left" style={{ transform: "scaleX(0)" }} aria-hidden="true" />
@@ -669,7 +669,7 @@ export default function Experience() {
       {/* ============================================================ */}
       {/* 06 — OUTRO                                                    */}
       {/* ============================================================ */}
-      <section data-scene="8" className="scene text-white" aria-label="Closing">
+      <section data-scene="7" className="scene text-white" aria-label="Closing">
         <div data-outro-bg className="absolute inset-0 bg-black" aria-hidden="true" />
         {/* A lens-shaped window onto the film: it opens from a slit and drifts with the pointer. */}
         <div data-outro-lens className="outro-lens" aria-hidden="true">
@@ -701,8 +701,8 @@ export default function Experience() {
               <button data-restart className="u-link t-idx">
                 <L i>Back to beginning ↺</L>
               </button>
-              <button data-goto-scene="9" className="u-link t-idx">
-                <L i>Process →</L>
+              <button data-goto-scene="8" className="u-link t-idx">
+                <L i>Brand →</L>
               </button>
             </span>
           </div>
