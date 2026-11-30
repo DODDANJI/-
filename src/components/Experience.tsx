@@ -511,7 +511,7 @@ export default function Experience() {
         <div className="absolute inset-0 overflow-hidden [clip-path:inset(var(--hh)_0_0_0)]">
         <div data-track className="absolute left-0 top-0 w-full flex flex-col will-change-transform">
         <Canvas spec={C3_CANVAS}>
-          <h2 className="place t-campaign c3-title" style={pos(87, 600)}>
+          <h2 className="place t-campaign c3-title" style={pos(87, 130)}>
             <L>Chapter 03</L>
           </h2>
           <div className="place flex flex-col items-start gap-1 t-idx" style={pos(1160, 125)}>

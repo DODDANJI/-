@@ -174,7 +174,8 @@ export class Director {
     this.applyRest(0);
     this.updateAria();
 
-    gsap.fromTo(this.lines(0), { yPercent: 110 }, { yPercent: 0, duration: 1.2, ease: OUT, stagger: 0.09, delay: 0.5 });
+    const intro = this.lines(0);
+    if (intro.length) gsap.fromTo(intro, { yPercent: 110 }, { yPercent: 0, duration: 1.2, ease: OUT, stagger: 0.09, delay: 0.5 });
     this.film.play();
     gsap.ticker.add(this.stripTick);
     gsap.ticker.add(this.revealTick);
@@ -1824,8 +1825,6 @@ export class Director {
     this.setBrandOpen(open, 0);
     this.bpage = i;
     this.brandPages().forEach((p, k) => gsap.set(p, { autoAlpha: k === i ? 1 : 0, yPercent: 0 }));
-    // Pieces stand as laid out (their own CSS translates included).
-    gsap.set(this.qa("[data-breveal]", this.sceneEl(S_BRAND)), { autoAlpha: 1, clearProps: "transform,translate" });
     this.setBrandCount(i);
   }
   /** Page i comes in as a whole, rising from below like the designer's profile. */
