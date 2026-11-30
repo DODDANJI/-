@@ -1774,17 +1774,6 @@ export class Director {
       gsap.set(fit, { scale: k, x: (W - 1440 * k) / 2, y: Math.max(0, (H - h * k) / 2) });
     }
   }
-  /** The elements of page i that sit inside its sheet (the artboard pages hold the whole board). */
-  private pageItems(i: number) {
-    const page = this.brandPages()[i];
-    if (!page) return [];
-    const fit = page.querySelector("[data-bfit]") as HTMLElement;
-    const F = fit.getBoundingClientRect();
-    return this.qa("[data-breveal]", page).filter((e) => {
-      const r = e.getBoundingClientRect();
-      return r.bottom > F.top && r.top < F.bottom;
-    });
-  }
   private setBrandCount(i: number) {
     const el = this.q("[data-bcount]");
     if (el) el.textContent = `${String(i + 1).padStart(2, "0")} / ${String(this.brandPages().length).padStart(2, "0")}`;
@@ -1797,14 +1786,13 @@ export class Director {
     gsap.set(this.qa("[data-breveal]", this.sceneEl(S_BRAND)), { autoAlpha: 1, y: 0 });
     this.setBrandCount(i);
   }
-  /** Page i comes in like the designer's profile: its pieces rise from below, one after another. */
+  /** Page i comes in as a whole, rising from below like the designer's profile. */
   private brandIn(tl: gsap.core.Timeline, i: number, at: number) {
     const page = this.brandPages()[i];
     if (!page) return;
     tl.add(() => this.setBrandCount(i), at);
-    tl.fromTo(page, { autoAlpha: 1, yPercent: 0 }, { autoAlpha: 1, yPercent: 0, duration: 0.01 }, at);
-    const items = this.pageItems(i);
-    if (items.length) tl.fromTo(items, { autoAlpha: 0, y: 70 }, { autoAlpha: 1, y: 0, duration: 1.1, ease: OUT, stagger: Math.min(0.06, 0.9 / items.length) }, at);
+    // The page moves as one sheet; nothing inside it animates on its own.
+    tl.fromTo(page, { autoAlpha: 0, yPercent: 10 }, { autoAlpha: 1, yPercent: 0, duration: 0.9, ease: OUT }, at);
   }
   /** One scroll, one page. Returns false when there is no page that way (the scene changes). */
   private brandStep(dir: 1 | -1) {
@@ -1817,13 +1805,14 @@ export class Director {
     this.bpage = to;
     const tl = gsap.timeline({ defaults: { ease: EASE } });
     if (this.reduced) tl.timeScale(5);
-    tl.to(from, { yPercent: -14 * dir, autoAlpha: 0, duration: 0.7, ease: IN }, 0);
-    tl.set(from, { yPercent: 0 }, 0.72);
-    this.brandIn(tl, to, 0.42);
+    // The page leaves first; the next one rises once the sheet is clear.
+    tl.to(from, { yPercent: -10 * dir, autoAlpha: 0, duration: 0.5, ease: IN }, 0);
+    tl.set(from, { yPercent: 0 }, 0.52);
+    this.brandIn(tl, to, 0.5);
     tl.add(() => {
       this.busy = false;
       this.navEnd = performance.now();
-    }, 1.05);
+    }, 1.1);
     return true;
   }
 
