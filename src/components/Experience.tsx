@@ -843,6 +843,17 @@ export default function Experience() {
         </div>
         {/* Film → logotype: curves run in from the frame edges and become the letter outlines.
             Geometry is laid out by the director; difference blend keeps them legible on film and on white. */}
+        {/* Time left in the film, counting down (minutes : seconds : frames), with a thin run line. */}
+        <div className="absolute inset-x-0 bottom-0 h-[16svh] bg-gradient-to-t from-black/45 to-transparent pointer-events-none" aria-hidden="true" />
+        <div className="absolute inset-x-0 bottom-0 px-[var(--m)] pb-[var(--m)] flex items-end justify-between gap-6 t-cap text-white pointer-events-none" aria-hidden="true">
+          <span className="tabular-nums">
+            REMAINING <span data-film-left>00:00:00</span>
+          </span>
+          <span className="relative flex-1 h-px bg-white/30 mb-[5px]">
+            <span data-film-run className="absolute inset-0 bg-white origin-left" style={{ transform: "scaleX(0)" }} />
+          </span>
+          <span data-film-length className="tabular-nums opacity-60">00:00:00</span>
+        </div>
         {/* Shade under the header when it surfaces over the film. */}
         <div data-peek-shade className="absolute inset-x-0 top-0 h-[22svh] bg-gradient-to-b from-black/60 to-transparent pointer-events-none opacity-0" aria-hidden="true" />
         {/* At the cut from the opening film to the trailer, a lens shuts to a slit, flashes and opens again. */}

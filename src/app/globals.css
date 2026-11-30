@@ -509,10 +509,10 @@ button {
   width: 0;
   height: 0;
   pointer-events: none;
-  mix-blend-mode: difference;
   opacity: 0;
   transition: opacity 0.3s ease;
 }
+/* A white lens with a soft dark outer glow: the line reads on dark pages, the glow on white. */
 .cursor-lens {
   position: absolute;
   left: 0;
@@ -522,9 +522,10 @@ button {
   transform: translate(-50%, -50%);
   fill: transparent;
   stroke: #fff;
-  stroke-width: 1.4;
+  stroke-width: 1.6;
   vector-effect: non-scaling-stroke;
   overflow: visible;
+  filter: drop-shadow(0 0 1.5px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 8px rgba(0, 0, 0, 0.45));
   transition:
     width 0.45s var(--ease),
     height 0.45s var(--ease),
@@ -539,30 +540,29 @@ button {
   font-size: 10px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: #000;
+  white-space: nowrap;
+  color: #fff;
   opacity: 0;
   transition: opacity 0.25s ease;
 }
 .cursor.is-view .cursor-lens {
   width: 104px;
   height: 52px;
-  fill: #fff;
+  fill: rgba(17, 17, 17, 0.88);
+  stroke: rgba(255, 255, 255, 0.9);
 }
 .cursor.is-view .cursor-label {
   opacity: 1;
 }
-.cursor-label {
-  white-space: nowrap;
-}
-/* Over the film the label must read on any frame: a plain white lens, no blending. */
-.cursor.is-wide {
-  mix-blend-mode: normal;
-}
+/* Over the film: a white lens with dark type, readable on any frame. */
 .cursor.is-view.is-wide .cursor-lens {
   width: 156px;
   height: 62px;
   fill: rgba(255, 255, 255, 0.92);
   stroke: transparent;
+}
+.cursor.is-wide .cursor-label {
+  color: #000;
 }
 .cursor.is-link .cursor-lens {
   width: 12px;
@@ -584,7 +584,8 @@ html.has-cursor * {
 /* Chapter images: room for the scroll drift, and the light band that crosses the
    glass as an image opens (moved by --sheen). */
 [data-scene="3"] [data-cimg],
-[data-scene="4"] [data-cimg] {
+[data-scene="4"] [data-cimg],
+[data-scene="5"] [data-cimg] {
   scale: 1.08;
 }
 [data-cframe]::after {
@@ -885,12 +886,13 @@ html.has-cursor * {
 
 /* Designer profile */
 .designer-name {
-  font-size: 15.6vw;
-  line-height: 0.8;
+  font-size: 14.8vw;
+  /* tall enough for the full glyphs, descenders included: the mask must not crop the name */
+  line-height: 1.16;
   letter-spacing: -0.06em;
   font-weight: 500;
   white-space: nowrap;
-  translate: -0.03em 0.04em;
+  translate: -0.03em 0;
 }
 .designer-ko {
   font-family: var(--font-ko);

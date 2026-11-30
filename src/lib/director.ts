@@ -1609,11 +1609,23 @@ export class Director {
   }
 
   private shutterFired = false;
+  private filmTc = "";
   private shutterTick = () => {
-    if (this.scene !== 0 || this.reduced) return;
+    if (this.scene !== 0) return;
     const v = this.q<HTMLVideoElement>("[data-film-video]");
     if (!v) return;
     const t = v.currentTime;
+    if (v.duration) {
+      const tc = (x: number) => [Math.floor(x / 60), Math.floor(x % 60), Math.floor((x % 1) * 24)].map((n) => String(n).padStart(2, "0")).join(":");
+      const left = "−" + tc(Math.max(0, v.duration - t));
+      if (left !== this.filmTc) {
+        this.filmTc = left;
+        this.q("[data-film-left]").textContent = left;
+        this.q("[data-film-length]").textContent = tc(v.duration);
+        gsap.set(this.q("[data-film-run]"), { scaleX: t / v.duration });
+      }
+    }
+    if (this.reduced) return;
     if (t < FILM_CUT - 1) this.shutterFired = false;
     if (this.shutterFired || t < FILM_CUT - SHUT || t > FILM_CUT) return;
     this.shutterFired = true;
