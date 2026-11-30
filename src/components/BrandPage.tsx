@@ -45,7 +45,6 @@ function Sec({ n, title, ko, children, wide = false }: { n: string; title: strin
   return (
     <section className="e-sec grid12">
       <header data-breveal className={`col-span-12 ${wide ? "" : "md:col-span-4"} e-head`}>
-        <div className="e-num">{n}</div>
         <div>
           <h3 className="e-title">{title}</h3>
           {ko && (
@@ -95,12 +94,6 @@ const AXES = [
   { a: "Nature", b: "Artificiality", ko: "자연과 인공", text: "유기적인 곡선과 정교한 구조, 서로 다른 기원의 형태와 소재를 하나의 조형으로 잇는다." },
 ];
 
-const SYMBOLS = [
-  { k: "star", en: "The Evening Star", ko: "전환 · 시작 · 경계의 순간" },
-  { k: "aperture", en: "The Aperture", ko: "시선 · 인식 · 세계를 바라보는 통로" },
-  { k: "loop", en: "The Infinite Loop", ko: "연속성 · 순환 · 끊어지지 않는 연결" },
-  { k: "horizon", en: "The Horizon", ko: "서로 다른 영역의 접점 · 변화" },
-];
 
 const CONTRAST = [
   ["문명", "해체", "극대화"],
@@ -145,16 +138,11 @@ function ApertureHero() {
           <path d="M40 190 Q450 -70 860 190 Q450 450 40 190 Z" />
         </clipPath>
       </defs>
-      {[1.12, 1.24, 1.36].map((k, i) => (
-        <path key={k} d="M40 190 Q450 -70 860 190 Q450 450 40 190 Z" fill="none" stroke={HAIR} strokeWidth="0.8" transform={`translate(450 190) scale(${k}) translate(-450 -190)`} opacity={1 - i * 0.28} />
-      ))}
       <path d="M40 190 Q450 -70 860 190 Q450 450 40 190 Z" fill="url(#hero-d)" opacity="0.55" filter="url(#soft-l)" />
       <path d="M90 190 Q450 -30 810 190 Q450 410 90 190 Z" fill="url(#hero-d)" filter="url(#soft-s)" />
       <g clipPath="url(#hero-lens)">
         <ellipse cx="450" cy="120" rx="360" ry="90" fill="url(#hero-glow)" />
-        <line x1="0" y1="190" x2="900" y2="190" stroke="#fff" strokeOpacity="0.55" strokeWidth="1" />
       </g>
-      <circle cx="450" cy="190" r="74" fill="none" stroke="#fff" strokeOpacity="0.75" strokeWidth="1" />
       <path d="M450 150 L455 185 L490 190 L455 195 L450 230 L445 195 L410 190 L445 185 Z" fill="#fff" />
     </svg>
   );
@@ -322,41 +310,6 @@ function Futures() {
   );
 }
 
-function Symbol({ k }: { k: string }) {
-  if (k === "star")
-    return (
-      <g>
-        <circle cx="100" cy="100" r="58" fill="url(#sym-d)" opacity="0.45" filter="url(#soft-m)" />
-        <path d="M100 30 L106 94 L170 100 L106 106 L100 170 L94 106 L30 100 L94 94 Z" fill={INK} />
-      </g>
-    );
-  if (k === "aperture")
-    return (
-      <g fill="none" stroke={INK} strokeWidth="1">
-        <path d="M22 100 Q100 30 178 100 Q100 170 22 100 Z" />
-        <path d="M44 100 Q100 52 156 100 Q100 148 44 100 Z" stroke={HAIR} />
-        <circle cx="100" cy="100" r="34" fill="url(#sym-d)" stroke="none" filter="url(#soft-s)" />
-      </g>
-    );
-  if (k === "loop")
-    return (
-      <path
-        d="M100 100 C80 66 34 66 34 100 C34 134 80 134 100 100 C120 66 166 66 166 100 C166 134 120 134 100 100 Z"
-        fill="none"
-        stroke="url(#sym-d)"
-        strokeWidth="9"
-        strokeLinecap="round"
-        filter="url(#soft-s)"
-      />
-    );
-  return (
-    <g>
-      <rect x="40" y="40" width="120" height="120" fill="url(#sym-h)" filter="url(#soft-m)" />
-      <line x1="20" y1="100" x2="180" y2="100" stroke={INK} strokeWidth="0.9" />
-      <circle cx="132" cy="68" r="3" fill="#fff" />
-    </g>
-  );
-}
 
 export default function BrandPage() {
   return (
@@ -394,7 +347,6 @@ export default function BrandPage() {
         <div className="col-span-4 e-cap text-right">
           <M>Vol. 01 — AGORA 2026</M>
         </div>
-        <div className="col-span-12 e-rule mt-3" />
         <h2 className="col-span-12 e-cover mt-[6svh]">
           <M>Beyond the</M>
           <M>
@@ -500,7 +452,7 @@ export default function BrandPage() {
           {AXES.map((x) => (
             <li key={x.a} data-breveal className="e-axis">
               <span className="e-axis-a">{x.a}</span>
-              <span className="e-axis-line" aria-hidden="true" />
+              <span className="e-axis-arrow" aria-hidden="true">↔</span>
               <span className="e-axis-b">{x.b}</span>
               <p lang="ko" className="e-ko e-axis-text">
                 <span className="e-sub">{x.ko} — </span>
@@ -511,32 +463,8 @@ export default function BrandPage() {
         </ol>
       </Sec>
 
-      <Sec n="07" title="Symbols" ko="세계관의 상징 체계" wide>
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-[var(--g)]">
-          {SYMBOLS.map((s) => (
-            <figure key={s.k} data-breveal>
-              <div className="e-card">
-                <svg viewBox="0 0 200 200" className="w-[58%] h-auto" aria-hidden="true">
-                  <Symbol k={s.k} />
-                </svg>
-              </div>
-              <figcaption className="mt-4">
-                <div className="e-col-title !text-[19px]">{s.en}</div>
-                <div lang="ko" className="e-sub mt-1">
-                  {s.ko}
-                </div>
-              </figcaption>
-            </figure>
-          ))}
-        </div>
-        <div className="grid12 !px-0 mt-8">
-          <P className="col-span-12 md:col-start-6 md:col-span-7">
-            상징은 별도의 로고보다 제품 디테일과 인터랙션, 타이포그래피 모션 속에서 반복된다. 이 사이트의 렌즈 커서와 아웃트로의 렌즈 마스크는 The Aperture, 제품의 인피니티 힌지는 The Infinite Loop와 이어진다.
-          </P>
-        </div>
-      </Sec>
 
-      <Sec n="08" title="Collection 001" ko="One form, two worlds." wide>
+      <Sec n="07" title="Collection 001" ko="One form, two worlds." wide>
         <div data-breveal className="grid grid-cols-2 gap-[var(--g)]">
           <figure>
             <div className="relative aspect-[4/5] overflow-hidden">
@@ -600,7 +528,7 @@ export default function BrandPage() {
         </div>
       </Sec>
 
-      <Sec n="09" title="Design DNA" ko="A sculptural object between the human and the world." wide>
+      <Sec n="08" title="Design DNA" ko="A sculptural object between the human and the world." wide>
         <div className="grid grid-cols-2 md:grid-cols-5 gap-[var(--g)]">
           {DNA.map((d) => (
             <figure key={d.n} data-breveal>
@@ -622,7 +550,7 @@ export default function BrandPage() {
         </div>
       </Sec>
 
-      <Sec n="10" title="Material & Colour" ko="소재 · 색 · 마감" wide>
+      <Sec n="09" title="Material & Colour" ko="소재 · 색 · 마감" wide>
         <div data-breveal className="grid grid-cols-12 gap-[var(--g)]">
           <figure className="col-span-12 md:col-span-4">
             <div className="e-swatch e-swatch-silver" />
@@ -665,7 +593,7 @@ export default function BrandPage() {
         </div>
       </Sec>
 
-      <Sec n="11" title="Typography" ko="세 가지 계층">
+      <Sec n="10" title="Typography" ko="세 가지 계층">
         <div data-breveal className="e-type">
           <Cap>01 — Display · Serif</Cap>
           <div className="brand-logo mt-5" aria-label="VESPER" role="img" />
@@ -687,7 +615,7 @@ export default function BrandPage() {
 
       {/* Manifesto */}
       <section className="e-manifesto grid12">
-        <div data-breveal className="col-span-12 e-cap">12 — Manifesto</div>
+        <div data-breveal className="col-span-12 e-cap">11 — Manifesto</div>
         <div lang="ko" className="col-span-12 md:col-start-2 md:col-span-10 mt-12 flex flex-col gap-8">
           {[
             "우리가 바라보는 세계는 하나의 모습으로 고정되어 있지 않습니다.",
