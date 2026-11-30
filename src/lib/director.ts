@@ -1903,6 +1903,8 @@ export class Director {
 
   /** Lights the current scene in the header menu (01 belongs to the logotype, 00 to "Intro"). */
   private setNav(i: number) {
+    // In the brand book the menu steps back: only "Brand" stays, lit.
+    this.q("[data-nav]")?.classList.toggle("is-solo", i === S_BRAND);
     this.qa("[data-nav-goto]").forEach((b) => {
       if (Number(b.dataset.navGoto) === i) b.setAttribute("aria-current", "true");
       else b.removeAttribute("aria-current");

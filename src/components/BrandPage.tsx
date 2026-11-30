@@ -242,11 +242,9 @@ function WorldNotFixed() {
           </div>
         </div>
       ))}
-      <p className="absolute fb-mono leading-[13.402px] left-[143.21px] text-[#8b8780] text-[8.906px] top-[53.93px] tracking-[1.1027px] whitespace-nowrap">VESPER — BRAND BOOK</p>
-      <p className="-translate-x-1/2 absolute fb-mono leading-[13.402px] left-[calc(20%+432.89px)] text-[#8b8780] text-[8.906px] text-center top-[53.93px] tracking-[1.1027px] w-[377.201px]">01. Brand Identity</p>
-      <p className="absolute fb-inter leading-[65.712px] left-[20px] text-[#191919] text-[66.095px] top-[calc(80%+4px)] tracking-[-3.2774px] w-[697px]">The world is not fixed.</p>
-      <p className="absolute fb-ko leading-[56.1px] left-[20px] text-[#191919] text-[34.995px] top-[calc(80%+75.52px)] tracking-[-0.7215px] whitespace-nowrap">세계는 하나의 모습으로 고정되어 있지 않다.</p>
-      <p className="absolute fb-ko h-[70px] leading-[23.665px] left-[calc(40%+163px)] text-[#4a4744] text-[12.469px] text-justify top-[calc(80%+6px)] tracking-[-0.0848px] w-[567px]">
+      <p className="absolute fb-inter leading-[57.114px] left-[40px] text-[#191919] text-[69.25px] top-[calc(80%-24px)] tracking-[-1.9831px] whitespace-nowrap">The world is not fixed.</p>
+      <p className="absolute fb-ko leading-[1.5] left-[40px] text-[#191919] text-[28.108px] top-[calc(80%+44px)] tracking-[-0.5795px] whitespace-nowrap">세계는 하나의 모습으로 고정되어 있지 않다.</p>
+      <p className="absolute fb-ko leading-[27.9px] left-[calc(40%+163px)] text-[#4a4744] text-[14.7px] top-[calc(80%-22px)] tracking-[-0.1px] w-[640px]">
         VESPER는 세계를 하나의 고정된 형태로 바라보지 않는다. 같은 대상도 빛과 환경, 시대적 맥락, 바라보는 시선에 따라 새로운 형태와 의미를 갖는다. VESPER는 이러한 인식의 변화에 주목하며, 하나의
         오브제가 서로 다른 세계 속에서 어떻게 재해석될 수 있는지를 제품과 캠페인을 통해 탐구한다.
       </p>
@@ -319,8 +317,8 @@ function Symbols() {
   return (
     <Frame>
       <div className="absolute h-[510px] left-0 top-[100px] w-[1440px]">
-        <p className={`${TITLE} left-[40px] top-[40px]`}>Symbols</p>
-        <p className={`${SUB} left-[40px] top-[91.2px]`}>세계관의 상징 체계</p>
+        <p className={`${TITLE} left-[40px] top-[-40px]`}>Symbols</p>
+        <p className={`${SUB} left-[40px] top-[11.2px]`}>세계관의 상징 체계</p>
         {items.map(([en, x, ko, kx]) => (
           <div key={en}>
             <p className="absolute fb-inter leading-[19.9px] text-[#191919] text-[19px] top-[422px] tracking-[-0.6px] whitespace-nowrap" style={{ left: x }}>
@@ -356,14 +354,14 @@ function Collection() {
   const t13 = "absolute fb-inter leading-[22.635px] text-[12.915px] tracking-[-0.6797px] whitespace-nowrap";
   return (
     <Frame>
-      <p className="absolute fb-inter leading-[28.8px] left-[40px] text-[#191919] text-[28.8px] top-[60px] tracking-[-1px] whitespace-nowrap">Collection 001</p>
-      <p className="absolute fb-ko leading-[13px] left-[40px] text-[#8b8780] text-[8.667px] top-[94.14px] whitespace-nowrap">One form, two worlds.</p>
+      <p className={`${TITLE} left-[40px] top-[60px]`}>Collection 001</p>
+      <p className={`${SUB} left-[40px] top-[111.2px]`}>One form, two worlds.</p>
       <p className="absolute fb-mono leading-[17.852px] left-[calc(20%+273px)] text-[#8b8780] text-[11.864px] top-[calc(20%+48px)] tracking-[1.4688px] whitespace-nowrap">WORLD 01 — THE DECONSTRUCTED FUTURE</p>
       <p className="absolute fb-inter leading-[37.625px] left-[calc(20%+236px)] text-[#191919] text-[35.817px] top-[calc(20%+75.11px)] tracking-[-1.1299px] whitespace-nowrap">When civilization fades.</p>
       <p className="absolute fb-mono leading-[17.852px] left-[calc(20%+268px)] text-[#8b8780] text-[11.864px] top-[121px] tracking-[1.4688px] whitespace-nowrap">WORLD 02 — THE HYPERDEVELOPED FUTURE</p>
       <p className="absolute fb-inter leading-[37.625px] left-[calc(20%+172px)] text-[#191919] text-[35.817px] top-[148.11px] tracking-[-1.1299px] whitespace-nowrap">When civilization exceeds itself.</p>
       <div className="-translate-x-1/2 absolute h-[399px] left-1/2 top-[calc(20%+155px)] w-[978.807px]">
-        <p className="-translate-x-1/2 absolute fb-ko h-[36.705px] leading-[18.964px] left-[calc(50%+0.34px)] text-[#4a4744] text-[9.992px] text-center top-[335.11px] w-[397.641px]">
+        <p className="-translate-x-1/2 absolute fb-ko leading-[27.9px] left-[calc(50%+0.34px)] text-[#4a4744] text-[14.7px] tracking-[-0.1px] text-center top-[325px] w-[640px]">
           미래는 하나의 정해진 모습으로 존재하지 않는다. 첫 번째 컬렉션은 상반된 두 미래 속에서 하나의 아이웨어가 어떤 의미를 갖는지 탐구한다. 환경과 인물, 빛과 색은 변하지만 조형은 유지된다.
         </p>
         <p className={`${t13} left-[182.85px] text-[#191919] top-[239.27px]`}>해체된 미래</p>
@@ -419,7 +417,6 @@ function Typography() {
       <div className="absolute h-[98.8px] left-[calc(20%+127px)] top-[172px] w-[640px]">
         <img alt="VESPER" className="absolute inset-0 max-w-none object-cover size-full" src={A("p15-logo.png")} />
       </div>
-      <p className={`${MONO} left-[calc(80%+11.9px)] top-[91.5px]`}>NIGHT</p>
       <p className={`${TITLE} left-[40px] top-[60px]`}>Typography</p>
       <p className={`${SUB} left-[40px] top-[111.2px]`}>세 가지 계층</p>
       <p className={`${MONO} left-[calc(20%+127px)] top-[60px]`}>01 — DISPLAY · SERIF</p>

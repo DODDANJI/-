@@ -1891,3 +1891,12 @@ html.has-cursor * {
 [data-bcount] {
   visibility: hidden;
 }
+
+/* Brand scene: the menu shows only the current item. */
+[data-nav] .nav-item {
+  transition: opacity 0.4s ease, visibility 0.4s;
+}
+[data-nav].is-solo .nav-item:not([aria-current]) {
+  opacity: 0;
+  visibility: hidden;
+}
