@@ -28,6 +28,8 @@ const IN = "power3.in";
 const BASE = 1000;
 const LAST = 10;
 const S_PROCESS = 9;
+/** Share of the logotype's width it is moved right to look centred (see Director.optical). */
+const LOGO_OPTICAL = 0.045;
 /** Where the opening film cuts to the trailer (s), and how long the lens takes to shut before it. */
 const FILM_CUT = 11.46;
 const SHUT = 0.45;
@@ -243,8 +245,15 @@ export class Director {
   private logoHero() {
     return this.logoFromRect(rectOf(this.q("[data-hero-slot]")));
   }
+  /**
+   * Optical centring: the R's long tail and the V's lead-in stroke pull the ink box wider than
+   * the letters, so a box-centred logotype reads off to the left. Shift it by the difference.
+   */
+  private optical(r: Rect): Rect {
+    return { ...r, l: r.l + r.w * LOGO_OPTICAL };
+  }
   private logoAbout() {
-    return this.logoFromRect(rectOf(this.q("[data-about-slot]")));
+    return this.logoFromRect(this.optical(rectOf(this.q("[data-about-slot]"))));
   }
   /** Where the logotype rests while scene i is showing (index closed). */
   private logoRest(i: number): XYS {
@@ -253,7 +262,7 @@ export class Director {
     return i <= 1 ? this.logoHero() : this.logoHeader();
   }
   private logoOutro() {
-    return this.logoFromRect(rectOf(this.q("[data-outro-slot]")));
+    return this.logoFromRect(this.optical(rectOf(this.q("[data-outro-slot]"))));
   }
   private logoHeader(): XYS {
     const w = this.m.mob ? 96 : 120;
