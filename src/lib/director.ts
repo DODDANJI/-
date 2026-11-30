@@ -1396,12 +1396,16 @@ export class Director {
       const canvas = !view && !!t?.closest("[data-canvas]") && !this.focus.open;
       const pan = this.mode === "grid" ? "Scroll" : "Drag";
       const seek = !!t?.closest("[data-about-tile]");
-      const label = this.drag.on ? pan : seek ? "Play" : view ? "View" : canvas ? pan : "";
+      // Over the opening film: say that a scroll skips it. In a detail view, empty space closes it.
+      const skip = this.scene === 0 && !this.busy && !t?.closest("[data-header]");
+      const close = (this.lb.open || this.focus.open) && !!t?.closest("[data-lb], [data-focus]") && !this.onDetailContent(t);
+      const label = this.drag.on ? pan : skip ? "Scroll to skip" : close ? "Close" : seek ? "Play" : view ? "View" : canvas ? pan : "";
       if (c.dataset.label !== label) {
         c.dataset.label = label;
         (c.querySelector(".cursor-label") as HTMLElement).textContent = label;
       }
-      c.classList.toggle("is-view", view || canvas || this.drag.on);
+      c.classList.toggle("is-view", view || canvas || this.drag.on || skip || close);
+      c.classList.toggle("is-wide", skip);
       c.classList.toggle("is-link", !view && !canvas && !this.drag.on && !!t?.closest("button, a"));
     });
     this.listen(document.documentElement, "pointerleave", () => gsap.set(c, { opacity: 0 }));
@@ -1637,6 +1641,11 @@ export class Director {
     tl.set(line, { scaleY: 1 });
   }
 
+  /** The image, text and controls of a detail view; anything else there is empty space. */
+  private onDetailContent(t: EventTarget | null) {
+    return !!(t as Element | null)?.closest?.("button, a, [data-lb-img], [data-focus-img], h3, p, [data-line]");
+  }
+
   /** Lights the current scene in the header menu (01 belongs to the logotype, 00 to "Intro"). */
   private setNav(i: number) {
     this.qa("[data-nav-goto]").forEach((b) => {
@@ -1753,6 +1762,13 @@ export class Director {
       this.qa("[data-cframe]", this.sceneEl(i)).forEach((f) => this.listen(f, "click", () => this.openLightbox(i, f))),
     );
     this.on("[data-lb-close]", () => this.closeLightbox());
+    // A click on empty space closes the detail views as well as the Close button.
+    this.listen(this.q("[data-lb]"), "click", (e: MouseEvent) => {
+      if (this.lb.open && !this.busy && !this.onDetailContent(e.target)) this.closeLightbox();
+    });
+    this.listen(this.q("[data-focus]"), "click", (e: MouseEvent) => {
+      if (this.focus.open && !this.onDetailContent(e.target)) this.closeFocus();
+    });
     this.on("[data-lb-prev]", () => this.stepLightbox(-1));
     this.on("[data-lb-next]", () => this.stepLightbox(1));
     this.on("[data-focus-prev]", () => this.stepFocus(-1));

@@ -551,6 +551,19 @@ button {
 .cursor.is-view .cursor-label {
   opacity: 1;
 }
+.cursor-label {
+  white-space: nowrap;
+}
+/* Over the film the label must read on any frame: a plain white lens, no blending. */
+.cursor.is-wide {
+  mix-blend-mode: normal;
+}
+.cursor.is-view.is-wide .cursor-lens {
+  width: 156px;
+  height: 62px;
+  fill: rgba(255, 255, 255, 0.92);
+  stroke: transparent;
+}
 .cursor.is-link .cursor-lens {
   width: 12px;
   height: 6px;
