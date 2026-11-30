@@ -131,6 +131,7 @@ export const SCENES = [
   { name: "Prologue", note: "Opening film", preview: "v33" },
   { name: "Vesper", note: "A study in form and perception", preview: "v11" },
   { name: "About", note: "Eyewear as a sculptural statement", preview: "v06" },
+  { name: "Brand", note: "The evening star", preview: "v11" },
   { name: "Chapter 1", note: "01 / Post-Apocalypse", preview: "v22" },
   { name: "Chapter 2", note: "02 / Cyberpunk", preview: "v26" },
   { name: "Chapter 3", note: "03 / The Frame", preview: "v47" },

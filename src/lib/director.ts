@@ -26,21 +26,24 @@ const EASE = "vesper";
 const OUT = "expo.out";
 const IN = "power3.in";
 const BASE = 1000;
-const LAST = 9;
-const S_PROCESS = 8;
+const LAST = 10;
+const S_PROCESS = 9;
 /** Where the opening film cuts to the trailer (s), and how long the lens takes to shut before it. */
 const FILM_CUT = 11.46;
 const SHUT = 0.45;
 /** Exhibition: with no input for this long, the site returns to the opening film. */
 const IDLE_MS = 90_000;
-const S_OUTRO = 7;
+/** Longest a scene-to-scene transition may run (s). */
+const MAX_STEP = 1.5;
+const S_OUTRO = 8;
 const INK = "#191919";
-const S_POST = 3;
-const S_CYBER = 4;
-const S_ARCHIVE = 6;
-const S_C3 = 5;
+const S_POST = 4;
+const S_CYBER = 5;
+const S_ARCHIVE = 7;
+const S_C3 = 6;
+const S_BRAND = 3;
 /** Scenes set on black (besides the film, About and the Outro), for the jump veil. */
-const DARK_SCENES: number[] = [];
+const DARK_SCENES: number[] = [S_BRAND];
 
 type Rect = { l: number; t: number; w: number; h: number };
 type XYS = { x: number; y: number; s: number };
@@ -412,18 +415,35 @@ export class Director {
       }
 
       /* 02 → 03 : the logotype docks in the header; the Post-Apocalypse composition opens beneath it. */
+      /* 02 → 03 : the logotype docks in the header; the film gives way to dusk on black and
+         the name's meaning rises in. */
       case 2: {
-        const frames = this.frames(S_POST);
+        const brand = this.sceneEl(S_BRAND);
+        show(brand, 0);
+        tl.fromTo(logo, this.gs(this.logoAbout()), { ...this.gs(header), duration: 1.1 }, 0);
+        linesOut(this.lines(2), 0, 0.02, 0.5);
+        tl.fromTo(this.q("[data-about-band]"), { yPercent: 0 }, { yPercent: 100, duration: 0.6, ease: IN }, 0);
+        tl.fromTo(brand.querySelector("[data-brand-bg]"), { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power2.inOut" }, 0.2);
+        linesIn(this.lines(S_BRAND), 0.55, 0.05);
+        tl.fromTo(this.qa("[data-brand-rule]", brand), { scaleX: 0 }, { scaleX: 1, duration: 1.0, ease: EASE, stagger: 0.1 }, 0.8);
+        show(this.sceneEl(2), 1.1, false);
+        break;
+      }
 
-        tl.fromTo(logo, this.gs(this.logoAbout()), { ...this.gs(header), duration: 1.3 }, 0);
-        tl.fromTo(this.q("[data-logo-light]"), { opacity: 1 }, { opacity: 0, duration: 0.9, ease: "power2.inOut" }, 0.1);
-        tl.fromTo(this.q("[data-header]"), { color: "#ffffff" }, { color: INK, duration: 0.7 }, 0.2);
+      /* 03 → 04 : the page turns light; Chapter 01's frames open. */
+      case S_BRAND: {
+        const frames = this.frames(S_POST);
+        const brand = this.sceneEl(S_BRAND);
+        tl.fromTo(logo, this.gs(header), { ...this.gs(header), duration: 0.01 }, 0);
+        tl.fromTo(this.q("[data-logo-light]"), { opacity: 1 }, { opacity: 0, duration: 0.8, ease: "power2.inOut" }, 0.1);
+        tl.fromTo(this.q("[data-header]"), { color: "#ffffff" }, { color: INK, duration: 0.7 }, 0.15);
         show(this.sceneEl(S_POST), 0);
-        linesOut(this.lines(2), 0, 0.025, 0.6);
-        tl.fromTo(frames, { autoAlpha: 1, clipPath: "inset(100% 0% 0% 0%)" }, { autoAlpha: 1, clipPath: "inset(0% 0% 0% 0%)", duration: 1.2, stagger: 0.12 }, 0.35);
-        tl.fromTo(frames.map((f) => f.querySelector("img")), { scale: 1.25 }, { scale: 1, duration: 1.5, stagger: 0.12 }, 0.35);
-        linesIn(this.lines(S_POST), 0.8, 0.08);
-        show(this.sceneEl(2), 1.4, false);
+        linesOut(this.lines(S_BRAND), 0, 0.015, 0.5);
+        tl.fromTo(brand.querySelector("[data-brand-bg]"), { opacity: 1 }, { opacity: 0, duration: 0.7, ease: "power2.inOut" }, 0.15);
+        tl.fromTo(frames, { autoAlpha: 1, clipPath: "inset(100% 0% 0% 0%)" }, { autoAlpha: 1, clipPath: "inset(0% 0% 0% 0%)", duration: 1.1, stagger: 0.1 }, 0.35);
+        tl.fromTo(frames.map((f) => f.querySelector("img")), { scale: 1.25 }, { scale: 1, duration: 1.4, stagger: 0.1 }, 0.35);
+        linesIn(this.lines(S_POST), 0.7, 0.08);
+        show(brand, 0.9, false);
         break;
       }
 
@@ -683,6 +703,8 @@ export class Director {
       // Leaving the film by a jump: first the state the opening hands on (logotype, header, menu).
       if (from === 0 && target >= 2) this.build(0).progress(1).kill();
       this.applyRest(target);
+      // The logotype where the target scene keeps it.
+      if (target >= 2) gsap.set(this.logo, { ...this.gs(this.logoRest(target)), opacity: 1 });
       if (target >= 2) {
         // Header and logotype in the target's tone (white on the dark scenes, ink elsewhere).
         gsap.set(this.q("[data-header]"), { color: dark ? "#ffffff" : INK });
@@ -763,8 +785,12 @@ export class Director {
       this.prepare(from, to);
       const glitch = Math.min(from, to) === S_POST;
       const tl = glitch ? this.buildGlitch(from, to) : this.build(dir > 0 ? from : to);
-      // The glitch keeps its own tempo inside chained jumps (only sped up, never stretched).
-      tl.timeScale(glitch ? Math.max(1, ts * 0.6) : ts);
+      // One tempo for every step: each transition is brought within MAX_STEP seconds (only sped
+      // up, never stretched). The opening (film → About) and the closing logotype keep longer runs.
+      const pairMin = Math.min(from, to);
+      const cap = pairMin === 0 ? Infinity : pairMin === S_ARCHIVE ? 2.2 : MAX_STEP;
+      const fit = Math.max(1, tl.duration() / cap);
+      tl.timeScale(glitch ? Math.max(fit, ts * 0.6) : Math.max(fit, ts));
       const done = () => {
         this.scene = to;
         tl.kill();
@@ -808,7 +834,7 @@ export class Director {
     if (to === S_PROCESS && from > S_PROCESS) this.resetProcess(true);
     // Each campaign is entered/left at the reel end that faces the neighbouring scene:
     // About ↔ start of Post-Apocalypse, Post end ↔ Cyber start, Cyber end ↔ Archive.
-    if (pair === 2) this.setTrack(S_POST, 0);
+    if (pair === S_BRAND) this.setTrack(S_POST, 0);
     if (pair === S_POST) {
       this.setTrack(S_POST, Infinity);
       this.setTrack(S_CYBER, 0);
@@ -928,7 +954,7 @@ export class Director {
   private wheelOk() {
     const now = performance.now();
     if (this.busy || this.archBusy || this.focus.open) return false;
-    if (now - this.navEnd < 1100 && this.wheelGap < 200) return false;
+    if (now - this.navEnd < 650 && this.wheelGap < 200) return false;
     return now - this.navEnd > 250;
   }
 
@@ -1830,6 +1856,20 @@ export class Director {
       this.qa("[data-cframe]", this.sceneEl(i)).forEach((f) => this.listen(f, "click", () => this.openLightbox(i, f))),
     );
     this.on("[data-lb-close]", () => this.closeLightbox());
+    // Sound toggle in the header, kept in step with the film's own muted state.
+    const fv = this.film.media;
+    const soundUi = () => {
+      const on = !!fv && !fv.muted;
+      this.q("[data-sound]").setAttribute("aria-pressed", String(on));
+      this.q("[data-sound-label]").textContent = on ? "Sound on" : "Sound off";
+    };
+    if (fv) this.listen(fv, "volumechange", soundUi);
+    soundUi();
+    this.on("[data-sound]", () => {
+      if (!fv) return;
+      this.film.setSound(fv.muted);
+      soundUi();
+    });
     // A click on the opening film skips it, like a scroll.
     this.listen(this.sceneEl(0), "click", () => {
       if (this.scene === 0 && !this.busy) this.goTo(2);
@@ -2285,14 +2325,30 @@ class Film {
       this.unmuteOnGesture();
     });
   }
-  private unlock: (() => void) | null = null;
+  private unlock: ((e?: Event) => void) | null = null;
+  get media() {
+    return this.video;
+  }
+  /** Sound on or off for the film; turning it on also counts as the gesture browsers ask for. */
+  setSound(on: boolean) {
+    const v = this.video;
+    if (!v) return;
+    v.muted = !on;
+    if (on && this.unlock) {
+      const u = this.unlock;
+      this.unlock = null;
+      (["pointerdown", "keydown", "touchstart"] as const).forEach((ev) => window.removeEventListener(ev, u, true));
+    }
+  }
   private unmuteOnGesture() {
     if (this.unlock) return;
     const v = this.video;
     if (!v) return;
     const events = ["pointerdown", "keydown", "touchstart"] as const;
-    this.unlock = () => {
-      events.forEach((e) => window.removeEventListener(e, this.unlock!, true));
+    this.unlock = (e?: Event) => {
+      // The sound button decides for itself.
+      if ((e?.target as Element | null)?.closest?.("[data-sound]")) return;
+      events.forEach((ev) => window.removeEventListener(ev, this.unlock!, true));
       this.unlock = null;
       v.muted = false;
     };

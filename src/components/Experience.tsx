@@ -86,6 +86,13 @@ const PROCESS = [
   },
 ];
 
+/** Brand scene: the three ideas behind the frame. */
+const BRAND_KEYS = [
+  { n: "01", en: "Fluid", text: "One silver line follows the face, with no break between brow and temple.", ko: "끊김 없이 얼굴을 따라 흐르는 하나의 실버 라인." },
+  { n: "02", en: "Infinite", text: "The hinge loops like ∞: a joint that reads as a single, endless form.", ko: "∞처럼 이어지는 인피니티 힌지, 끝없이 이어지는 하나의 형태." },
+  { n: "03", en: "Two Worlds", text: "Amber dusk and violet night meet in one gradient lens.", ko: "앰버빛 황혼과 보랏빛 밤이 하나의 그라데이션 렌즈에서 만난다." },
+];
+
 /** Designer profile: contact rows. */
 const DESIGNER_LINKS = [
   { k: "Name", v: "Kim Doyeon / 김도연" },
@@ -102,7 +109,7 @@ const CLOCKS = [
 ];
 
 /** Scenes listed in the header (01, the logotype, is the VESPER mark on the left). */
-const NAV = [0, 2, 3, 4, 5, 6, 7, 8, 9];
+const NAV = [0, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 /** Each closed contour of the logotype (all commands are absolute, so splitting at M is exact). */
 const WEAVE_CONTOURS = LOGO_PATHS.flatMap((d) => d.split(/(?=M)/));
@@ -412,9 +419,57 @@ export default function Experience() {
       </section>
 
       {/* ============================================================ */}
+      {/* 03 — BRAND: the name and what it stands for                     */}
+      {/* ============================================================ */}
+      <section data-scene="3" className="scene text-white" aria-label="Brand">
+        {/* Dusk on black: the hour the name comes from. */}
+        <div data-brand-bg className="absolute inset-0 bg-black brand-dusk" aria-hidden="true" />
+        <div className="absolute inset-0 grid12 content-start pt-[calc(var(--hh)+5svh)] pb-[var(--m)]">
+          <div className="col-span-12 md:col-span-6 t-idx text-white/60">
+            <L>N°000 / Brand</L>
+          </div>
+          <div className="col-span-12 md:col-span-6 t-idx text-white/60 md:text-right">
+            <L>ves·per /ˈves-pər/ — noun</L>
+          </div>
+
+          <h2 className="col-span-12 brand-statement mt-[7svh]">
+            <L>The evening star.</L>
+            <L className="text-white/45">One form, two worlds.</L>
+          </h2>
+
+          <div className="col-span-12 md:col-span-6 mt-[4svh]">
+            <p className="t-body text-white/80 max-w-[30rem]">
+              <L>Vesper is the first star of the evening: the hour between dusk and night. VESPER the eyewear lives in that hour, between a desert at sunset and a city after dark.</L>
+            </p>
+            <p lang="ko" className="process-ko brand-ko mt-2 max-w-[30rem]">
+              <L>베스퍼는 저녁에 가장 먼저 뜨는 별, 해 질 녘과 밤 사이의 시간이다. VESPER는 그 시간 위에 선다. 해 지는 사막과 어둠이 내린 도시, 두 세계 사이에.</L>
+            </p>
+          </div>
+
+          <ol className="col-span-12 grid grid-cols-1 md:grid-cols-3 gap-x-[var(--g)] mt-[8svh]">
+            {BRAND_KEYS.map((k) => (
+              <li key={k.n} className="relative pt-4">
+                <span data-brand-rule className="brand-rule" aria-hidden="true" />
+                <div className="flex items-baseline gap-3">
+                  <L className="t-idx text-white/50">{k.n}</L>
+                  <L className="t-h2">{k.en}</L>
+                </div>
+                <p className="t-body text-white/70 mt-2 max-w-[22rem]">
+                  <L>{k.text}</L>
+                </p>
+                <p lang="ko" className="process-ko brand-ko mt-1">
+                  <L>{k.ko}</L>
+                </p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* ============================================================ */}
       {/* 03 — CAMPAIGN 01 · POST-APOCALYPSE (free canvas from Figma)      */}
       {/* ============================================================ */}
-      <section data-scene="3" className="scene" aria-label="Campaign 01, Post-Apocalypse">
+      <section data-scene="4" className="scene" aria-label="Campaign 01, Post-Apocalypse">
         {/* The reel scrolls beneath the header line, never under it. */}
         <div className="absolute inset-0 overflow-hidden [clip-path:inset(var(--hh)_0_0_0)]">
         <div data-track className="absolute left-0 top-0 w-full flex flex-col will-change-transform">
@@ -431,7 +486,7 @@ export default function Experience() {
           </div>
           <div className="place flex flex-col items-start gap-3 t-idx" style={pos(40, 6752)}>
             <L>01 / Post-Apocalypse — End</L>
-            <button data-goto-scene="4" className="u-link self-start">
+            <button data-goto-scene="5" className="u-link self-start">
               <L i>Next — 02 / Cyberpunk →</L>
             </button>
           </div>
@@ -444,7 +499,7 @@ export default function Experience() {
       {/* ============================================================ */}
       {/* 04 — CAMPAIGN 02 · CYBERPUNK (free canvas from Figma)           */}
       {/* ============================================================ */}
-      <section data-scene="4" className="scene" aria-label="Campaign 02, Cyberpunk">
+      <section data-scene="5" className="scene" aria-label="Campaign 02, Cyberpunk">
         {/* The reel scrolls beneath the header line, never under it. */}
         <div className="absolute inset-0 overflow-hidden [clip-path:inset(var(--hh)_0_0_0)]">
         <div data-track className="absolute left-0 top-0 w-full flex flex-col will-change-transform">
@@ -457,7 +512,7 @@ export default function Experience() {
           </h2>
           <div className="place flex flex-col items-start gap-1 t-idx" style={pos(238, 803)}>
             <L>One form. Two perspectives.</L>
-            <button data-goto-scene="3" className="u-link">
+            <button data-goto-scene="4" className="u-link">
               <L i>← 01 / Post-Apocalypse</L>
             </button>
             <L className="text-mute">Scroll ↓</L>
@@ -465,7 +520,7 @@ export default function Experience() {
           {/* Set over the photograph, as in the Figma frame: difference keeps it legible. */}
           <div className="place flex flex-col items-start gap-3 t-idx text-white mix-blend-difference" style={pos(1057, 4949)}>
             <L>02 / Cyberpunk — End</L>
-            <button data-goto-scene="5" className="u-link self-start">
+            <button data-goto-scene="6" className="u-link self-start">
               <L i>Next — Chapter 03 →</L>
             </button>
           </div>
@@ -478,7 +533,7 @@ export default function Experience() {
       {/* ============================================================ */}
       {/* 05 — CHAPTER 03 (free canvas from Figma)                        */}
       {/* ============================================================ */}
-      <section data-scene="5" className="scene" aria-label="Chapter 03">
+      <section data-scene="6" className="scene" aria-label="Chapter 03">
         <div className="absolute inset-0 overflow-hidden [clip-path:inset(var(--hh)_0_0_0)]">
         <div data-track className="absolute left-0 top-0 w-full flex flex-col will-change-transform">
         <Canvas spec={C3_CANVAS}>
@@ -488,14 +543,14 @@ export default function Experience() {
           <div className="place flex flex-col items-start gap-1 t-idx" style={pos(1160, 125)}>
             <L>N°003 / Campaign</L>
             <L className="text-mute">The frame. Five views.</L>
-            <button data-goto-scene="4" className="u-link">
+            <button data-goto-scene="5" className="u-link">
               <L i>← 02 / Cyberpunk</L>
             </button>
             <L className="text-mute">Scroll ↓</L>
           </div>
           <div className="place flex flex-col items-start gap-3 t-idx" style={pos(760, 2900)}>
             <L>03 / The Frame — End</L>
-            <button data-goto-scene="6" className="u-link self-start">
+            <button data-goto-scene="7" className="u-link self-start">
               <L i>Next — Archive →</L>
             </button>
           </div>
@@ -508,7 +563,7 @@ export default function Experience() {
       {/* ============================================================ */}
       {/* 06 — ARCHIVE                                                  */}
       {/* ============================================================ */}
-      <section data-scene="6" className="scene" aria-label="Visual archive">
+      <section data-scene="7" className="scene" aria-label="Visual archive">
         {/* An endless canvas: frames scattered across white, dragged or scrolled in any direction. */}
         <div data-archive-scroll data-canvas className="absolute inset-x-0 bottom-0 top-[var(--hh)] overflow-hidden touch-none select-none">
           <div data-archive-grid className="absolute inset-0">
@@ -590,14 +645,14 @@ export default function Experience() {
             </L>
           </div>
           <div className="absolute left-[var(--m)] bottom-[var(--m)] t-idx pointer-events-auto">
-            <button data-goto-scene="5" className="u-link relative">
+            <button data-goto-scene="6" className="u-link relative">
               <L i>← Chapter 03</L>
               {/* Fills as the visitor scrolls back up; when full, the archive returns to Chapter 03. */}
               <span data-arch-meter-back className="absolute left-0 right-0 -bottom-1.5 h-px bg-current origin-right" style={{ transform: "scaleX(0)" }} aria-hidden="true" />
             </button>
           </div>
           <div className="absolute right-[var(--m)] bottom-[var(--m)] t-idx pointer-events-auto">
-            <button data-goto-scene="7" className="u-link relative">
+            <button data-goto-scene="8" className="u-link relative">
               <L i>Next — Outro →</L>
               {/* Fills as the visitor keeps scrolling; when full, the archive runs on into the Outro. */}
               <span data-arch-meter className="absolute left-0 right-0 -bottom-1.5 h-px bg-current origin-left" style={{ transform: "scaleX(0)" }} aria-hidden="true" />
@@ -654,7 +709,7 @@ export default function Experience() {
       {/* ============================================================ */}
       {/* 06 — OUTRO                                                    */}
       {/* ============================================================ */}
-      <section data-scene="7" className="scene text-white" aria-label="Closing">
+      <section data-scene="8" className="scene text-white" aria-label="Closing">
         <div data-outro-bg className="absolute inset-0 bg-black" aria-hidden="true" />
         {/* A lens-shaped window onto the film: it opens from a slit and drifts with the pointer. */}
         <div data-outro-lens className="outro-lens" aria-hidden="true">
@@ -686,7 +741,7 @@ export default function Experience() {
               <button data-restart className="u-link t-idx">
                 <L i>Back to beginning ↺</L>
               </button>
-              <button data-goto-scene="8" className="u-link t-idx">
+              <button data-goto-scene="9" className="u-link t-idx">
                 <L i>Process →</L>
               </button>
             </span>
@@ -697,7 +752,7 @@ export default function Experience() {
       {/* ============================================================ */}
       {/* 07 — PROCESS                                                  */}
       {/* ============================================================ */}
-      <section data-scene="8" className="scene" aria-label="Process">
+      <section data-scene="9" className="scene" aria-label="Process">
         {/* One continuous page, scrolled beneath the header; a fluid line runs down through every stage. */}
         <div className="absolute inset-0 overflow-hidden [clip-path:inset(var(--hh)_0_0_0)]">
           <div data-track className="absolute left-0 top-0 w-full will-change-transform">
@@ -778,7 +833,7 @@ export default function Experience() {
                 <L>End of process</L>
               </span>
               <span className="col-span-6 text-right">
-                <button data-goto-scene="9" className="u-link">
+                <button data-goto-scene="10" className="u-link">
                   <L i>Next — Designer →</L>
                 </button>
               </span>
@@ -799,7 +854,7 @@ export default function Experience() {
       {/* ============================================================ */}
       {/* 08 — DESIGNER                                                 */}
       {/* ============================================================ */}
-      <section data-scene="9" className="scene overflow-hidden" aria-label="Designer">
+      <section data-scene="10" className="scene overflow-hidden" aria-label="Designer">
         <div className="absolute inset-0 grid12 content-start gap-y-8 pt-[calc(var(--hh)+20px)]">
           <div className="col-span-12 flex justify-between t-idx">
             <L>N°007 / Designer</L>
@@ -835,6 +890,15 @@ export default function Experience() {
               </li>
             ))}
           </ul>
+
+          {/* For visitors at the exhibition: scan to follow. */}
+          <div className="col-span-12 md:col-start-8 md:col-span-5 flex items-end justify-between gap-6 t-idx">
+            <div className="flex flex-col gap-1">
+              <L>Scan to follow</L>
+              <L className="text-mute">@doyeon2022 — Instagram</L>
+            </div>
+            <img data-drow src="/designer-qr.svg" alt="QR code: instagram.com/doyeon2022" className="designer-qr" draggable={false} />
+          </div>
         </div>
 
         {/* The name, set huge along the bottom edge. */}
@@ -953,7 +1017,7 @@ export default function Experience() {
       <header data-header className="absolute inset-x-0 top-0 h-[var(--hh)] z-[50] px-[var(--m)] flex justify-between gap-6 items-center invisible">
         <button data-home className="h-full w-[120px] max-md:w-[96px] shrink-0" aria-label="VESPER — back to the start" />
         {/* Two cities, two worlds: live local time, like a studio header. */}
-        <div className="header-meta flex gap-10 mr-auto ml-[6vw]" aria-hidden="true">
+        <div className="header-meta flex gap-8 mr-auto ml-[4vw]" aria-hidden="true">
           {CLOCKS.map((c) => (
             <span key={c.tz} className="block">
               {c.city}
@@ -962,8 +1026,17 @@ export default function Experience() {
             </span>
           ))}
         </div>
+        {/* Sound of the opening film (browsers start it muted until the first gesture). */}
+        <button data-sound className="sound-btn t-cap mr-6 shrink-0" aria-pressed="false">
+          <span className="sound-bars" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </span>
+          <span data-sound-label>Sound off</span>
+        </button>
         {/* Every scene is one click away; the current one is lit. */}
-        <nav data-nav className="flex gap-x-7 t-nav whitespace-nowrap" aria-label="Scenes">
+        <nav data-nav className="flex gap-x-5 t-nav whitespace-nowrap" aria-label="Scenes">
           {NAV.map((i) => (
             <button key={i} data-nav-goto={i} className="nav-item u-link">
               <span className="mask">

@@ -18,6 +18,12 @@
   --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", monospace;
 }
 
+/* Accent: the VESPER lens gradient, amber dusk to violet night. */
+:root {
+  --amber: #e8925a;
+  --violet: #a5679a;
+}
+
 /*
  * To use licensed PP Neue Montreal webfonts, place the files in /public/fonts
  * and uncomment:
@@ -583,9 +589,9 @@ html.has-cursor * {
 
 /* Chapter images: room for the scroll drift, and the light band that crosses the
    glass as an image opens (moved by --sheen). */
-[data-scene="3"] [data-cimg],
 [data-scene="4"] [data-cimg],
-[data-scene="5"] [data-cimg] {
+[data-scene="5"] [data-cimg],
+[data-scene="6"] [data-cimg] {
   scale: 1.08;
 }
 [data-cframe]::after {
@@ -605,8 +611,9 @@ html.has-cursor * {
 /* ------------------------------------------------------------------ */
 /* Chapter photos: viewfinder marks and small captions in the corners.  */
 /* ------------------------------------------------------------------ */
-[data-scene="3"],
-[data-scene="4"] {
+[data-scene="4"],
+[data-scene="5"],
+[data-scene="6"] {
   counter-reset: frame;
 }
 [data-cframe] {
@@ -932,4 +939,92 @@ html.has-cursor * {
   letter-spacing: -0.01em;
   word-break: keep-all;
   color: color-mix(in srgb, var(--color-ink) 45%, transparent);
+}
+
+/* Brand scene: dusk rising on black, the statement set large, three keyword rules. */
+.brand-dusk {
+  background:
+    radial-gradient(120% 70% at 50% 118%, rgba(232, 146, 86, 0.42), rgba(160, 96, 150, 0.22) 38%, transparent 70%),
+    #000;
+}
+.brand-statement {
+  font-size: clamp(44px, 7.4vw, 132px);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  font-weight: 400;
+}
+.brand-ko {
+  color: rgba(255, 255, 255, 0.42);
+}
+.brand-rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, var(--amber), var(--violet) 60%, rgba(255, 255, 255, 0.2));
+  transform-origin: left;
+}
+
+/* Designer: QR for visitors. */
+.designer-qr {
+  width: 92px;
+  height: 92px;
+  transform-origin: right bottom;
+}
+
+/* Sound toggle: three bars that move while sound is on. */
+.sound-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.sound-bars {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
+}
+.sound-bars i {
+  display: block;
+  width: 2px;
+  height: 3px;
+  background: currentColor;
+}
+.sound-btn[aria-pressed="true"] .sound-bars i {
+  background: var(--amber);
+  animation: sound-bar 0.9s ease-in-out infinite alternate;
+}
+.sound-btn[aria-pressed="true"] .sound-bars i:nth-child(2) {
+  animation-delay: -0.3s;
+}
+.sound-btn[aria-pressed="true"] .sound-bars i:nth-child(3) {
+  animation-delay: -0.6s;
+}
+@keyframes sound-bar {
+  from {
+    height: 3px;
+  }
+  to {
+    height: 10px;
+  }
+}
+
+/* Accent: the lens gradient marks what is live or current. */
+[data-pline] {
+  color: var(--amber);
+}
+.process-node-v {
+  background: linear-gradient(135deg, var(--amber), var(--violet));
+}
+[data-arch-meter],
+[data-arch-meter-back],
+[data-film-run] {
+  background: linear-gradient(90deg, var(--amber), var(--violet)) !important;
+}
+.nav-item[aria-current="true"]::after {
+  transform: scaleX(1);
+  background: linear-gradient(90deg, var(--amber), var(--violet));
 }
