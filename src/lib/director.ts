@@ -1761,17 +1761,24 @@ export class Director {
   private brandPages() {
     return this.qa("[data-bpage]", this.sceneEl(S_BRAND));
   }
-  /** Each page's 1440-wide sheet scaled to fit the screen under the header, centred. */
+  /**
+   * Every page on the same footing: one scale for the whole book (a 1440-wide sheet, with room
+   * for 760 px of content), each sheet hung from the same top margin and centred across.
+   * Only a page taller than that room is scaled down further to fit.
+   */
   private layoutBrand() {
     const box = this.q("[data-bpages]");
     if (!box) return;
     const W = box.clientWidth;
     const H = box.clientHeight;
+    const top = Math.round(Math.min(56, H * 0.06));
+    const room = H - top - 56;
+    const k = Math.min(W / 1440, room / 760);
     for (const page of this.brandPages()) {
       const fit = page.querySelector("[data-bfit]") as HTMLElement;
       const h = fit.offsetHeight;
-      const k = Math.min(W / 1440, (H - 40) / h);
-      gsap.set(fit, { scale: k, x: (W - 1440 * k) / 2, y: Math.max(0, (H - h * k) / 2) });
+      const kk = Math.min(k, room / h);
+      gsap.set(fit, { scale: kk, x: (W - 1440 * kk) / 2, y: top });
     }
   }
   private setBrandCount(i: number) {
@@ -1783,7 +1790,8 @@ export class Director {
     this.layoutBrand();
     this.bpage = i;
     this.brandPages().forEach((p, k) => gsap.set(p, { autoAlpha: k === i ? 1 : 0, yPercent: 0 }));
-    gsap.set(this.qa("[data-breveal]", this.sceneEl(S_BRAND)), { autoAlpha: 1, y: 0 });
+    // Pieces stand as laid out (their own CSS translates included).
+    gsap.set(this.qa("[data-breveal]", this.sceneEl(S_BRAND)), { autoAlpha: 1, clearProps: "transform,translate" });
     this.setBrandCount(i);
   }
   /** Page i comes in as a whole, rising from below like the designer's profile. */

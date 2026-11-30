@@ -1809,3 +1809,35 @@ html.has-cursor * {
   padding-top: 30px;
   padding-bottom: 30px;
 }
+
+/* Chapter 03 page: the words on the left, the frame on the right. */
+.ft-c3 {
+  display: grid;
+  grid-template-columns: 1fr calc(var(--u) * 520);
+  gap: calc(var(--u) * 80);
+  align-items: center;
+  width: 100%;
+  text-align: left;
+}
+.ft-c3 .ft-display {
+  font-size: calc(var(--u) * 96);
+}
+.ft-c3-gap {
+  margin-top: calc(var(--u) * 56);
+  max-width: calc(var(--u) * 520);
+}
+.ft-c3-text .ft-ko {
+  max-width: calc(var(--u) * 560);
+}
+.ft-c3-img img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* Every page starts with its label at the same place. */
+.bp-fit.ft .ft-sec {
+  padding-top: 0;
+}
+.bp-fit.ft .ft-label {
+  margin-bottom: 40px;
+}

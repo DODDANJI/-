@@ -713,18 +713,20 @@ function FigmaBoard({ y }: { y: number }) {
 
 /** Ranges of the artboard shown as pages (top, bottom), from the Figma frame. */
 const FIGMA_PAGES: [number, number][] = [
-  [60, 760],
-  [770, 1500],
-  [1660, 2380],
-  [2380, 2740],
-  [2950, 3660],
-  [3700, 4620],
-  [4880, 6200],
-  [6400, 6920],
-  [7100, 8250],
-  [8330, 9400],
+  [72, 673],
+  [746, 1500],
+  [1667, 2381],
+  [2381, 2742],
+  [2956, 3661],
+  [3708, 4604],
+  [4886, 5324],
+  [5287, 5734],
+  [5749, 6196],
+  [6408, 6918],
+  [7108, 8248],
+  [8325, 8912],
+  [8949, 9412],
 ];
-
 /*
  * The brand book as pages: one screen at a time, turned by a scroll (see director.brandStep).
  * Each page holds a 1440-wide sheet that the director scales to fit the screen.

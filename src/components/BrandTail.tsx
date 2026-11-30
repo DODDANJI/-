@@ -58,18 +58,20 @@ export function TailPages({ from }: { from: number }) {
         <>
       <section className="ft-sec ft-center">
         <Label>06. Chapter 03 — The Frame</Label>
-        <h3 data-breveal className="ft-display">The form remains.</h3>
-        <p data-breveal lang="ko" className="ft-ko ft-mt-s">
-          모든 환경을 걷어내면, 하나의 조형만 남는다.
-        </p>
-        <div data-breveal className="ft-hero">
-          <img src={src("v47")} alt="VESPER, front" draggable={false} />
-        </div>
-        <div data-breveal className="ft-two">
-          <p className="ft-en">When the desert and the city fall away, what remains is the frame that crossed them both.</p>
-          <p lang="ko" className="ft-ko">
-            Chapter 01과 02가 제품의 맥락을 탐구했다면, Chapter 03은 제품의 본질을 드러낸다. 황무지와 미래 도시, 인물과 의상이 사라진 자리에 하나의 아이웨어만 남는다.
-          </p>
+        <div className="ft-c3">
+          <div className="ft-c3-text">
+            <h3 data-breveal className="ft-display">The form remains.</h3>
+            <p data-breveal lang="ko" className="ft-ko ft-mt-s">
+              모든 환경을 걷어내면, 하나의 조형만 남는다.
+            </p>
+            <p data-breveal className="ft-en ft-c3-gap">When the desert and the city fall away, what remains is the frame that crossed them both.</p>
+            <p data-breveal lang="ko" className="ft-ko ft-mt-s">
+              Chapter 01과 02가 제품의 맥락을 탐구했다면, Chapter 03은 제품의 본질을 드러낸다. 황무지와 미래 도시, 인물과 의상이 사라진 자리에 하나의 아이웨어만 남는다.
+            </p>
+          </div>
+          <div data-breveal className="ft-c3-img">
+            <img src={src("v47")} alt="VESPER, front" draggable={false} />
+          </div>
         </div>
       </section>
         </>,
@@ -143,6 +145,15 @@ export function TailPages({ from }: { from: number }) {
           <span>Transition</span>
           <span>Night</span>
         </div>
+      </section>
+        </>,
+      )}
+      {page(
+        <>
+      <section className="ft-sec ft-center">
+        <Label>09. Colour — Palette</Label>
+        <h3 data-breveal className="ft-title">Palette</h3>
+        <p data-breveal lang="ko" className="ft-sub">브랜드는 중립을 지키고, 두 세계가 색을 가진다.</p>
         <div className="ft-palettes">
           {PALETTES.map((p) => (
             <div key={p.name} data-breveal className="ft-palette">
