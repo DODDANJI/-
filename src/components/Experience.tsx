@@ -147,11 +147,11 @@ function Logotype({ light = false }: { light?: boolean }) {
  * Geometry is laid out by the director. On the film, a difference blend keeps them
  * legible on dark and light; in About they are drawn in ink on white.
  */
-function Weave({ about = false }: { about?: boolean }) {
+function Weave({ which = "film" }: { which?: "film" | "about" | "outro" }) {
   return (
     <svg
-      data-weave={about ? "about" : "film"}
-      className={`absolute inset-0 w-full h-full pointer-events-none ${about ? "text-white/85" : "text-white mix-blend-difference"}`}
+      data-weave={which}
+      className={`absolute inset-0 w-full h-full pointer-events-none ${which !== "film" ? "text-white/85" : "text-white mix-blend-difference"}`}
       aria-hidden="true"
       focusable="false"
     >
@@ -349,7 +349,7 @@ export default function Experience() {
           <div className="absolute inset-0 bg-black/60" />
         </div>
         {/* Organic curves run in from the edges and draw the logotype outline where it settles. */}
-        <Weave about />
+        <Weave which="about" />
 
         {/* Positions after the Figma frame "02 About" (1440 × 900). */}
         <div className="absolute inset-x-0 top-0 bottom-[calc(var(--band)+var(--band-lift))] flex flex-col items-center px-[var(--m)] pt-[calc(var(--hh)+7svh)] md:pt-[28.7svh]">
@@ -603,6 +603,7 @@ export default function Experience() {
         <div data-outro-lens className="outro-lens" aria-hidden="true">
           {PROLOGUE_FILM && <video data-outro-video src={PROLOGUE_FILM} muted loop playsInline preload="none" />}
         </div>
+        <Weave which="outro" />
         <div className="absolute inset-0 flex flex-col pt-[var(--hh)] pb-[var(--m)]">
           <div className="flex-1 flex flex-col justify-center">
             <div data-outro-slot className="mx-auto w-[88vw] md:w-[80vw]" style={{ aspectRatio: "4300 / 664" }} />
@@ -639,69 +640,97 @@ export default function Experience() {
       {/* ============================================================ */}
       {/* 07 — PROCESS                                                  */}
       {/* ============================================================ */}
-      <section data-scene="7" className="scene overflow-hidden" aria-label="Process">
-        {/* One stage per screen: each scroll steps to the next. */}
-        {PROCESS.map((p, i) => (
-          <div key={p.n} data-pstep={i} className="absolute inset-0" style={{ visibility: i ? "hidden" : undefined }}>
-            {/* The stage's word, set huge as type, cropped by the bottom edge. */}
-            <div className="absolute left-[var(--m)] right-[var(--m)] bottom-0 overflow-hidden pointer-events-none" aria-hidden="true">
-              <span data-pword className="process-word block">{p.word}</span>
+      <section data-scene="7" className="scene" aria-label="Process">
+        {/* One continuous page, scrolled beneath the header; a fluid line runs down through every stage. */}
+        <div className="absolute inset-0 overflow-hidden [clip-path:inset(var(--hh)_0_0_0)]">
+          <div data-track className="absolute left-0 top-0 w-full will-change-transform">
+            <svg data-pline className="absolute inset-0 w-full h-full pointer-events-none overflow-visible" aria-hidden="true">
+              <path fill="none" stroke="currentColor" strokeWidth="1.2" pathLength={1} strokeDasharray="1 1" strokeDashoffset={1} />
+            </svg>
+
+            <div data-pintro className="relative grid12 pt-[calc(var(--hh)+24px)] h-[64svh] items-start">
+              <div className="col-span-12 md:col-span-7">
+                <div className="t-idx">
+                  <L>N°004 / Process</L>
+                </div>
+                <h2 className="t-display mt-4">
+                  <L>From prompt</L>
+                  <L>to page.</L>
+                </h2>
+              </div>
+              <p className="col-span-12 md:col-start-9 md:col-span-4 t-body text-mute md:mt-12">
+                <L>How VESPER was made: five stages, from a brief to a working site, with AI at every step. Scroll down the line.</L>
+              </p>
             </div>
 
-            <div className="absolute inset-0 grid12 pt-[calc(var(--hh)+20px)] pb-[var(--m)]">
-              <div className="col-span-12 md:col-span-5 flex flex-col">
-                <div className="t-idx flex gap-3">
-                  <L>N°004 / Process</L>
-                  <L className="text-mute">From prompt to page</L>
-                </div>
-                <div className="process-count mt-[3svh]">
-                  <L>
-                    {p.n}
-                    <span className="text-mute"> / 05</span>
-                  </L>
-                </div>
-                <h3 className="t-h2 mt-2">
-                  <L>
-                    {p.stage} <span className="text-mute">{p.ko}</span>
-                  </L>
-                </h3>
-                <div className="flex flex-wrap gap-1.5 mt-4">
-                  {p.tools.map((t) => (
-                    <span key={t} data-chip className="process-chip">
-                      {t}
-                    </span>
-                  ))}
-                </div>
-                <p className="t-body mt-4 max-w-[24rem]">
-                  <L>{p.text}</L>
-                </p>
-                <pre data-prompt={p.prompt} className="process-prompt mt-[3svh]">
-                  <span data-prompt-text />
-                  <span className="process-caret" />
-                </pre>
-              </div>
-              <div data-pimgs className="col-span-12 md:col-start-7 md:col-span-6 h-[52svh] flex gap-[var(--g)]">
-                {p.imgs.map((im) => (
-                  <div key={im} data-pimg className="relative flex-1 min-w-0 overflow-hidden bg-tint">
-                    <img src={im} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} />
+            {PROCESS.map((p, i) => {
+              const flip = i % 2 === 1; // images alternate sides, so the line swings across the page
+              return (
+                <div key={p.n} data-pstep={i} className="relative pt-[12svh] pb-[6svh]">
+                  <div className="mx-[var(--m)] overflow-hidden pointer-events-none" aria-hidden="true">
+                    <span data-pword className={`process-word block ${flip ? "text-right" : ""}`}>{p.word}</span>
                   </div>
-                ))}
-              </div>
+                  <div className="relative grid12 mt-[5svh]">
+                    <div className={`col-span-12 md:col-span-5 flex flex-col ${flip ? "md:col-start-8" : ""}`}>
+                      <span data-pnode className="process-node-v" aria-hidden="true" />
+                      <div className="process-count">
+                        <L>
+                          {p.n}
+                          <span className="text-mute"> / 05</span>
+                        </L>
+                      </div>
+                      <h3 className="t-h2 mt-2">
+                        <L>
+                          {p.stage} <span className="text-mute">{p.ko}</span>
+                        </L>
+                      </h3>
+                      <div className="flex flex-wrap gap-1.5 mt-4">
+                        {p.tools.map((t) => (
+                          <span key={t} data-chip className="process-chip bg-canvas">
+                            {t}
+                          </span>
+                        ))}
+                      </div>
+                      <p className="t-body mt-4 max-w-[24rem]">
+                        <L>{p.text}</L>
+                      </p>
+                      <pre data-prompt={p.prompt} className="process-prompt mt-[3svh]">
+                        <span data-prompt-text />
+                        <span className="process-caret" />
+                      </pre>
+                    </div>
+                    <div className={`col-span-12 md:col-span-6 h-[46svh] flex gap-[var(--g)] ${flip ? "md:col-start-1 md:row-start-1" : "md:col-start-7"}`}>
+                      {p.imgs.map((im) => (
+                        <div key={im} data-pimg className="relative flex-1 min-w-0 overflow-hidden bg-tint">
+                          <img src={im} alt="" className="absolute inset-0 w-full h-full object-cover" draggable={false} />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+            <div className="relative h-[28svh] grid12 items-center t-idx">
+              <span className="col-span-6">
+                <L>End of process</L>
+              </span>
+              <span className="col-span-6 text-right">
+                <button data-goto-scene="8" className="u-link">
+                  <L i>Next — Designer →</L>
+                </button>
+              </span>
             </div>
           </div>
-        ))}
+        </div>
 
         {/* Stage rail */}
-        <ol data-prail className="absolute right-[var(--m)] bottom-[calc(var(--m)+36px)] hidden md:flex flex-col gap-2 t-cap text-right z-[2]">
+        <ol data-prail className="absolute right-[var(--m)] bottom-[var(--m)] hidden md:flex flex-col gap-2 t-cap text-right z-[2] bg-canvas/80 pl-3 py-1">
           {PROCESS.map((p, i) => (
             <li key={p.n} data-prail-i={i} className="process-rail-item">
               {p.n} {p.stage}
             </li>
           ))}
         </ol>
-        <div className="absolute right-[var(--m)] bottom-[var(--m)] t-idx z-[2] text-right">
-          <span data-phint>Scroll ↓ — next stage</span>
-        </div>
       </section>
 
       {/* ============================================================ */}
