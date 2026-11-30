@@ -180,20 +180,15 @@ function Frame({ k, id, n, className, style, cap: showCap = true }: { k: string;
       <div data-cframe-inner className="absolute inset-0 overflow-hidden bg-tint">
         <img data-cimg src={src(id)} alt={MEDIA_BY_ID[id].title} className="absolute inset-0 w-full h-full object-cover" draggable={false} />
       </div>
-      {/* Viewfinder marks and small captions, like notes on a contact sheet. */}
-      <span className="deco" aria-hidden="true">
-        <span className="deco-tl">{n ? `(${String(n).padStart(2, "0")})` : ""}</span>
-        <span className="deco-tr">{id.toUpperCase()} — VSP/26</span>
-        <span className="deco-bl">{MEDIA_BY_ID[id].title}</span>
-        <span className="deco-br">{MEDIA_BY_ID[id].world === "shared" ? "AGORA 26" : `${WORLD_LABEL[MEDIA_BY_ID[id].world]} · AGORA 26`}</span>
+      {/* A single point marks the frame; its details live in the detail view. */}
+      <span className="deco" aria-hidden="true" data-n={n}>
+        <i className="deco-dot" />
       </span>
-      {/* Spec line under the photo (left out where text sits right below the frame). */}
+      {/* Under the photo: a hairline and a point (amber for a new frame), no words. */}
       {showCap && (
         <p className="spec-cap" aria-hidden="true">
-          <span className="spec-text">
-            <b>{cap.code}</b> / {cap.line}
-          </span>
-          {cap.isNew && <span className="spec-new">New frame</span>}
+          <i className="spec-line" />
+          <i className={`spec-dot ${cap.isNew ? "is-new" : ""}`} />
         </p>
       )}
     </div>
@@ -550,11 +545,9 @@ export default function Experience() {
                       <span data-tile-img className="tile-img block" style={{ aspectRatio: `${m.w} / ${m.h}` }}>
                         <img src={src(id, "md")} alt="" loading="lazy" draggable={false} />
                       </span>
-                      <span data-tile-cap className="spec-tile block pt-2.5">
-                        <span>
-                          <b>{specCaption(id).code}</b> / {specCaption(id).line}
-                        </span>
-                        {specCaption(id).isNew && <span className="spec-new block mt-1.5">New frame</span>}
+                      <span data-tile-cap className="spec-tile" aria-hidden="true">
+                        <i className="spec-line" />
+                        <i className={`spec-dot ${specCaption(id).isNew ? "is-new" : ""}`} />
                       </span>
                     </span>
                     </span>

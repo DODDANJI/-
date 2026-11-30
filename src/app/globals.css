@@ -1900,3 +1900,46 @@ html.has-cursor * {
   opacity: 0;
   visibility: hidden;
 }
+
+/* Photos carry points and lines instead of words. */
+.deco::before,
+.deco::after,
+.deco > span {
+  display: none !important;
+}
+.deco-dot {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff;
+}
+.spec-cap,
+.spec-tile {
+  display: flex !important;
+  align-items: center;
+  gap: 6px;
+  height: 5px;
+}
+.spec-tile {
+  margin-top: 10px;
+}
+.spec-line {
+  display: block;
+  width: 28px;
+  height: 1px;
+  background: var(--color-ink);
+  opacity: 0.55;
+}
+.spec-dot {
+  display: block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--color-ink);
+}
+.spec-dot.is-new {
+  background: var(--amber);
+}
