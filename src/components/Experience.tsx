@@ -417,12 +417,7 @@ export default function Experience() {
       {/* ============================================================ */}
       <section data-scene="3" className="scene" aria-label="Brand">
         {/* Ivory paper for the brand book. */}
-        <div data-brand-bg className="absolute inset-0 brand-ivory overflow-hidden" aria-hidden="true">
-          {/* The dusk gradient as form: soft lens-shaped light drifting behind the pages. */}
-          <span className="b-orb b-orb-1" />
-          <span className="b-orb b-orb-2" />
-          <span className="b-orb b-orb-3" />
-        </div>
+        <div data-brand-bg className="absolute inset-0 bg-white" aria-hidden="true" />
         {/* The brand book scrolls beneath the header line. */}
         <div className="absolute inset-0 overflow-hidden [clip-path:inset(var(--hh)_0_0_0)]">
           <div data-track className="absolute left-0 top-0 w-full will-change-transform">

@@ -1380,8 +1380,7 @@ html.has-cursor * {
   background: linear-gradient(90deg, var(--color-ink), var(--amber) 45%, #c3a9cb 70%, var(--violet));
 }
 .e-card {
-  background: linear-gradient(160deg, #fbfaf8, #ece7e1);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.04);
+  background: #fafafa;
 }
 .e-plate {
   position: relative;

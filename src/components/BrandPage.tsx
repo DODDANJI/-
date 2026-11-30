@@ -148,7 +148,8 @@ function ApertureHero() {
       {[1.12, 1.24, 1.36].map((k, i) => (
         <path key={k} d="M40 190 Q450 -70 860 190 Q450 450 40 190 Z" fill="none" stroke={HAIR} strokeWidth="0.8" transform={`translate(450 190) scale(${k}) translate(-450 -190)`} opacity={1 - i * 0.28} />
       ))}
-      <path d="M40 190 Q450 -70 860 190 Q450 450 40 190 Z" fill="url(#hero-d)" />
+      <path d="M40 190 Q450 -70 860 190 Q450 450 40 190 Z" fill="url(#hero-d)" opacity="0.55" filter="url(#soft-l)" />
+      <path d="M90 190 Q450 -30 810 190 Q450 410 90 190 Z" fill="url(#hero-d)" filter="url(#soft-s)" />
       <g clipPath="url(#hero-lens)">
         <ellipse cx="450" cy="120" rx="360" ry="90" fill="url(#hero-glow)" />
         <line x1="0" y1="190" x2="900" y2="190" stroke="#fff" strokeOpacity="0.55" strokeWidth="1" />
@@ -170,9 +171,13 @@ function Venn() {
           <circle cx={L} cy="200" r="170" />
         </clipPath>
       </defs>
-      <circle cx={R} cy="200" r="170" fill="url(#venn-d)" clipPath="url(#venn-l)" />
-      <circle cx={L} cy="200" r="170" fill="none" stroke={INK} strokeWidth="0.9" />
-      <circle cx={R} cy="200" r="170" fill="none" stroke={INK} strokeWidth="0.9" />
+      <circle cx={L} cy="200" r="150" fill={AMBER} opacity="0.28" filter="url(#soft-l)" />
+      <circle cx={R} cy="200" r="150" fill={VIOLET} opacity="0.24" filter="url(#soft-l)" />
+      <g filter="url(#soft-m)">
+        <circle cx={R} cy="200" r="168" fill="url(#venn-d)" clipPath="url(#venn-l)" />
+      </g>
+      <circle cx={L} cy="200" r="170" fill="none" stroke={INK} strokeOpacity="0.25" strokeWidth="0.8" />
+      <circle cx={R} cy="200" r="170" fill="none" stroke={INK} strokeOpacity="0.25" strokeWidth="0.8" />
       <g fill={INK} fontSize="13" textAnchor="middle" style={mono}>
         <text x={L - 70} y="176">REAL</text>
         <text x={L - 70} y="204">PRESENT</text>
@@ -204,7 +209,7 @@ function Positioning() {
       <defs>
         <Dusk id="pos-d" x1={0} y1={1} x2={1} y2={0} />
       </defs>
-      <rect x="60" y="40" width="600" height="420" fill="none" stroke={HAIR} strokeWidth="0.8" />
+
       <line x1="60" y1="250" x2="660" y2="250" stroke={INK} strokeWidth="0.8" />
       <line x1="360" y1="40" x2="360" y2="460" stroke={INK} strokeWidth="0.8" />
       {Array.from({ length: 11 }, (_, i) => 60 + i * 60).map((x) => (
@@ -230,10 +235,8 @@ function Positioning() {
           </text>
         </g>
       ))}
-      {[46, 30].map((r) => (
-        <circle key={r} cx="560" cy="110" r={r} fill="none" stroke={VIOLET} strokeOpacity="0.35" strokeWidth="0.8" />
-      ))}
-      <circle cx="560" cy="110" r="18" fill="url(#pos-d)" />
+      <circle cx="560" cy="110" r="50" fill="url(#pos-d)" opacity="0.5" filter="url(#soft-l)" />
+      <circle cx="560" cy="110" r="20" fill="url(#pos-d)" filter="url(#soft-s)" />
       <text x="560" y="48" fontSize="15" fill={INK} textAnchor="middle" fontWeight="500" letterSpacing="3">
         VESPER
       </text>
@@ -264,12 +267,11 @@ function Universe() {
       ))}
       <path d="M40 200 Q100 150 160 200 Q100 250 40 200 Z" fill="none" stroke={INK} strokeWidth="0.9" />
       <circle cx="100" cy="200" r="16" fill={INK} />
-      <path d="M380 40 Q440 200 380 360 Q320 200 380 40 Z" fill="url(#uni-d)" />
-      <path d="M380 40 Q440 200 380 360 Q320 200 380 40 Z" fill="none" stroke="#fff" strokeOpacity="0.6" />
+      <path d="M380 30 Q470 200 380 370 Q290 200 380 30 Z" fill="url(#uni-d)" opacity="0.45" filter="url(#soft-l)" />
+      <path d="M380 50 Q432 200 380 350 Q328 200 380 50 Z" fill="url(#uni-d)" filter="url(#soft-s)" />
       {worlds.map((w) => (
         <g key={w.t}>
-          <circle cx="672" cy={w.y} r="46" fill={`url(#w-${w.t.slice(-1)})`} />
-          <circle cx="672" cy={w.y} r="46" fill="none" stroke={INK} strokeWidth="0.8" />
+          <circle cx="672" cy={w.y} r="44" fill={w.c} opacity="0.55" filter="url(#soft-m)" />
           <text x="672" y={w.y + 4} fontSize="11" fill={INK} textAnchor="middle" style={mono}>
             {w.t}
           </text>
@@ -298,11 +300,11 @@ function Futures() {
           <stop offset="1" stopColor="#4b5bd0" />
         </linearGradient>
       </defs>
-      <line x1="90" y1="80" x2="630" y2="80" stroke="url(#fut-d)" strokeWidth="2" />
-      <circle cx="90" cy="80" r="9" fill={AMBER} />
-      <circle cx="630" cy="80" r="9" fill="#4b5bd0" />
-      <circle cx="360" cy="80" r="20" fill="#f5f3f0" stroke={INK} strokeWidth="0.9" />
-      <circle cx="360" cy="80" r="6" fill={INK} />
+      <line x1="90" y1="80" x2="630" y2="80" stroke="url(#fut-d)" strokeWidth="6" opacity="0.6" filter="url(#soft-s)" />
+      <circle cx="90" cy="80" r="22" fill={AMBER} opacity="0.7" filter="url(#soft-m)" />
+      <circle cx="630" cy="80" r="22" fill="#4b5bd0" opacity="0.6" filter="url(#soft-m)" />
+      <circle cx="360" cy="80" r="26" fill={LAVENDER} opacity="0.8" filter="url(#soft-m)" />
+      <circle cx="360" cy="80" r="5" fill={INK} />
       <g fontSize="11" fill={MUTE} textAnchor="middle" style={mono}>
         <text x="90" y="40">POST-APOCALYPSE</text>
         <text x="360" y="40">VESPER</text>
@@ -324,7 +326,7 @@ function Symbol({ k }: { k: string }) {
   if (k === "star")
     return (
       <g>
-        <circle cx="100" cy="100" r="62" fill="none" stroke={HAIR} strokeWidth="0.8" />
+        <circle cx="100" cy="100" r="58" fill="url(#sym-d)" opacity="0.45" filter="url(#soft-m)" />
         <path d="M100 30 L106 94 L170 100 L106 106 L100 170 L94 106 L30 100 L94 94 Z" fill={INK} />
       </g>
     );
@@ -333,7 +335,7 @@ function Symbol({ k }: { k: string }) {
       <g fill="none" stroke={INK} strokeWidth="1">
         <path d="M22 100 Q100 30 178 100 Q100 170 22 100 Z" />
         <path d="M44 100 Q100 52 156 100 Q100 148 44 100 Z" stroke={HAIR} />
-        <circle cx="100" cy="100" r="26" fill="url(#sym-d)" stroke="none" />
+        <circle cx="100" cy="100" r="34" fill="url(#sym-d)" stroke="none" filter="url(#soft-s)" />
       </g>
     );
   if (k === "loop")
@@ -342,13 +344,14 @@ function Symbol({ k }: { k: string }) {
         d="M100 100 C80 66 34 66 34 100 C34 134 80 134 100 100 C120 66 166 66 166 100 C166 134 120 134 100 100 Z"
         fill="none"
         stroke="url(#sym-d)"
-        strokeWidth="7"
+        strokeWidth="9"
         strokeLinecap="round"
+        filter="url(#soft-s)"
       />
     );
   return (
     <g>
-      <rect x="40" y="40" width="120" height="120" fill="url(#sym-h)" />
+      <rect x="40" y="40" width="120" height="120" fill="url(#sym-h)" filter="url(#soft-m)" />
       <line x1="20" y1="100" x2="180" y2="100" stroke={INK} strokeWidth="0.9" />
       <circle cx="132" cy="68" r="3" fill="#fff" />
     </g>
@@ -361,6 +364,16 @@ export default function BrandPage() {
       {/* Shared gradients for the symbol cards. */}
       <svg width="0" height="0" className="absolute" aria-hidden="true">
         <defs>
+          {/* Soft edges: gradient forms melt into the white page. */}
+          {[
+            ["soft-s", 5],
+            ["soft-m", 12],
+            ["soft-l", 22],
+          ].map(([id, d]) => (
+            <filter key={id} id={String(id)} x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation={d} />
+            </filter>
+          ))}
           <Dusk id="sym-d" />
           <linearGradient id="sym-h" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#2a2650" />
