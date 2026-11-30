@@ -17,6 +17,7 @@ import { Flip } from "gsap/Flip";
 import { Observer } from "gsap/Observer";
 import { CustomEase } from "gsap/CustomEase";
 import { LOGO_RATIO } from "./logo";
+import { Booth, type BoothState } from "./tryon";
 import { ARCHIVE_ORDER, CAMPAIGN, CATEGORY_LABEL, HANDOFF_TILE, MEDIA_BY_ID, SCENES, WORLD_LABEL, ratio, src, type Category, type World } from "./media";
 
 gsap.registerPlugin(Flip, Observer, CustomEase);
@@ -26,7 +27,9 @@ const EASE = "vesper";
 const OUT = "expo.out";
 const IN = "power3.in";
 const BASE = 1000;
-const LAST = 9;
+const LAST = 10;
+const S_DESIGNER = 9;
+const S_TRYON = 10;
 const S_PROCESS = 8;
 /** Share of the logotype's width it is moved right to look centred (see Director.optical). */
 const LOGO_OPTICAL = 0.045;
@@ -211,6 +214,7 @@ export class Director {
   }
 
   destroy() {
+    this.booth?.stop();
     this.observer?.kill();
     this.off.forEach((f) => f());
     this.film?.destroy();
@@ -526,15 +530,28 @@ export class Director {
       /* 07 → 08 : the process steps aside; the designer's name rises along the bottom edge. */
       case S_PROCESS: {
         const proc = this.sceneEl(S_PROCESS);
-        const des = this.sceneEl(LAST);
+        const des = this.sceneEl(S_DESIGNER);
         show(des, 0);
         tl.fromTo(proc, { yPercent: 0 }, { yPercent: -18, duration: 1.1, ease: IN }, 0);
         tl.fromTo(proc, { opacity: 1 }, { opacity: 0, duration: 0.6, ease: "power1.in" }, 0.35);
         tl.fromTo(des.querySelector("[data-dname]"), { yPercent: 100 }, { yPercent: 0, duration: 1.3, ease: OUT }, 0.55);
-        linesIn(this.lines(LAST), 0.7, 0.05);
+        linesIn(this.lines(S_DESIGNER), 0.7, 0.05);
         tl.fromTo(this.qa("[data-drow]", des), { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: EASE, stagger: 0.07 }, 0.75);
         show(proc, 1.2, false);
         tl.fromTo(proc, { yPercent: 0, opacity: 1 }, { yPercent: 0, opacity: 1, duration: 0.01, immediateRender: false }, 1.21);
+        break;
+      }
+
+      /* Designer → Try on : the designer page lifts away; the mirror opens from its centre line. */
+      case S_DESIGNER: {
+        const des = this.sceneEl(S_DESIGNER);
+        const booth = this.sceneEl(S_TRYON);
+        show(booth, 0);
+        tl.fromTo(des, { yPercent: 0, opacity: 1 }, { yPercent: -14, opacity: 0, duration: 0.8, ease: IN }, 0);
+        tl.fromTo(booth.querySelector(".booth-stage"), { clipPath: "inset(50% 0% 50% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1, ease: EASE }, 0.45);
+        linesIn(this.lines(S_TRYON), 0.6, 0.05);
+        show(des, 0.8, false);
+        tl.fromTo(des, { yPercent: 0, opacity: 1 }, { yPercent: 0, opacity: 1, duration: 0.01, immediateRender: false }, 0.81);
         break;
       }
     }
@@ -895,6 +912,8 @@ export class Director {
   }
 
   private arrive(i: number) {
+    if (i === S_TRYON) void this.booth?.start();
+    else this.booth?.stop();
     if (this.isCampaign(i)) {
       // Entry transitions clip the frames; drop that once settled so the spec captions under them show.
       gsap.set(this.qa("[data-cframe]", this.sceneEl(i)), { clearProps: "clipPath" });
@@ -1870,7 +1889,73 @@ export class Director {
   /* Input                                                             */
   /* ---------------------------------------------------------------- */
 
+  /* ---------------------------------------------------------------- */
+  /* Try on : the photobooth                                          */
+  /* ---------------------------------------------------------------- */
+  private booth: Booth | null = null;
+  private shooting = false;
+
+  private bindBooth() {
+    const sec = this.sceneEl(S_TRYON);
+    const canvas = sec.querySelector<HTMLCanvasElement>("[data-booth-canvas]");
+    if (!canvas) return;
+    const msg = sec.querySelector("[data-booth-msg]")!;
+    const TEXT: Record<BoothState, string> = {
+      idle: "Camera off",
+      starting: "Turning the camera on…",
+      noface: "Step in — looking for your face",
+      live: "There you are.",
+      denied: "The camera is unavailable. Allow camera access and try again.",
+      result: "",
+    };
+    this.booth = new Booth(canvas, (s) => {
+      // The print stays up until it is saved or retaken.
+      if (sec.dataset.booth === "result" && (s === "live" || s === "noface")) return;
+      sec.dataset.booth = s;
+      msg.textContent = TEXT[s];
+    });
+    const shoot = sec.querySelector<HTMLButtonElement>("[data-booth-shoot]")!;
+    const count = sec.querySelector<HTMLElement>("[data-booth-count]")!;
+    const flash = sec.querySelector<HTMLElement>("[data-booth-flash]")!;
+    const print = sec.querySelector<HTMLImageElement>("[data-booth-print]")!;
+    const save = sec.querySelector<HTMLAnchorElement>("[data-booth-save]")!;
+    this.listen(shoot, "click", () => {
+      if (this.shooting || !this.booth) return;
+      this.shooting = true;
+      shoot.disabled = true;
+      const tl = gsap.timeline({
+        onComplete: () => {
+          this.shooting = false;
+          shoot.disabled = false;
+        },
+      });
+      [3, 2, 1].forEach((n, k) => {
+        tl.call(() => void (count.textContent = String(n)), [], k);
+        tl.fromTo(count, { scale: 1.25, opacity: 1 }, { scale: 0.9, opacity: 0, duration: 0.95, ease: "power2.in" }, k);
+      });
+      tl.call(() => {
+        const url = this.booth?.capture();
+        count.textContent = "";
+        if (!url) return;
+        print.src = url;
+        save.href = url;
+        const d = new Date();
+        save.download = `vesper-try-on-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}${String(d.getSeconds()).padStart(2, "0")}.jpg`;
+        sec.dataset.booth = "result";
+        msg.textContent = "Your photo — save it, or take another.";
+      }, [], 3);
+      tl.fromTo(flash, { opacity: 0.95 }, { opacity: 0, duration: 0.7, ease: "power2.out" }, 3);
+    });
+    this.listen(sec.querySelector<HTMLElement>("[data-booth-retake]")!, "click", () => {
+      const s = this.booth?.state ?? "idle";
+      sec.dataset.booth = s;
+      msg.textContent = TEXT[s];
+    });
+    this.listen(sec.querySelector<HTMLElement>("[data-booth-start]")!, "click", () => void this.booth?.start());
+  }
+
   private bind() {
+    this.bindBooth();
     const w = window;
 
     this.listen(

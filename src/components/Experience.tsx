@@ -103,7 +103,7 @@ const CLOCKS = [
 ];
 
 /** Scenes listed in the header (01, the logotype, is the VESPER mark on the left). */
-const NAV = [0, 2, 3, 4, 5, 6, 7, 8, 9];
+const NAV = [0, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 /** Each closed contour of the logotype (all commands are absolute, so splitting at M is exact). */
 const WEAVE_CONTOURS = LOGO_PATHS.flatMap((d) => d.split(/(?=M)/));
@@ -832,6 +832,71 @@ export default function Experience() {
           <span data-dname className="designer-name block">
             Kim Doyeon<span className="designer-ko">김도연</span>
           </span>
+        </div>
+        <div className="absolute inset-x-0 bottom-0 px-[var(--m)] pb-[var(--m)] flex justify-between items-end t-idx">
+          <L>© 2026 Kim Doyeon — VESPER</L>
+          <button data-goto-scene="10" className="u-link">
+            <L i>Next — Try VESPER on →</L>
+          </button>
+        </div>
+      </section>
+
+      {/* ============================================================ */}
+      {/* 10 — TRY ON : the photobooth                                  */}
+      {/* ============================================================ */}
+      <section data-scene="10" data-booth="idle" className="scene overflow-hidden" aria-label="Try on">
+        <div className="absolute inset-0 grid12 content-start gap-y-8 pt-[calc(var(--hh)+20px)]">
+          <div className="col-span-12 flex justify-between t-idx">
+            <L>N°007 / Try on</L>
+            <L className="text-mute">VESPER — AGORA 2026</L>
+          </div>
+        </div>
+        <div className="absolute inset-x-0 top-[calc(var(--hh)+72px)] bottom-[calc(var(--m)+40px)] grid12 items-stretch" style={{ gridTemplateRows: "minmax(0, 1fr)" }}>
+          {/* Left: the invitation and the controls. */}
+          <div className="col-span-3 flex flex-col justify-between min-h-0">
+            <div>
+              <h3 className="t-h2">
+                <L>Wear</L>
+                <L>the evening star.</L>
+              </h3>
+              <p className="t-body mt-6 max-w-[20rem]">
+                <L>Look into the camera — the frame finds your face. Take a photo, keep it.</L>
+              </p>
+              <p className="process-ko mt-3 max-w-[20rem]">
+                <L>카메라를 바라보면 안경이 얼굴에 맞춰집니다. 사진을 찍어 저장해 가세요.</L>
+              </p>
+            </div>
+            <div className="flex flex-col gap-5 t-idx">
+              <p data-booth-msg className="text-mute" aria-live="polite">
+                Camera off
+              </p>
+              <div className="booth-live flex items-center gap-5">
+                <button data-booth-shoot className="booth-shutter" aria-label="Take a photo">
+                  <span />
+                </button>
+                <span className="text-mute">Take a photo</span>
+              </div>
+              <div className="booth-done flex gap-6">
+                <a data-booth-save className="u-link" download="vesper-try-on.jpg" href="#">
+                  Save photo ↓
+                </a>
+                <button data-booth-retake className="u-link uppercase">
+                  Retake ↺
+                </button>
+              </div>
+              <button data-booth-start className="booth-start u-link uppercase self-start">
+                Turn camera on →
+              </button>
+              <p className="text-mute">Nothing leaves this screen.</p>
+            </div>
+          </div>
+          {/* Right: the mirror, then the print. */}
+          <div className="col-start-5 col-span-8 relative booth-stage min-h-0">
+            <canvas data-booth-canvas className="booth-mirror" />
+            <img data-booth-print alt="Your VESPER photo" className="booth-print" />
+            <span data-booth-count className="booth-count" aria-hidden="true" />
+            <span data-booth-flash className="booth-flash" aria-hidden="true" />
+          </div>
         </div>
         <div className="absolute inset-x-0 bottom-0 px-[var(--m)] pb-[var(--m)] flex justify-between items-end t-idx">
           <L>© 2026 Kim Doyeon — VESPER</L>

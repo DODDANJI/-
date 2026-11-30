@@ -138,6 +138,7 @@ export const SCENES = [
   { name: "Brand", note: "The evening star", preview: "v11" },
   { name: "Process", note: "From prompt to page", preview: "v07" },
   { name: "Designer", note: "Kim Doyeon", preview: "v28" },
+  { name: "Try on", note: "Photobooth", preview: "v47" },
 ];
 
 /* ------------------------------------------------------------------ */
