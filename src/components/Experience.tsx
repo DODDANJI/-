@@ -936,6 +936,9 @@ export default function Experience() {
         </div>
       </div>
 
+      {/* Veil for jumps across several scenes. */}
+      <div data-jump className="absolute inset-0 z-[85] pointer-events-none invisible" aria-hidden="true" />
+
       {/* Cursor: a lens that opens up over images (fine pointers only). */}
       <div data-cursor className="cursor" aria-hidden="true">
         <svg viewBox="0 0 40 20" preserveAspectRatio="none" className="cursor-lens">

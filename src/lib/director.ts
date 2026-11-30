@@ -39,6 +39,8 @@ const S_POST = 3;
 const S_CYBER = 4;
 const S_ARCHIVE = 6;
 const S_C3 = 5;
+/** Scenes set on black (besides the film, About and the Outro), for the jump veil. */
+const DARK_SCENES: number[] = [];
 
 type Rect = { l: number; t: number; w: number; h: number };
 type XYS = { x: number; y: number; s: number };
@@ -661,6 +663,48 @@ export class Director {
     return tl;
   }
 
+  /** Straight to scene `target`: the page fades under a veil in the target's tone, the target is
+   *  set at rest (campaign reels and the process at their start), and the veil lifts. */
+  private jump(target: number) {
+    this.busy = true;
+    this.setNav(target);
+    this.updateAria(target);
+    const veil = this.q("[data-jump]");
+    const dark = target === 0 || target === 2 || target === S_OUTRO || DARK_SCENES.includes(target);
+    gsap.set(veil, { backgroundColor: dark ? "#000" : "#fff" });
+    const tl = gsap.timeline();
+    if (this.reduced) tl.timeScale(4);
+    tl.fromTo(veil, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.38, ease: "power2.in" });
+    tl.add(() => {
+      const from = this.scene;
+      if (from === 0) this.hidePeek(true);
+      if (this.lb.open) this.closeLightbox();
+      if (this.focus.open) this.closeFocus(true);
+      // Leaving the film by a jump: first the state the opening hands on (logotype, header, menu).
+      if (from === 0 && target >= 2) this.build(0).progress(1).kill();
+      this.applyRest(target);
+      if (target >= 2) {
+        // Header and logotype in the target's tone (white on the dark scenes, ink elsewhere).
+        gsap.set(this.q("[data-header]"), { color: dark ? "#ffffff" : INK });
+        gsap.set(this.q("[data-logo-light]"), { opacity: dark ? 1 : 0 });
+      }
+      if (this.isCampaign(target) && target !== S_PROCESS) this.setTrack(target, 0);
+      if (target === S_PROCESS) this.resetProcess(false);
+      if (target === S_ARCHIVE) this.centerRegion();
+      this.scene = target;
+      this.settleVisibility(target);
+      if (target === 0) this.film.restart();
+      if (target === 2) void this.q<HTMLVideoElement>("[data-about-video]")?.play().catch(() => {});
+      if (target === S_OUTRO) void this.q<HTMLVideoElement>("[data-outro-video]")?.play().catch(() => {});
+    });
+    tl.to(veil, { autoAlpha: 0, duration: 0.6, ease: "power2.out" }, "+=0.06");
+    tl.add(() => {
+      this.busy = false;
+      this.navEnd = performance.now();
+      this.arrive(target);
+    }, "-=0.25");
+  }
+
   /** Put the page into the resting state of scene i (initial load and resize). */
   private applyRest(i: number) {
     if (i === S_CYBER) {
@@ -688,10 +732,13 @@ export class Director {
     if (this.busy || this.archBusy || this.lb.open || target === this.scene) return;
     if (this.focus.open) this.closeFocus(true);
 
-    this.busy = true;
     const dir = target > this.scene ? 1 : -1;
     const crosses1 = Math.min(target, this.scene) < 1 && Math.max(target, this.scene) > 1;
     const steps = Math.abs(target - this.scene) - (crosses1 ? 1 : 0);
+    // A jump across several scenes (header menu, keys, back to the start) skips the ones in
+    // between: a short veil, and the chosen scene starts from its beginning.
+    if (steps > 1 && opts.then === undefined) return this.jump(target);
+    this.busy = true;
     let ts = (steps > 1 ? 1.5 + steps * 0.45 : 1) * (opts.speed ?? 1);
     if (this.reduced) ts *= 5;
     this.setNav(target);
