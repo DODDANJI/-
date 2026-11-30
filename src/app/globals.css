@@ -1388,7 +1388,8 @@ html.has-cursor * {
 .fb-stage {
   position: relative;
   width: 100%;
-  height: calc(15233px * var(--fbk, 1));
+  /* the Figma half ends just above "The form remains."; the rest is BrandTail */
+  height: calc(9590px * var(--fbk, 1));
   overflow: hidden;
 }
 .fb-board {
@@ -1415,4 +1416,364 @@ html.has-cursor * {
 .fb-light {
   font-family: "Helvetica Neue", var(--font-inter), "Inter", sans-serif;
   font-weight: 300;
+}
+
+/* Brand book, second half (BrandTail): the same artboard units, written as layout. */
+.ft {
+  --u: calc(100vw / 1440);
+  color: #191919;
+  padding-bottom: calc(var(--u) * 60);
+}
+.ft-sec {
+  position: relative;
+  padding: calc(var(--u) * 150) calc(var(--u) * 40) 0;
+}
+.ft-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.ft-label {
+  font-family: var(--font-mono);
+  font-size: calc(var(--u) * 10.5);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8b8780;
+  margin-bottom: calc(var(--u) * 56);
+  align-self: center;
+  text-align: center;
+  width: 100%;
+}
+.ft-display {
+  font-size: calc(var(--u) * 118);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
+  font-weight: 400;
+}
+.ft-title {
+  font-size: calc(var(--u) * 44);
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-weight: 400;
+}
+.ft-sub {
+  font-family: var(--font-ko);
+  font-size: calc(var(--u) * 13);
+  color: #8b8780;
+  margin-top: calc(var(--u) * 8);
+  letter-spacing: -0.01em;
+}
+.ft-ko {
+  font-family: var(--font-ko);
+  font-size: calc(var(--u) * 14.7);
+  line-height: 1.9;
+  color: #4a4744;
+  word-break: keep-all;
+  letter-spacing: -0.01em;
+}
+.ft-ko-s {
+  font-size: calc(var(--u) * 13);
+  line-height: 1.75;
+}
+.ft-en {
+  font-size: calc(var(--u) * 17);
+  line-height: 1.6;
+  letter-spacing: -0.01em;
+  color: #191919;
+}
+.ft-mt-s {
+  margin-top: calc(var(--u) * 14);
+}
+.ft-cap {
+  font-family: var(--font-mono);
+  font-size: calc(var(--u) * 10.5);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8b8780;
+  margin-top: calc(var(--u) * 18);
+}
+/* soft light: the dusk gradient, blurred */
+.ft-orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(calc(var(--u) * 46));
+}
+.ft-hero {
+  position: relative;
+  width: calc(var(--u) * 720);
+  margin-top: calc(var(--u) * 70);
+}
+.ft-hero img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  mix-blend-mode: multiply;
+}
+.ft-orb-hero {
+  left: 8%;
+  right: 8%;
+  top: 42%;
+  height: 34%;
+  background: linear-gradient(90deg, #eed3a6, #c3a9cb 55%, #b7a3dd);
+  opacity: 0.55;
+}
+.ft-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--u) * 48);
+  width: calc(var(--u) * 820);
+  margin-top: calc(var(--u) * 56);
+  text-align: left;
+}
+.ft-head {
+  display: grid;
+  grid-template-columns: calc(var(--u) * 573) 1fr;
+  align-items: start;
+}
+.ft-head-text {
+  max-width: calc(var(--u) * 640);
+}
+.ft-dna {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: calc(var(--u) * 24);
+  margin-top: calc(var(--u) * 110);
+  text-align: center;
+}
+.ft-dna-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.ft-dna-disc {
+  position: relative;
+  width: calc(var(--u) * 210);
+  height: calc(var(--u) * 210);
+}
+.ft-dna-disc img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  transform: scale(1);
+  -webkit-mask-image: radial-gradient(circle, #000 58%, transparent 71%);
+  mask-image: radial-gradient(circle, #000 58%, transparent 71%);
+}
+.ft-orb-disc {
+  inset: -14%;
+  background: radial-gradient(circle, #d4b6d8 0%, #eed3a6 45%, transparent 70%);
+  opacity: 0.75;
+}
+.ft-n {
+  font-family: var(--font-mono);
+  font-size: calc(var(--u) * 10.5);
+  letter-spacing: 0.12em;
+  color: #8b8780;
+  margin-top: calc(var(--u) * 26);
+}
+.ft-item-title {
+  font-size: calc(var(--u) * 21);
+  letter-spacing: -0.02em;
+  margin-top: calc(var(--u) * 8);
+}
+.ft-mat {
+  display: flex;
+  justify-content: center;
+  margin-top: calc(var(--u) * 80);
+}
+.ft-mat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 calc(var(--u) * -34);
+}
+.ft-mat-disc {
+  width: calc(var(--u) * 400);
+  height: calc(var(--u) * 400);
+  border-radius: 50%;
+  background-size: cover;
+  background-position: center;
+  -webkit-mask-image: radial-gradient(circle, #000 52%, transparent 70%);
+  mask-image: radial-gradient(circle, #000 52%, transparent 70%);
+  mix-blend-mode: multiply;
+}
+.ft-mat-item figcaption {
+  margin-top: calc(var(--u) * 6);
+}
+.ft-signature {
+  position: relative;
+  width: calc(var(--u) * 1100);
+  height: calc(var(--u) * 220);
+  margin-top: calc(var(--u) * 70);
+}
+.ft-signature span {
+  position: absolute;
+  inset: 12% 0;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #d39761 0%, #c39fa8 35%, #7953b5 68%, #090e24 100%);
+  filter: blur(calc(var(--u) * 26));
+}
+.ft-signature-scale {
+  display: flex;
+  justify-content: space-between;
+  width: calc(var(--u) * 1000);
+  font-family: var(--font-mono);
+  font-size: calc(var(--u) * 10.5);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8b8780;
+  margin-top: calc(var(--u) * 8);
+}
+.ft-palettes {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 54);
+  margin-top: calc(var(--u) * 110);
+}
+.ft-palette {
+  display: grid;
+  grid-template-columns: calc(var(--u) * 220) auto;
+  align-items: center;
+  text-align: left;
+}
+.ft-palette-name {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 4);
+  font-family: var(--font-mono);
+  font-size: calc(var(--u) * 10.5);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.ft-palette-name span:last-child {
+  font-family: var(--font-ko);
+  text-transform: none;
+  letter-spacing: -0.01em;
+  color: #8b8780;
+  font-size: calc(var(--u) * 12);
+}
+.ft-dots {
+  display: flex;
+  gap: calc(var(--u) * 56);
+}
+.ft-dot-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: calc(var(--u) * 96);
+}
+.ft-dot {
+  width: calc(var(--u) * 72);
+  height: calc(var(--u) * 72);
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+}
+.ft-dot-name {
+  font-size: calc(var(--u) * 13);
+  margin-top: calc(var(--u) * 14);
+}
+.ft-dot-hex {
+  font-family: var(--font-mono);
+  font-size: calc(var(--u) * 10);
+  letter-spacing: 0.08em;
+  color: #8b8780;
+  margin-top: calc(var(--u) * 2);
+}
+.ft-logo {
+  width: calc(var(--u) * 860);
+}
+.ft-logo-sm {
+  width: calc(var(--u) * 260);
+  margin-top: calc(var(--u) * 90);
+}
+.ft-type {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--u) * 80);
+  margin-top: calc(var(--u) * 100);
+  width: calc(var(--u) * 1000);
+  text-align: left;
+}
+.ft-type-head {
+  font-size: calc(var(--u) * 46);
+  white-space: nowrap;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  margin-top: calc(var(--u) * 18);
+}
+.ft-type-head + .ft-type-head {
+  margin-top: 0;
+}
+.ft-grey {
+  color: #9a968f;
+}
+.ft-type-mono {
+  font-family: var(--font-mono);
+  font-size: calc(var(--u) * 15);
+  line-height: 2;
+  letter-spacing: 0.08em;
+  margin-top: calc(var(--u) * 18);
+}
+.ft-manifesto {
+  padding-top: calc(var(--u) * 220);
+  padding-bottom: calc(var(--u) * 120);
+  overflow: hidden;
+}
+.ft-orb-manifesto {
+  left: 18%;
+  right: 18%;
+  top: 30%;
+  height: 46%;
+  background: radial-gradient(ellipse, #c3a9cb 0%, #eed3a6 40%, transparent 70%);
+  opacity: 0.6;
+  filter: blur(calc(var(--u) * 70));
+}
+.ft-lines {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 26);
+  font-family: var(--font-ko);
+  font-size: calc(var(--u) * 32);
+  line-height: 1.5;
+  letter-spacing: -0.03em;
+  font-weight: 300;
+  word-break: keep-all;
+}
+.ft-manifesto > * {
+  position: relative;
+}
+.ft-orb-manifesto {
+  position: absolute !important;
+}
+.ft-end {
+  display: flex;
+  justify-content: space-between;
+  padding: calc(var(--u) * 40) calc(var(--u) * 40) 0;
+  font-family: var(--font-mono);
+  font-size: calc(var(--u) * 10.5);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8b8780;
+}
+.ft-end button {
+  color: #191919;
+  text-transform: uppercase;
+}
+
+/* Dark tortoiseshell, drawn: amber flecks drifting in brown. */
+.ft-tortoise {
+  background:
+    radial-gradient(ellipse 18% 12% at 30% 38%, #e7a54e, transparent 70%),
+    radial-gradient(ellipse 14% 20% at 62% 28%, #c06a22, transparent 70%),
+    radial-gradient(ellipse 26% 16% at 48% 68%, #2e160a, transparent 72%),
+    radial-gradient(ellipse 12% 9% at 22% 72%, #d58a35, transparent 70%),
+    radial-gradient(ellipse 20% 14% at 78% 60%, #4a220c, transparent 72%),
+    radial-gradient(ellipse 10% 16% at 70% 82%, #b35f1d, transparent 70%),
+    radial-gradient(ellipse 16% 10% at 40% 20%, #3b1b0a, transparent 72%),
+    #7b3d14;
 }

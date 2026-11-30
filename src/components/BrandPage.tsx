@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import BrandTail from "./BrandTail";
 /*
  * Brand (scene 03): the brand book exactly as laid out in the Figma frame "03 Brand"
  * (node 2848:810, 1440 × 15233). Positions are the frame's own, on an artboard scaled
@@ -53,7 +54,7 @@ const imgEllipse27 = "/brand/ellipse27.svg";
 
 export default function BrandPage() {
   return (
-    <div className="fb-stage"><div className="fb-board bg-white" data-node-id="2848:810" data-name="03 Brand">
+    <div className="fb-wrap"><div className="fb-stage"><div className="fb-board bg-white" data-node-id="2848:810" data-name="03 Brand">
       <div className="absolute h-[70px] left-[1198px] top-[4111px] w-[131px]" data-breveal data-node-id="2858:119">
         <div className="absolute inset-[-34.29%_-18.32%]">
           <img alt="" className="block max-w-none size-full" src={imgEllipse18} />
@@ -74,51 +75,6 @@ export default function BrandPage() {
       </div>
       <div className="absolute h-[840px] left-[728px] top-[7284px] w-[672px]" data-breveal data-node-id="2848:833" data-name="Image">
         <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={imgImage1} />
-      </div>
-      <div className="absolute h-[345.6px] left-[40px] top-[10254.5px] w-[259.2px]" data-breveal data-node-id="2848:836" data-name="Design DNA image">
-        <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={imgDesignDnaImage} />
-      </div>
-      <div className="absolute h-[345.6px] left-[315.2px] top-[10254.5px] w-[259.2px]" data-breveal data-node-id="2848:837" data-name="Design DNA image">
-        <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={imgDesignDnaImage1} />
-      </div>
-      <div className="absolute h-[345.6px] left-[590.4px] top-[10254.5px] w-[259.2px]" data-breveal data-node-id="2848:838" data-name="Design DNA image">
-        <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={imgDesignDnaImage2} />
-      </div>
-      <div className="absolute h-[345.6px] left-[865.6px] top-[10254.5px] w-[259.2px]" data-breveal data-node-id="2848:839" data-name="Design DNA image">
-        <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={imgDesignDnaImage3} />
-      </div>
-      <div className="absolute h-[345.6px] left-[1140.8px] top-[10254.5px] w-[259.2px]" data-breveal data-node-id="2848:840" data-name="Design DNA image">
-        <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={imgDesignDnaImage4} />
-      </div>
-      <div className="absolute h-[553.3px] left-[40px] top-[11076.1px] w-[442.7px]" data-breveal data-node-id="2848:842" data-name="CMF swatch">
-        <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={imgCmfSwatch} />
-      </div>
-      <div className="absolute h-[553.3px] left-[498.7px] top-[11076.1px] w-[442.7px]" data-breveal data-node-id="2848:843" data-name="CMF swatch">
-        <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={imgCmfSwatch1} />
-      </div>
-      <div className="absolute h-[553.3px] left-[957.3px] top-[11076.1px] w-[442.7px]" data-breveal data-node-id="2848:844" data-name="CMF swatch">
-        <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={imgCmfSwatch2} />
-      </div>
-      <div className="absolute bg-[#0c0c0d] h-[120px] left-[384px] top-[11721.2px] w-[213.3px]" data-breveal data-node-id="2848:845" data-name="Colour / #0C0C0D" />
-      <div className="absolute bg-[#77777d] h-[120px] left-[613.3px] top-[11721.2px] w-[213.3px]" data-breveal data-node-id="2848:846" data-name="Colour / #77777D" />
-      <div className="absolute bg-[#c3c1bf] h-[120px] left-[842.7px] top-[11721.2px] w-[213.3px]" data-breveal data-node-id="2848:847" data-name="Colour / #C3C1BF" />
-      <div className="absolute bg-[#f5f3f0] h-[120px] left-[1072px] top-[11721.2px] w-[213.3px]" data-breveal data-node-id="2848:848" data-name="Colour / #F5F3F0" />
-      <div className="absolute bg-[#362820] h-[120px] left-[384px] top-[11909px] w-[213.3px]" data-breveal data-node-id="2848:849" data-name="Colour / #362820" />
-      <div className="absolute bg-[#995333] h-[120px] left-[613.3px] top-[11909px] w-[213.3px]" data-breveal data-node-id="2848:850" data-name="Colour / #995333" />
-      <div className="absolute bg-[#d39761] h-[120px] left-[842.7px] top-[11909px] w-[213.3px]" data-breveal data-node-id="2848:851" data-name="Colour / #D39761" />
-      <div className="absolute bg-[#e3cbb1] h-[120px] left-[1072px] top-[11909px] w-[213.3px]" data-breveal data-node-id="2848:852" data-name="Colour / #E3CBB1" />
-      <div className="absolute bg-[#090e24] h-[120px] left-[384px] top-[12096.7px] w-[213.3px]" data-breveal data-node-id="2848:853" data-name="Colour / #090E24" />
-      <div className="absolute bg-[#254df1] h-[120px] left-[613.3px] top-[12096.7px] w-[213.3px]" data-breveal data-node-id="2848:854" data-name="Colour / #254DF1" />
-      <div className="absolute bg-[#7953b5] h-[120px] left-[842.7px] top-[12096.7px] w-[213.3px]" data-breveal data-node-id="2848:855" data-name="Colour / #7953B5" />
-      <div className="absolute bg-[#cb589f] h-[120px] left-[1072px] top-[12096.7px] w-[213.3px]" data-breveal data-node-id="2848:856" data-name="Colour / #CB589F" />
-      <div className="absolute h-[108px] left-[40px] top-[12284.5px] w-[1360px]" data-breveal data-node-id="2848:857" data-name="Signature gradient">
-        <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={imgSignatureGradient} />
-      </div>
-      <div className="absolute h-[98.8px] left-[613.3px] top-[12661px] w-[640px]" data-breveal data-node-id="2848:859" data-name="VESPER logotype">
-        <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={imgVesperLogotype} />
-      </div>
-      <div className="absolute h-[49.4px] left-[560px] top-[14146.7px] w-[320px]" data-breveal data-node-id="2848:860" data-name="VESPER logotype">
-        <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none size-full" src={imgVesperLogotype1} />
       </div>
       <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[40px] not-italic text-[#8b8780] text-[10.5px] top-[112px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2849:810">
         VESPER — BRAND BOOK
@@ -364,231 +320,6 @@ export default function BrandPage() {
           </p>
         </div>
       </div>
-      <p className="-translate-x-1/2 [word-break:break-word] absolute fb-mono h-[15.8px] leading-[15.8px] left-[721px] not-italic text-[#8b8780] text-[10.5px] text-center top-[9610px] tracking-[1.3px] w-[77.6px]" data-breveal data-node-id="2852:828">
-        CHAPTER 03
-      </p>
-      <p className="-translate-x-1/2 [word-break:break-word] absolute fb-inter font-normal h-[66.2px] leading-[66.2px] left-[721.05px] not-italic text-[#191919] text-[72px] text-center top-[9643.7px] tracking-[-3.6px] w-[561.5px]" data-breveal data-node-id="2852:829">
-        The form remains.
-      </p>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[43.2px] left-[108px] not-italic text-[#191919] text-[43.2px] top-[10143.8px] tracking-[-1.5px] whitespace-nowrap" data-breveal data-node-id="2852:831">
-        Design DNA
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal leading-[19.5px] left-[108px] text-[#8b8780] text-[13px] top-[10195px] tracking-[-0.1px] whitespace-nowrap" data-breveal data-node-id="2852:832">
-        A sculptural object between the human and the world.
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[40px] not-italic text-[#8b8780] text-[10.5px] top-[10616.1px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:833">
-        01
-      </p>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[19.9px] left-[40px] not-italic text-[#191919] text-[19px] top-[10657.8px] tracking-[-0.6px] whitespace-nowrap" data-breveal data-node-id="2852:834">
-        Fluidity
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal leading-[19.5px] left-[40px] text-[#8b8780] text-[13px] top-[10685.8px] tracking-[-0.1px] whitespace-nowrap" data-breveal data-node-id="2852:835">
-        유동적인 조형
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal h-[23.4px] leading-[23.4px] left-[40px] text-[#4a4744] text-[13px] top-[10717.3px] tracking-[-0.1px] w-[261.2px]" data-breveal data-node-id="2852:836">
-        얼굴의 곡선을 따라 흐르는 메탈 프레임. 견고한 금속을 유기적인 형태로 표현한다.
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[315.2px] not-italic text-[#8b8780] text-[10.5px] top-[10616.1px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:837">
-        02
-      </p>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[19.9px] left-[315.2px] not-italic text-[#191919] text-[19px] top-[10657.8px] tracking-[-0.6px] whitespace-nowrap" data-breveal data-node-id="2852:838">
-        Infinity
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal leading-[19.5px] left-[315.2px] text-[#8b8780] text-[13px] top-[10685.8px] tracking-[-0.1px] whitespace-nowrap" data-breveal data-node-id="2852:839">
-        무한한 연속성
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal h-[23.4px] leading-[23.4px] left-[315.2px] text-[#4a4744] text-[13px] top-[10717.3px] tracking-[-0.1px] w-[261.2px]" data-breveal data-node-id="2852:840">
-        무한대 기호를 모티브로 한 힌지. 프론트와 템플을 잇는 구조를 상징적인 조형 언어로 확장한다.
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[590.4px] not-italic text-[#8b8780] text-[10.5px] top-[10616.1px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:841">
-        03
-      </p>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[19.9px] left-[590.4px] not-italic text-[#191919] text-[19px] top-[10657.8px] tracking-[-0.6px] whitespace-nowrap" data-breveal data-node-id="2852:842">
-        Transition
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal leading-[19.5px] left-[590.4px] text-[#8b8780] text-[13px] top-[10685.8px] tracking-[-0.1px] whitespace-nowrap" data-breveal data-node-id="2852:843">
-        감각의 전환
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal h-[23.4px] leading-[23.4px] left-[590.4px] text-[#4a4744] text-[13px] top-[10717.3px] tracking-[-0.1px] w-[261.2px]" data-breveal data-node-id="2852:844">
-        라벤더 핑크에서 페일 앰버로 이어지는 렌즈. 황혼과 밤의 색이 한 표면에서 공존한다.
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[865.6px] not-italic text-[#8b8780] text-[10.5px] top-[10616.1px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:845">
-        04
-      </p>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[19.9px] left-[865.6px] not-italic text-[#191919] text-[19px] top-[10657.8px] tracking-[-0.6px] whitespace-nowrap" data-breveal data-node-id="2852:846">
-        Contrast
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal leading-[19.5px] left-[865.6px] text-[#8b8780] text-[13px] top-[10685.8px] tracking-[-0.1px] whitespace-nowrap" data-breveal data-node-id="2852:847">
-        소재의 대비
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal h-[23.4px] leading-[23.4px] left-[865.6px] text-[#4a4744] text-[13px] top-[10717.3px] tracking-[-0.1px] w-[261.2px]" data-breveal data-node-id="2852:848">
-        미래적인 금속과 유기적인 토터스셸 아세테이트, 이질적인 소재 사이의 균형.
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[1140.8px] not-italic text-[#8b8780] text-[10.5px] top-[10616.1px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:849">
-        05
-      </p>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[19.9px] left-[1140.8px] not-italic text-[#191919] text-[19px] top-[10657.8px] tracking-[-0.6px] whitespace-nowrap" data-breveal data-node-id="2852:850">{`Presence & Absence`}</p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal leading-[19.5px] left-[1140.8px] text-[#8b8780] text-[13px] top-[10685.8px] tracking-[-0.1px] whitespace-nowrap" data-breveal data-node-id="2852:851">
-        존재와 부재
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal h-[23.4px] leading-[23.4px] left-[1140.8px] text-[#4a4744] text-[13px] top-[10717.3px] tracking-[-0.1px] w-[261.2px]" data-breveal data-node-id="2852:852">
-        두꺼운 상단 프레임과 생략된 하단 프레임. 무게감과 가벼움이 한 실루엣 안에 있다.
-      </p>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[43.2px] left-[108px] not-italic text-[#191919] text-[43.2px] top-[10965.4px] tracking-[-1.5px] whitespace-nowrap" data-breveal data-node-id="2852:853">{`Material & Colour`}</p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal leading-[19.5px] left-[108px] text-[#8b8780] text-[13px] top-[11016.6px] tracking-[-0.1px] whitespace-nowrap" data-breveal data-node-id="2852:854">
-        소재 · 색 · 마감
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal leading-[15.8px] left-[40px] text-[#8b8780] text-[10.5px] top-[11641.5px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:855">
-        CHAMPAGNE SILVER — 인공적 · 정교함 · 미래적
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal leading-[15.8px] left-[498.7px] text-[#8b8780] text-[10.5px] top-[11641.5px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:856">
-        DARK TORTOISESHELL — 유기적 · 깊이감 · 고전적
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[957.3px] not-italic text-[#8b8780] text-[10.5px] top-[11641.5px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:857">
-        DUSK GRADIENT — LAVENDER PINK → PALE AMBER
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[40px] not-italic text-[#8b8780] text-[10.5px] top-[11853.2px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:858">
-        PRIMARY
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[384px] not-italic text-[#191919] text-[10.5px] top-[11853.2px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:859">
-        OBSIDIAN
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[544.4px] not-italic text-[#8b8780] text-[10.5px] top-[11853.2px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:860">
-        #0C0C0D
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[613.3px] not-italic text-[#191919] text-[10.5px] top-[11853.2px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:861">
-        GRAPHITE
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[773.7px] not-italic text-[#8b8780] text-[10.5px] top-[11853.2px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:862">
-        #77777D
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[842.7px] not-italic text-[#191919] text-[10.5px] top-[11853.2px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:863">
-        SILVER
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[1003.1px] not-italic text-[#8b8780] text-[10.5px] top-[11853.2px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:864">
-        #C3C1BF
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[1072px] not-italic text-[#191919] text-[10.5px] top-[11853.2px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:865">
-        IVORY
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[1232.4px] not-italic text-[#8b8780] text-[10.5px] top-[11853.2px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:866">
-        #F5F3F0
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[40px] not-italic text-[#8b8780] text-[10.5px] top-[12041px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:867">
-        WORLD 01 — POST-APOCALYPSE
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[384px] not-italic text-[#191919] text-[10.5px] top-[12041px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:868">
-        EARTH
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[544.4px] not-italic text-[#8b8780] text-[10.5px] top-[12041px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:869">
-        #362820
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[613.3px] not-italic text-[#191919] text-[10.5px] top-[12041px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:870">
-        RUST
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[773.7px] not-italic text-[#8b8780] text-[10.5px] top-[12041px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:871">
-        #995333
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[842.7px] not-italic text-[#191919] text-[10.5px] top-[12041px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:872">
-        AMBER
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[1003.1px] not-italic text-[#8b8780] text-[10.5px] top-[12041px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:873">
-        #D39761
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[1072px] not-italic text-[#191919] text-[10.5px] top-[12041px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:874">
-        DUST
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[1232.4px] not-italic text-[#8b8780] text-[10.5px] top-[12041px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:875">
-        #E3CBB1
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[40px] not-italic text-[#8b8780] text-[10.5px] top-[12228.7px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:876">
-        WORLD 02 — CYBERPUNK
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[384px] not-italic text-[#191919] text-[10.5px] top-[12228.7px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:877">
-        MIDNIGHT
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[544.4px] not-italic text-[#8b8780] text-[10.5px] top-[12228.7px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:878">
-        #090E24
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[613.3px] not-italic text-[#191919] text-[10.5px] top-[12228.7px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:879">
-        ELECTRIC
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[773.7px] not-italic text-[#8b8780] text-[10.5px] top-[12228.7px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:880">
-        #254DF1
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[842.7px] not-italic text-[#191919] text-[10.5px] top-[12228.7px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:881">
-        VIOLET
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[1003.1px] not-italic text-[#8b8780] text-[10.5px] top-[12228.7px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:882">
-        #7953B5
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[1072px] not-italic text-[#191919] text-[10.5px] top-[12228.7px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:883">
-        MAGENTA
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[1232.4px] not-italic text-[#8b8780] text-[10.5px] top-[12228.7px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:884">
-        #CB589F
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[40px] not-italic text-[#8b8780] text-[10.5px] top-[12404.5px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:885">
-        DUSK
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[523.4px] not-italic text-[#8b8780] text-[10.5px] top-[12404.5px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:886">
-        SIGNATURE GRADIENT — THE TRANSITION BETWEEN COLOURS
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[1362.2px] not-italic text-[#8b8780] text-[10.5px] top-[12785.7px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:887">
-        NIGHT
-      </p>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[43.2px] left-[108px] not-italic text-[#191919] text-[43.2px] top-[12598.2px] tracking-[-1.5px] whitespace-nowrap" data-breveal data-node-id="2852:888">
-        Typography
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal leading-[19.5px] left-[108px] text-[#8b8780] text-[13px] top-[12649.4px] tracking-[-0.1px] whitespace-nowrap" data-breveal data-node-id="2852:889">
-        세 가지 계층
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[613.3px] not-italic text-[#8b8780] text-[10.5px] top-[12625.2px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:890">
-        01 — DISPLAY · SERIF
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[613.3px] not-italic text-[#8b8780] text-[10.5px] top-[12836.8px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:891">
-        02 — HEADLINE · SANS-SERIF
-      </p>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[47.7px] left-[613.3px] not-italic text-[#191919] text-[51.8px] top-[12868.5px] tracking-[-2.6px] whitespace-nowrap" data-breveal data-node-id="2852:892">
-        The evening star.
-      </p>
-      <p className="[word-break:break-word] absolute fb-inter font-normal leading-[47.7px] left-[613.3px] not-italic text-[#858585] text-[51.8px] top-[12916.2px] tracking-[-2.6px] whitespace-nowrap" data-breveal data-node-id="2852:893">
-        One form, two worlds.
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[613.3px] not-italic text-[#8b8780] text-[10.5px] top-[13040.91px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:894">
-        03 — RECORD · MONOSPACE
-      </p>
-      <div className="[word-break:break-word] absolute fb-mono h-[29.4px] leading-[0] left-[613.3px] not-italic text-[#191919] text-[14px] top-[13072.7px] tracking-[1.1px] w-[788.7px]" data-breveal data-node-id="2852:895">
-        <p className="leading-[29.4px] mb-0">VESPER / ARCHIVE — N° 001 DUSK</p>
-        <p className="leading-[29.4px]">00:26:14:02 — FRAME 032</p>
-      </div>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[40px] not-italic text-[#8b8780] text-[10.5px] top-[13411.41px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:896">
-        12 — MANIFESTO
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal leading-[52.2px] left-[154.7px] text-[#191919] text-[36px] top-[13475.2px] tracking-[-1.3px] whitespace-nowrap" data-breveal data-node-id="2852:897">
-        우리가 바라보는 세계는 하나의 모습으로 고정되어 있지 않습니다.
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal h-[52.2px] leading-[52.2px] left-[154.7px] text-[#191919] text-[36px] top-[13559.41px] tracking-[-1.3px] w-[1132.7px]" data-breveal data-node-id="2852:898">
-        동일한 대상도 빛과 환경, 시간과 시선에 따라 서로 다른 모습을 드러냅니다.
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal leading-[52.2px] left-[154.7px] text-[#191919] text-[36px] top-[13695.8px] tracking-[-1.3px] whitespace-nowrap" data-breveal data-node-id="2852:899">
-        아이웨어는 인간과 세계 사이에 존재합니다.
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal h-[52.2px] leading-[52.2px] left-[154.7px] text-[#191919] text-[36px] top-[13779.91px] tracking-[-1.3px] w-[1132.7px]" data-breveal data-node-id="2852:900">
-        VESPER는 현실과 비현실, 현재와 미래, 인공과 자연의 경계를 탐구합니다.
-      </p>
-      <p className="[word-break:break-word] absolute fb-ko font-normal h-[52.2px] leading-[52.2px] left-[154.7px] text-[#191919] text-[36px] top-[13916.3px] tracking-[-1.3px] w-[1132.7px]" data-breveal data-node-id="2852:901">
-        어느 하나의 세계에 머무르지 않고, 우리가 세계를 바라보는 방식 그 너머를.
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[636.8px] not-italic text-[#8b8780] text-[10.5px] top-[14208.09px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:902">
-        BEYOND THE WAY WE SEE.
-      </p>
-      <p className="[word-break:break-word] absolute fb-mono leading-[15.8px] left-[40px] not-italic text-[#8b8780] text-[10.5px] top-[14417px] tracking-[1.3px] whitespace-nowrap" data-breveal data-node-id="2852:903">
-        END OF BRAND BOOK
-      </p>
-      <p className="-translate-x-1/2 [word-break:break-word] absolute fb-mono h-[15.8px] leading-[15.8px] left-[1329.15px] not-italic text-[#191919] text-[10.5px] text-center top-[13896px] tracking-[1.3px] w-[145.7px] cursor-pointer" data-goto-scene="4" data-breveal data-node-id="2852:904">
-        Next — Chapter 01 →
-      </p>
       <div className="absolute inset-[2.3%_21.11%_96.79%_21.25%]" data-breveal data-node-id="2855:6">
         <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgGroup1437256450} />
       </div>
@@ -976,6 +707,8 @@ export default function BrandPage() {
         <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgEllipse27} />
       </div>
     </div>
+    </div>
+    <BrandTail />
     </div>
   );
 }
