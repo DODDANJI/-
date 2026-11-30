@@ -1383,3 +1383,36 @@ html.has-cursor * {
 .e-head {
   padding-top: 0;
 }
+
+/* Brand book: the Figma artboard "03 Brand" (1440 × 15233) scaled to the page width. */
+.fb-stage {
+  position: relative;
+  width: 100%;
+  height: calc(15233px * var(--fbk, 1));
+  overflow: hidden;
+}
+.fb-board {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1440px;
+  height: 15233px;
+  transform-origin: 0 0;
+  transform: scale(var(--fbk, 1));
+}
+.fb-inter {
+  font-family: var(--font-inter), "Inter", sans-serif;
+  font-weight: 400;
+}
+.fb-mono {
+  font-family: var(--font-mono);
+  font-weight: 400;
+}
+.fb-ko {
+  font-family: "Noto Sans KR", var(--font-ko);
+  font-weight: 400;
+}
+.fb-light {
+  font-family: "Helvetica Neue", var(--font-inter), "Inter", sans-serif;
+  font-weight: 300;
+}

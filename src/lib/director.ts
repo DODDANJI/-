@@ -230,6 +230,8 @@ export class Director {
     const H = window.innerHeight;
     const mob = W < 768;
     this.m = { W, H, mob, hh: mob ? 56 : 64, margin: mob ? 20 : 40 };
+    // The brand book is a 1440-wide Figma artboard scaled to the page width.
+    document.documentElement.style.setProperty("--fbk", String(W / 1440));
   }
 
   /* ---------------------------------------------------------------- */
@@ -420,7 +422,7 @@ export class Director {
          the brand book opens on its aperture. */
       case 2: {
         const brand = this.sceneEl(S_BRAND);
-        const hero = brand.querySelector("[data-bhero]") as HTMLElement;
+        const hero = brand.querySelector("[data-bhero]") as HTMLElement | null;
         show(brand, 0);
         tl.fromTo(logo, this.gs(this.logoAbout()), { ...this.gs(header), duration: 1.1 }, 0);
         linesOut(this.lines(2), 0, 0.02, 0.5);
@@ -430,7 +432,9 @@ export class Director {
         tl.fromTo(this.q("[data-logo-light]"), { opacity: 1 }, { opacity: 0, duration: 0.7, ease: "power2.inOut" }, 0.25);
         tl.fromTo(this.q("[data-header]"), { color: "#ffffff" }, { color: INK, duration: 0.6 }, 0.3);
         tl.fromTo(brand.querySelector("[data-brand-eye]"), { scaleY: 0.02, opacity: 0, transformOrigin: "50% 50%" }, { scaleY: 1, opacity: 1, duration: 1.1, ease: EASE }, 0.55);
-        linesIn(this.qa("[data-line]", hero), 0.6, 0.06);
+        if (hero) linesIn(this.qa("[data-line]", hero), 0.6, 0.06);
+        // The first screen of the brand book rises in with the page.
+        tl.fromTo(this.qa("[data-breveal]", brand).filter((e) => e.getBoundingClientRect().top < H), { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 1.0, ease: OUT, stagger: 0.04 }, 0.6);
         show(this.sceneEl(2), 1.1, false);
         break;
       }
