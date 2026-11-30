@@ -429,10 +429,10 @@ button {
     --about-gap: 2.9svh;
   }
   .t-about-ko {
-    font-size: max(11px, 0.86vw);
+    font-size: max(10px, 0.74vw);
   }
   .t-about-en {
-    font-size: max(12px, 0.95vw);
+    font-size: max(10.5px, 0.8vw);
   }
 }
 
