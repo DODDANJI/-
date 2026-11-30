@@ -43,10 +43,19 @@ function Label({ children }: { children: React.ReactNode }) {
   );
 }
 
-export default function BrandTail() {
+export function TailPages({ from }: { from: number }) {
+  let k = from;
+  const page = (children: React.ReactNode) => (
+    <div key={k} data-bpage={k++} className="bp-page">
+      <div data-bfit className="bp-fit ft">
+        {children}
+      </div>
+    </div>
+  );
   return (
-    <div className="ft">
-      {/* 06 — Chapter 03: the form remains */}
+    <>
+      {page(
+        <>
       <section className="ft-sec ft-center">
         <Label>06. Chapter 03 — The Frame</Label>
         <h3 data-breveal className="ft-display">The form remains.</h3>
@@ -63,8 +72,10 @@ export default function BrandTail() {
           </p>
         </div>
       </section>
-
-      {/* 07 — Design DNA */}
+        </>,
+      )}
+      {page(
+        <>
       <section className="ft-sec">
         <Label>07. Design DNA</Label>
         <div className="ft-head">
@@ -94,8 +105,10 @@ export default function BrandTail() {
           ))}
         </ol>
       </section>
-
-      {/* 08 — Material: three soft circles overlapping like the worlds above */}
+        </>,
+      )}
+      {page(
+        <>
       <section className="ft-sec ft-center">
         <Label>08. Material</Label>
         <h3 data-breveal className="ft-title">Material</h3>
@@ -114,8 +127,10 @@ export default function BrandTail() {
           ))}
         </div>
       </section>
-
-      {/* 09 — Colour */}
+        </>,
+      )}
+      {page(
+        <>
       <section className="ft-sec ft-center">
         <Label>09. Colour</Label>
         <h3 data-breveal className="ft-title">Dusk to Night</h3>
@@ -148,8 +163,10 @@ export default function BrandTail() {
           ))}
         </div>
       </section>
-
-      {/* 10 — Typography */}
+        </>,
+      )}
+      {page(
+        <>
       <section className="ft-sec ft-center">
         <Label>10. Typography</Label>
         <div data-breveal className="brand-logo ft-logo" role="img" aria-label="VESPER" />
@@ -172,8 +189,10 @@ export default function BrandTail() {
           </div>
         </div>
       </section>
-
-      {/* 11 — Manifesto */}
+        </>,
+      )}
+      {page(
+        <>
       <section className="ft-sec ft-center ft-manifesto">
         <span className="ft-orb ft-orb-manifesto" aria-hidden="true" />
         <Label>11. Manifesto</Label>
@@ -187,13 +206,14 @@ export default function BrandTail() {
         <div data-breveal className="brand-logo ft-logo-sm" role="img" aria-label="VESPER" />
         <p data-breveal className="ft-en ft-mt-s">Beyond the way we see.</p>
       </section>
-
       <div className="ft-end">
         <span>End of brand book</span>
         <button data-goto-scene="9" className="u-link">
           Next — Process →
         </button>
       </div>
-    </div>
+        </>,
+      )}
+    </>
   );
 }

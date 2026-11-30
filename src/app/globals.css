@@ -1777,3 +1777,34 @@ html.has-cursor * {
     radial-gradient(ellipse 16% 10% at 40% 20%, #3b1b0a, transparent 72%),
     #7b3d14;
 }
+
+/* Brand book pages: a 1440-wide sheet per page, scaled to fit by the director. */
+.bp-page {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+.bp-fit {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1440px;
+  overflow: hidden;
+  transform-origin: 0 0;
+}
+.bp-fit .fb-board {
+  position: absolute;
+  left: 0;
+  transform: none;
+}
+.bp-fit.ft {
+  --u: 1px;
+  padding: 0;
+}
+.bp-fit.ft .ft-sec {
+  padding: 30px 40px 20px;
+}
+.bp-fit.ft .ft-manifesto {
+  padding-top: 30px;
+  padding-bottom: 30px;
+}

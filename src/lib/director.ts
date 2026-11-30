@@ -180,7 +180,6 @@ export class Director {
     gsap.ticker.add(this.revealTick);
     gsap.ticker.add(this.lineTick);
     gsap.ticker.add(this.shutterTick);
-    gsap.ticker.add(this.brandTick);
     gsap.ticker.add(this.canvasTick);
     this.initCursor();
     this.startClocks();
@@ -217,7 +216,6 @@ export class Director {
     gsap.ticker.remove(this.revealTick);
     gsap.ticker.remove(this.lineTick);
     gsap.ticker.remove(this.shutterTick);
-    gsap.ticker.remove(this.brandTick);
     clearTimeout(this.idleTimer);
     clearTimeout(this.peekTimer);
     gsap.ticker.remove(this.canvasTick);
@@ -542,7 +540,7 @@ export class Director {
         tl.fromTo(this.q("[data-logo-light]"), { opacity: 1 }, { opacity: 0, duration: 0.7 }, 0.2);
         tl.fromTo(this.q("[data-header]"), { color: "#ffffff" }, { color: INK, duration: 0.6 }, 0.2);
         tl.fromTo(brand.querySelector("[data-brand-bg]"), { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power2.inOut" }, 0.15);
-        tl.fromTo(this.qa("[data-breveal]", brand).filter((e) => e.getBoundingClientRect().top < H), { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 1.0, ease: OUT, stagger: 0.04 }, 0.5);
+        this.brandIn(tl, this.bpage, 0.5);
         show(this.sceneEl(S_OUTRO), 1.0, false);
         break;
       }
@@ -550,12 +548,12 @@ export class Director {
       /* Brand → Process : the brand book fades; the process page opens on its title. */
       case S_BRAND: {
         const brand = this.sceneEl(S_BRAND);
+        const page = this.brandPages()[this.bpage];
         show(this.sceneEl(S_PROCESS), 0);
         tl.fromTo(logo, this.gs(header), { ...this.gs(header), duration: 0.01 }, 0);
-        tl.fromTo(this.track(S_BRAND), { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.45, ease: "power1.in" }, 0);
+        if (page) tl.fromTo(page, { yPercent: 0, autoAlpha: 1 }, { yPercent: -14, autoAlpha: 0, duration: 0.7, ease: IN }, 0);
         tl.fromTo(this.qa("[data-line]", this.q("[data-pintro]")), { yPercent: 110 }, { yPercent: 0, duration: 1, ease: OUT, stagger: 0.07 }, 0.4);
         show(brand, 0.9, false);
-        tl.fromTo(this.track(S_BRAND), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01, immediateRender: false }, 0.92);
         break;
       }
 
@@ -715,7 +713,7 @@ export class Director {
       }
       if (this.isCampaign(target) && target !== S_PROCESS) this.setTrack(target, 0);
       if (target === S_PROCESS) this.resetProcess(false);
-      if (target === S_BRAND) this.armBrand();
+      if (target === S_BRAND) this.setBrandPage(0);
       if (target === S_ARCHIVE) this.centerRegion();
       this.scene = target;
       this.settleVisibility(target);
@@ -840,10 +838,8 @@ export class Director {
     // About ↔ start of Post-Apocalypse, Post end ↔ Cyber start, Cyber end ↔ Archive.
     // About ↔ the top of the brand book; its end ↔ the start of Chapter 01.
     if (pair === 2) this.setTrack(S_POST, 0);
-    if (pair === S_OUTRO) this.setTrack(S_BRAND, 0);
-    if (to === S_BRAND && from < S_BRAND) this.armBrand();
-    if (to === S_BRAND && from > S_BRAND) this.armBrand(true);
-    if (pair === S_BRAND) this.setTrack(S_BRAND, Infinity);
+    // The brand book opens on its first page from the Outro, on its last coming back from Process.
+    if (to === S_BRAND) this.setBrandPage(from < S_BRAND ? 0 : this.brandPages().length - 1);
     if (pair === S_POST) {
       this.setTrack(S_POST, Infinity);
       this.setTrack(S_CYBER, 0);
@@ -868,7 +864,7 @@ export class Director {
   /* ---------------------------------------------------------------- */
 
   private isCampaign(i = this.scene) {
-    return i === S_BRAND || i === S_POST || i === S_CYBER || i === S_C3 || i === S_PROCESS;
+    return i === S_POST || i === S_CYBER || i === S_C3 || i === S_PROCESS;
   }
   private track(i: number) {
     return this.q(`[data-scene="${i}"] [data-track]`);
@@ -953,9 +949,11 @@ export class Director {
   }
 
   private next() {
+    if (this.scene === S_BRAND && this.brandStep(1)) return;
     this.goTo(this.scene + 1);
   }
   private prev() {
+    if (this.scene === S_BRAND && this.brandStep(-1)) return;
     this.goTo(this.scene - 1);
   }
 
@@ -1759,35 +1757,75 @@ export class Director {
   /* ---------------------------------------------------------------- */
 
   /** Sets every block of the brand book waiting (or all shown, when entered from below). */
-  private armBrand(shown = false) {
-    const els = this.qa("[data-breveal]", this.sceneEl(S_BRAND));
-    gsap.killTweensOf(els);
-    els.forEach((el) => {
-      if (shown || this.reduced) {
-        delete el.dataset.wait;
-        gsap.set(el, { autoAlpha: 1, y: 0 });
-      } else {
-        el.dataset.wait = "";
-        gsap.set(el, { autoAlpha: 0, y: 48 });
-      }
-    });
-    // The hero's lines are part of the entrance; the rest of the book's lines stand.
-    const hero = this.q("[data-bhero]", this.sceneEl(S_BRAND));
-    gsap.set(this.lines(S_BRAND).filter((l) => !hero?.contains(l)), { yPercent: 0 });
+  private bpage = 0;
+  private brandPages() {
+    return this.qa("[data-bpage]", this.sceneEl(S_BRAND));
   }
-  private brandTick = () => {
-    if (this.scene !== S_BRAND) return;
-    const H = this.m.H;
-    const max = this.trackMax(S_BRAND);
-    const y = -(gsap.getProperty(this.track(S_BRAND), "y") as number) || 0;
-    this.sceneEl(S_BRAND).style.setProperty("--bscroll", max ? (y / max).toFixed(4) : "0");
-    for (const el of this.qa("[data-breveal][data-wait]", this.sceneEl(S_BRAND))) {
-      const r = el.getBoundingClientRect();
-      if (r.top > H * 0.9) continue;
-      delete el.dataset.wait;
-      gsap.to(el, { autoAlpha: 1, y: 0, duration: 1.0, ease: OUT, overwrite: true });
+  /** Each page's 1440-wide sheet scaled to fit the screen under the header, centred. */
+  private layoutBrand() {
+    const box = this.q("[data-bpages]");
+    if (!box) return;
+    const W = box.clientWidth;
+    const H = box.clientHeight;
+    for (const page of this.brandPages()) {
+      const fit = page.querySelector("[data-bfit]") as HTMLElement;
+      const h = fit.offsetHeight;
+      const k = Math.min(W / 1440, (H - 40) / h);
+      gsap.set(fit, { scale: k, x: (W - 1440 * k) / 2, y: Math.max(0, (H - h * k) / 2) });
     }
-  };
+  }
+  /** The elements of page i that sit inside its sheet (the artboard pages hold the whole board). */
+  private pageItems(i: number) {
+    const page = this.brandPages()[i];
+    if (!page) return [];
+    const fit = page.querySelector("[data-bfit]") as HTMLElement;
+    const F = fit.getBoundingClientRect();
+    return this.qa("[data-breveal]", page).filter((e) => {
+      const r = e.getBoundingClientRect();
+      return r.bottom > F.top && r.top < F.bottom;
+    });
+  }
+  private setBrandCount(i: number) {
+    const el = this.q("[data-bcount]");
+    if (el) el.textContent = `${String(i + 1).padStart(2, "0")} / ${String(this.brandPages().length).padStart(2, "0")}`;
+  }
+  /** Page i at rest, the others hidden. */
+  private setBrandPage(i: number) {
+    this.layoutBrand();
+    this.bpage = i;
+    this.brandPages().forEach((p, k) => gsap.set(p, { autoAlpha: k === i ? 1 : 0, yPercent: 0 }));
+    gsap.set(this.qa("[data-breveal]", this.sceneEl(S_BRAND)), { autoAlpha: 1, y: 0 });
+    this.setBrandCount(i);
+  }
+  /** Page i comes in like the designer's profile: its pieces rise from below, one after another. */
+  private brandIn(tl: gsap.core.Timeline, i: number, at: number) {
+    const page = this.brandPages()[i];
+    if (!page) return;
+    tl.add(() => this.setBrandCount(i), at);
+    tl.fromTo(page, { autoAlpha: 1, yPercent: 0 }, { autoAlpha: 1, yPercent: 0, duration: 0.01 }, at);
+    const items = this.pageItems(i);
+    if (items.length) tl.fromTo(items, { autoAlpha: 0, y: 70 }, { autoAlpha: 1, y: 0, duration: 1.1, ease: OUT, stagger: Math.min(0.06, 0.9 / items.length) }, at);
+  }
+  /** One scroll, one page. Returns false when there is no page that way (the scene changes). */
+  private brandStep(dir: 1 | -1) {
+    const pages = this.brandPages();
+    const to = this.bpage + dir;
+    if (to < 0 || to >= pages.length) return false;
+    if (this.busy) return true;
+    this.busy = true;
+    const from = pages[this.bpage];
+    this.bpage = to;
+    const tl = gsap.timeline({ defaults: { ease: EASE } });
+    if (this.reduced) tl.timeScale(5);
+    tl.to(from, { yPercent: -14 * dir, autoAlpha: 0, duration: 0.7, ease: IN }, 0);
+    tl.set(from, { yPercent: 0 }, 0.72);
+    this.brandIn(tl, to, 0.42);
+    tl.add(() => {
+      this.busy = false;
+      this.navEnd = performance.now();
+    }, 1.05);
+    return true;
+  }
 
   /** Lights the current scene in the header menu (01 belongs to the logotype, 00 to "Intro"). */
   private setNav(i: number) {
@@ -2040,6 +2078,7 @@ export class Director {
     this.setTrack(S_C3, this.hx[S_C3]);
     this.layoutLine();
     this.setTrack(S_PROCESS, this.hx[S_PROCESS]);
+    this.layoutBrand();
     if (this.scene === S_ARCHIVE && W !== this.m.W) this.q("[data-archive-scroll]").scrollTop = 0;
   }
 

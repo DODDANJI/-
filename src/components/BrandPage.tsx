@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
-import BrandTail from "./BrandTail";
+import { TailPages } from "./BrandTail";
 /*
  * Brand (scene 03): the brand book exactly as laid out in the Figma frame "03 Brand"
  * (node 2848:810, 1440 × 15233). Positions are the frame's own, on an artboard scaled
@@ -52,9 +52,10 @@ const imgEllipse24 = "/brand/ellipse24.svg";
 const imgEllipse26 = "/brand/ellipse26.svg";
 const imgEllipse27 = "/brand/ellipse27.svg";
 
-export default function BrandPage() {
+/** The Figma artboard "03 Brand" (1440 × 15233), drawn once per page and offset to that page's range. */
+function FigmaBoard({ y }: { y: number }) {
   return (
-    <div className="fb-wrap"><div className="fb-stage"><div className="fb-board bg-white" data-node-id="2848:810" data-name="03 Brand">
+    <div className="fb-board bg-white" style={{ top: -y }} data-node-id="2848:810" data-name="03 Brand">
       <div className="absolute h-[70px] left-[1198px] top-[4111px] w-[131px]" data-breveal data-node-id="2858:119">
         <div className="absolute inset-[-34.29%_-18.32%]">
           <img alt="" className="block max-w-none size-full" src={imgEllipse18} />
@@ -707,8 +708,38 @@ export default function BrandPage() {
         <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgEllipse27} />
       </div>
     </div>
-    </div>
-    <BrandTail />
-    </div>
+  );
+}
+
+/** Ranges of the artboard shown as pages (top, bottom), from the Figma frame. */
+const FIGMA_PAGES: [number, number][] = [
+  [60, 760],
+  [770, 1500],
+  [1660, 2380],
+  [2380, 2740],
+  [2950, 3660],
+  [3700, 4620],
+  [4880, 6200],
+  [6400, 6920],
+  [7100, 8250],
+  [8330, 9400],
+];
+
+/*
+ * The brand book as pages: one screen at a time, turned by a scroll (see director.brandStep).
+ * Each page holds a 1440-wide sheet that the director scales to fit the screen.
+ */
+export default function BrandPage() {
+  return (
+    <>
+      {FIGMA_PAGES.map(([a, b], i) => (
+        <div key={a} data-bpage={i} className="bp-page">
+          <div data-bfit className="bp-fit" style={{ height: b - a }}>
+            <FigmaBoard y={a} />
+          </div>
+        </div>
+      ))}
+      <TailPages from={FIGMA_PAGES.length} />
+    </>
   );
 }

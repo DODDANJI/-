@@ -418,11 +418,12 @@ export default function Experience() {
       <section data-scene="8" className="scene" aria-label="Brand">
         {/* Ivory paper for the brand book. */}
         <div data-brand-bg className="absolute inset-0 bg-white" aria-hidden="true" />
-        {/* The brand book scrolls beneath the header line. */}
-        <div className="absolute inset-0 overflow-hidden [clip-path:inset(var(--hh)_0_0_0)]">
-          <div data-track className="absolute left-0 top-0 w-full will-change-transform">
-            <BrandPage />
-          </div>
+        {/* The brand book, one page at a time; a scroll turns the page. */}
+        <div data-bpages className="absolute inset-x-0 bottom-0 top-[var(--hh)] overflow-hidden">
+          <BrandPage />
+        </div>
+        <div data-bcount className="absolute right-[var(--m)] bottom-[calc(var(--m)+8px)] t-cap text-mute tabular-nums" aria-hidden="true">
+          01 / 16
         </div>
       </section>
 
