@@ -1783,6 +1783,7 @@ html.has-cursor * {
   position: absolute;
   inset: 0;
   visibility: hidden;
+  background: #fff;
 }
 .bp-fit {
   position: absolute;

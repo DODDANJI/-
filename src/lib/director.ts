@@ -1802,17 +1802,30 @@ export class Director {
     if (this.busy) return true;
     this.busy = true;
     const from = pages[this.bpage];
+    const next = pages[to];
     this.bpage = to;
     const tl = gsap.timeline({ defaults: { ease: EASE } });
     if (this.reduced) tl.timeScale(5);
-    // The page leaves first; the next one rises once the sheet is clear.
-    tl.to(from, { yPercent: -10 * dir, autoAlpha: 0, duration: 0.5, ease: IN }, 0);
-    tl.set(from, { yPercent: 0 }, 0.52);
-    this.brandIn(tl, to, 0.5);
+    tl.add(() => this.setBrandCount(to), 0);
+    if (dir > 0) {
+      // Forward: the next sheet slides up over the current one, which stays where it is.
+      gsap.set(from, { zIndex: 1 });
+      gsap.set(next, { zIndex: 2, autoAlpha: 1, yPercent: 100 });
+      tl.to(next, { yPercent: 0, duration: 1.0 }, 0);
+      tl.to(from, { yPercent: -6, duration: 1.0 }, 0);
+    } else {
+      // Back: the current sheet slides down and uncovers the one beneath.
+      gsap.set(next, { zIndex: 1, autoAlpha: 1, yPercent: -6 });
+      gsap.set(from, { zIndex: 2 });
+      tl.to(from, { yPercent: 100, duration: 1.0 }, 0);
+      tl.to(next, { yPercent: 0, duration: 1.0 }, 0);
+    }
     tl.add(() => {
+      gsap.set(from, { autoAlpha: 0, yPercent: 0, zIndex: 0 });
+      gsap.set(next, { zIndex: 1 });
       this.busy = false;
       this.navEnd = performance.now();
-    }, 1.1);
+    }, 1.02);
     return true;
   }
 
