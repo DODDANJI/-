@@ -135,7 +135,6 @@ export const SCENES = [
   { name: "Chapter 2", note: "02 / Cyberpunk", preview: "v26" },
   { name: "Chapter 3", note: "03 / The Frame", preview: "v47" },
   { name: "Archive", note: "Form, detail and visual identity", preview: "v07" },
-  { name: "Outro", note: "Beyond the way we see", preview: "v28" },
   { name: "Brand", note: "The evening star", preview: "v11" },
   { name: "Process", note: "From prompt to page", preview: "v07" },
   { name: "Designer", note: "Kim Doyeon", preview: "v28" },

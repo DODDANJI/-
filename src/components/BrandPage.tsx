@@ -428,7 +428,7 @@ function Typography() {
         <p>VESPER / ARCHIVE — N° 001 DUSK</p>
         <p>00:26:14:02 — FRAME 032</p>
       </div>
-      <button data-goto-scene="9" className="absolute right-[40px] bottom-[40px] fb-mono text-[10.5px] tracking-[1.3px] text-[#191919] u-link">
+      <button data-goto-scene="8" className="absolute right-[40px] bottom-[40px] fb-mono text-[10.5px] tracking-[1.3px] text-[#191919] u-link">
         NEXT — PROCESS →
       </button>
     </Frame>

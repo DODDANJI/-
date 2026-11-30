@@ -26,8 +26,8 @@ const EASE = "vesper";
 const OUT = "expo.out";
 const IN = "power3.in";
 const BASE = 1000;
-const LAST = 10;
-const S_PROCESS = 9;
+const LAST = 9;
+const S_PROCESS = 8;
 /** Share of the logotype's width it is moved right to look centred (see Director.optical). */
 const LOGO_OPTICAL = 0.045;
 /** Where the opening film cuts to the trailer (s), and how long the lens takes to shut before it. */
@@ -37,13 +37,12 @@ const SHUT = 0.45;
 const IDLE_MS = 90_000;
 /** Longest a scene-to-scene transition may run (s). */
 const MAX_STEP = 1.5;
-const S_OUTRO = 7;
 const INK = "#191919";
 const S_POST = 3;
 const S_CYBER = 4;
 const S_ARCHIVE = 6;
 const S_C3 = 5;
-const S_BRAND = 8;
+const S_BRAND = 7;
 /** Scenes set on black (besides the film, About and the Outro), for the jump veil. */
 const DARK_SCENES: number[] = [];
 
@@ -258,11 +257,7 @@ export class Director {
   /** Where the logotype rests while scene i is showing (index closed). */
   private logoRest(i: number): XYS {
     if (i === 2) return this.logoAbout();
-    if (i === S_OUTRO) return this.logoOutro();
     return i <= 1 ? this.logoHero() : this.logoHeader();
-  }
-  private logoOutro() {
-    return this.logoFromRect(this.optical(rectOf(this.q("[data-outro-slot]"))));
   }
   private logoHeader(): XYS {
     const w = this.m.mob ? 96 : 120;
@@ -491,67 +486,28 @@ export class Director {
         break;
       }
 
-      /* 05 → 06 : the grid folds away; the docked logotype expands back to the centre. */
+      /* Archive → Brand : the frames fold away and the white brand book rises on its cover. */
       case S_ARCHIVE: {
+        const brand = this.sceneEl(S_BRAND);
         const tiles = this.qa("[data-tile]").filter((t) => t.style.display !== "none");
         const vis = tiles.filter((t) => {
           const r = rectOf(t);
           return r.t < H && r.t + r.h > this.m.hh;
         });
-        const hidden = tiles.filter((t) => !vis.includes(t));
-
-        show(this.sceneEl(S_OUTRO), 0);
-        // The page goes dark; a lens opens from a slit onto the film; logotype and header turn white.
-        const lens = this.q("[data-outro-lens]");
-        tl.fromTo(this.q("[data-outro-bg]"), { opacity: 0 }, { opacity: 1, duration: 0.9, ease: "power2.inOut" }, 0.1);
-        tl.fromTo(lens, { scaleX: 0, scaleY: 0.03 }, { scaleX: 1, scaleY: 0.03, duration: 0.7, ease: "power3.out" }, 0.55);
-        tl.fromTo(lens, { scaleY: 0.03 }, { scaleY: 1, duration: 1.3, ease: EASE, immediateRender: false }, 1.15);
-        tl.fromTo(this.q("[data-logo-light]"), { opacity: 0 }, { opacity: 1, duration: 0.7 }, 0.5);
-        tl.fromTo(this.q("[data-header]"), { color: INK }, { color: "#ffffff", duration: 0.6 }, 0.3);
+        tl.fromTo(logo, this.gs(header), { ...this.gs(header), duration: 0.01 }, 0);
         if (vis.length)
           tl.fromTo(
             inner(vis),
             { clipPath: "inset(0% 0% 0% 0%)", y: 0 },
-            { clipPath: "inset(0% 0% 100% 0%)", y: -50, duration: 0.8, ease: IN, stagger: { each: 0.04, from: "end" } },
+            { clipPath: "inset(0% 0% 100% 0%)", y: -50, duration: 0.6, ease: IN, stagger: { amount: 0.3, from: "end" } },
             0,
           );
-        if (hidden.length) tl.fromTo(inner(hidden), { clipPath: "inset(0% 0% 0% 0%)", y: 0 }, { clipPath: "inset(0% 0% 100% 0%)", y: 0, duration: 0.01 }, 0);
         linesOut(this.qa("[data-archive-head] [data-line]"), 0, 0.02, 0.5);
-        // As in the opening: the header logotype fades, organic curves run in from the edges and
-        // draw the logotype's outline in the middle of the screen, then it fills in.
-        {
-          const out = this.logoOutro();
-          const L = { l: out.x, t: out.y, w: out.s * BASE, h: out.s * BASE * LOGO_RATIO };
-          const { leads, outlines } = this.weave(L, "outro");
-          const dash = (v: number) => ({ attr: { "stroke-dashoffset": v } });
-          tl.fromTo(logo, { ...this.gs(header), opacity: 1 }, { ...this.gs(header), opacity: 0, duration: 0.4 }, 0.15);
-          tl.fromTo(logo, { ...this.gs(out), opacity: 0 }, { ...this.gs(out), opacity: 0, duration: 0.01, immediateRender: false }, 0.6);
-          tl.fromTo(leads, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, 0.8);
-          tl.fromTo(leads, dash(1), { ...dash(0), duration: 1.5, stagger: 0.07 }, 0.8);
-          tl.fromTo(outlines, { ...dash(1), autoAlpha: 1 }, { ...dash(0), autoAlpha: 1, duration: 1.5 }, 1.65);
-          tl.fromTo(leads, dash(0), { ...dash(-1), duration: 1.1, stagger: 0.05, ease: IN, immediateRender: false }, 2.45);
-          tl.fromTo(logo, { opacity: 0 }, { opacity: 1, duration: 0.9, immediateRender: false }, 2.8);
-          tl.fromTo(outlines, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.6, immediateRender: false }, 3.25);
-        }
-        linesIn(this.lines(S_OUTRO), 2.9, 0.08);
-        show(this.sceneEl(S_ARCHIVE), 1.25, false);
-        break;
-      }
-
-      /* 06 → 07 : the logotype docks in the header; a fluid line runs through the five
-         stages of the process and each stage appears as the line reaches it. */
-      /* Outro → Brand : the logotype docks in the header, the dark gives way to the white
-         page of the brand book and its first screen rises in. */
-      case S_OUTRO: {
-        const brand = this.sceneEl(S_BRAND);
-        show(brand, 0.15);
-        linesOut(this.lines(S_OUTRO), 0, 0.03, 0.55);
-        tl.fromTo(logo, this.gs(this.logoOutro()), { ...this.gs(header), duration: 1.2 }, 0);
-        tl.fromTo(this.q("[data-logo-light]"), { opacity: 1 }, { opacity: 0, duration: 0.7 }, 0.2);
-        tl.fromTo(this.q("[data-header]"), { color: "#ffffff" }, { color: INK, duration: 0.6 }, 0.2);
-        tl.fromTo(brand.querySelector("[data-brand-bg]"), { opacity: 0 }, { opacity: 1, duration: 0.8, ease: "power2.inOut" }, 0.15);
-        this.brandIn(tl, this.bpage, 0.5);
-        show(this.sceneEl(S_OUTRO), 1.0, false);
+        // The white page arrives only once the frames are gone.
+        show(brand, 0.9);
+        show(this.sceneEl(S_ARCHIVE), 0.92, false);
+        tl.fromTo(brand.querySelector("[data-brand-bg]"), { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.inOut" }, 0.9);
+        this.brandIn(tl, this.bpage, 0.95);
         break;
       }
 
@@ -701,7 +657,7 @@ export class Director {
     this.setNav(target);
     this.updateAria(target);
     const veil = this.q("[data-jump]");
-    const dark = target === 0 || target === 2 || target === S_OUTRO || DARK_SCENES.includes(target);
+    const dark = target === 0 || target === 2 || DARK_SCENES.includes(target);
     gsap.set(veil, { backgroundColor: dark ? "#000" : "#fff" });
     const tl = gsap.timeline();
     if (this.reduced) tl.timeScale(4);
@@ -729,7 +685,6 @@ export class Director {
       this.settleVisibility(target);
       if (target === 0) this.film.restart();
       if (target === 2) void this.q<HTMLVideoElement>("[data-about-video]")?.play().catch(() => {});
-      if (target === S_OUTRO) void this.q<HTMLVideoElement>("[data-outro-video]")?.play().catch(() => {});
     });
     tl.to(veil, { autoAlpha: 0, duration: 0.6, ease: "power2.out" }, "+=0.06");
     tl.add(() => {
@@ -839,7 +794,6 @@ export class Director {
     const pair = Math.min(from, to);
     // About's background film runs whenever About is on screen, including its transitions.
     if (Math.max(from, to) >= 1 && Math.min(from, to) <= 2) void this.q<HTMLVideoElement>("[data-about-video]")?.play().catch(() => {});
-    if (from === S_OUTRO || to === S_OUTRO) void this.q<HTMLVideoElement>("[data-outro-video]")?.play().catch(() => {});
     // The process page is entered from the top (line undrawn) coming from the Outro,
     // and from the bottom (fully drawn) coming back from the Designer.
     if (to === S_PROCESS && from < S_PROCESS) this.resetProcess(false);
@@ -949,7 +903,6 @@ export class Director {
     if (i !== 0) this.film.pause();
     if (i === S_ARCHIVE) this.resetTravel();
     if (i !== 2) this.q<HTMLVideoElement>("[data-about-video]")?.pause();
-    if (i !== S_OUTRO) this.q<HTMLVideoElement>("[data-outro-video]")?.pause();
     if (i === 1 && !this.reduced) {
       gsap.fromTo(
         this.q("[data-logo-sheen]"),
@@ -1510,11 +1463,6 @@ export class Director {
       c.classList.toggle("is-link", !view && !canvas && !this.drag.on && !!t?.closest("button, a"));
     });
     this.listen(document.documentElement, "pointerleave", () => gsap.set(c, { opacity: 0 }));
-    // Outro: the lens drifts gently against the pointer.
-    this.listen(w, "pointermove", (e: PointerEvent) => {
-      if (this.scene !== S_OUTRO || this.busy) return;
-      gsap.to(this.q("[data-outro-lens]"), { x: (this.m.W / 2 - e.clientX) * 0.035, y: (this.m.H / 2 - e.clientY) * 0.035, duration: 1.2, ease: "power3.out", overwrite: "auto" });
-    });
     this.listen(w, "pointerdown", () => c.classList.add("is-down"));
     this.listen(w, "pointerup", () => c.classList.remove("is-down"));
   }

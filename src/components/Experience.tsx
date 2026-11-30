@@ -103,7 +103,7 @@ const CLOCKS = [
 ];
 
 /** Scenes listed in the header (01, the logotype, is the VESPER mark on the left). */
-const NAV = [0, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const NAV = [0, 2, 3, 4, 5, 6, 7, 8, 9];
 
 /** Each closed contour of the logotype (all commands are absolute, so splitting at M is exact). */
 const WEAVE_CONTOURS = LOGO_PATHS.flatMap((d) => d.split(/(?=M)/));
@@ -410,7 +410,7 @@ export default function Experience() {
       {/* ============================================================ */}
       {/* 03 — BRAND: the name and what it stands for                     */}
       {/* ============================================================ */}
-      <section data-scene="8" className="scene" aria-label="Brand">
+      <section data-scene="7" className="scene" aria-label="Brand">
         {/* Ivory paper for the brand book. */}
         <div data-brand-bg className="absolute inset-0 bg-white" aria-hidden="true" />
         {/* The brand book, one page at a time; a scroll turns the page. */}
@@ -621,8 +621,8 @@ export default function Experience() {
           </div>
           <div className="absolute right-[var(--m)] bottom-[var(--m)] t-idx pointer-events-auto">
             <button data-goto-scene="7" className="u-link relative">
-              <L i>Next — Outro →</L>
-              {/* Fills as the visitor keeps scrolling; when full, the archive runs on into the Outro. */}
+              <L i>Next — Brand →</L>
+              {/* Fills as the visitor keeps scrolling; when full, the archive runs on into the Brand. */}
               <span data-arch-meter className="absolute left-0 right-0 -bottom-1.5 h-px bg-current origin-left" style={{ transform: "scaleX(0)" }} aria-hidden="true" />
             </button>
           </div>
@@ -674,53 +674,11 @@ export default function Experience() {
         </div>
       </section>
 
-      {/* ============================================================ */}
-      {/* 06 — OUTRO                                                    */}
-      {/* ============================================================ */}
-      <section data-scene="7" className="scene text-white" aria-label="Closing">
-        <div data-outro-bg className="absolute inset-0 bg-black" aria-hidden="true" />
-        {/* A lens-shaped window onto the film: it opens from a slit and drifts with the pointer. */}
-        <div data-outro-lens className="outro-lens" aria-hidden="true">
-          {PROLOGUE_FILM && <video data-outro-video src={PROLOGUE_FILM} muted loop playsInline preload="none" />}
-        </div>
-        <Weave which="outro" />
-        <div className="absolute inset-0 flex flex-col pt-[var(--hh)] pb-[var(--m)]">
-          <div className="flex-1 flex flex-col justify-center">
-            <div data-outro-slot className="mx-auto w-[88vw] md:w-[80vw]" style={{ aspectRatio: "4300 / 664" }} />
-          </div>
-          <div className="grid12 items-end mb-8 md:mb-10">
-            <p className="col-span-12 md:col-span-7 t-display">
-              <L>Beyond the way</L>
-              <L>we see.</L>
-            </p>
-            <p className="col-span-12 md:col-start-9 md:col-span-4 t-idx text-white/60 md:text-right">
-              <L>N°005 / End of film</L>
-              <L>One frame · Two worlds · AGORA 26</L>
-            </p>
-          </div>
-          <div className="grid12 gap-y-3 border-t border-white/20 pt-4 mx-[var(--m)] !px-0 t-idx">
-            <span className="col-span-6 md:col-span-4">
-              <L>AGORA / 2026</L>
-            </span>
-            <span className="col-span-6 md:col-span-4 text-right md:text-left">
-              <L>VESPER — Eyewear Project</L>
-            </span>
-            <span className="col-span-12 md:col-span-4 md:text-right flex md:justify-end gap-6">
-              <button data-restart className="u-link t-idx">
-                <L i>Back to beginning ↺</L>
-              </button>
-              <button data-goto-scene="8" className="u-link t-idx">
-                <L i>Brand →</L>
-              </button>
-            </span>
-          </div>
-        </div>
-      </section>
 
       {/* ============================================================ */}
       {/* 07 — PROCESS                                                  */}
       {/* ============================================================ */}
-      <section data-scene="9" className="scene" aria-label="Process">
+      <section data-scene="8" className="scene" aria-label="Process">
         {/* One continuous page, scrolled beneath the header; a fluid line runs down through every stage. */}
         <div className="absolute inset-0 overflow-hidden [clip-path:inset(var(--hh)_0_0_0)]">
           <div data-track className="absolute left-0 top-0 w-full will-change-transform">
@@ -731,7 +689,7 @@ export default function Experience() {
             <div data-pintro className="relative grid12 pt-[calc(var(--hh)+24px)] h-[64svh] items-start">
               <div className="col-span-12 md:col-span-7">
                 <div className="t-idx">
-                  <L>N°006 / Process</L>
+                  <L>N°005 / Process</L>
                 </div>
                 <h2 className="t-display mt-4">
                   <L>From prompt</L>
@@ -801,7 +759,7 @@ export default function Experience() {
                 <L>End of process</L>
               </span>
               <span className="col-span-6 text-right">
-                <button data-goto-scene="10" className="u-link">
+                <button data-goto-scene="9" className="u-link">
                   <L i>Next — Designer →</L>
                 </button>
               </span>
@@ -822,10 +780,10 @@ export default function Experience() {
       {/* ============================================================ */}
       {/* 08 — DESIGNER                                                 */}
       {/* ============================================================ */}
-      <section data-scene="10" className="scene overflow-hidden" aria-label="Designer">
+      <section data-scene="9" className="scene overflow-hidden" aria-label="Designer">
         <div className="absolute inset-0 grid12 content-start gap-y-8 pt-[calc(var(--hh)+20px)]">
           <div className="col-span-12 flex justify-between t-idx">
-            <L>N°007 / Designer</L>
+            <L>N°006 / Designer</L>
             <L className="text-mute">VESPER — AGORA 2026</L>
           </div>
 
