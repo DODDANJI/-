@@ -97,7 +97,7 @@ const CLOCKS = [
 ];
 
 /** Scenes listed in the header (01, the logotype, is the VESPER mark on the left). */
-const NAV = [0, 2, 3, 4, 5, 6, 7, 8];
+const NAV = [0, 2, 3, 4, 5, 6, 7, 8, 9];
 
 /** Each closed contour of the logotype (all commands are absolute, so splitting at M is exact). */
 const WEAVE_CONTOURS = LOGO_PATHS.flatMap((d) => d.split(/(?=M)/));
@@ -253,6 +253,14 @@ function Canvas({ spec, children }: { spec: { h: number; images: Placed[] }; chi
     </div>
   );
 }
+/** Chapter 03 after the Figma frame (1440 × 2402): two studio stills and a vertical title. */
+const C3_CANVAS: { h: number; images: Placed[] } = {
+  h: 2402,
+  images: [
+    { k: "r0", id: "v47", x: 323, y: 125, w: 794, h: 1059, mw: 84 },
+    { k: "last", id: "v48", x: 406, y: 1332, w: 628, h: 784, mw: 70 },
+  ],
+};
 const pos = (x: number, y: number) => ({ "--x": x, "--y": y }) as React.CSSProperties;
 
 /** Thin vertical progress line for a campaign reel. */
@@ -382,13 +390,15 @@ export default function Experience() {
             )}
           </div>
           <div className="absolute left-1/2 top-0 bottom-[30px] w-px bg-white/80 pointer-events-none" aria-hidden="true" />
-          {/* Film timeline: elapsed, progress, length. */}
-          <div className="absolute inset-x-0 bottom-0 h-[30px] px-[var(--m)] flex items-center gap-4 t-cap text-white/80" aria-hidden="true">
-            <span data-about-time className="tabular-nums">00:00</span>
-            <span className="relative flex-1 h-px bg-white/20">
-              <span data-about-progress className="absolute inset-0 bg-white/80 origin-left" style={{ transform: "scaleX(0)" }} />
+          {/* Film timecode (minutes : seconds : frames); a keyframe click jumps the film there. */}
+          <div className="absolute inset-x-0 bottom-0 h-[30px] px-[var(--m)] flex items-center justify-between t-cap text-white/80 pointer-events-none" aria-hidden="true">
+            <span className="tabular-nums text-white/50">
+              TC <span data-about-time className="hidden">00:00:00</span>
             </span>
-            <span data-about-length className="tabular-nums text-white/50">00:00</span>
+            <span data-about-timecode className="absolute left-1/2 -translate-x-1/2 tabular-nums text-white">00:00:00</span>
+            <span className="tabular-nums text-white/50">
+              <span data-about-length>00:00:00</span>
+            </span>
           </div>
         </div>
       </section>
@@ -448,6 +458,35 @@ export default function Experience() {
           <div className="place flex flex-col items-start gap-3 t-idx text-white mix-blend-difference" style={pos(1057, 4949)}>
             <L>02 / Cyberpunk — End</L>
             <button data-goto-scene="5" className="u-link self-start">
+              <L i>Next — Chapter 03 →</L>
+            </button>
+          </div>
+        </Canvas>
+        </div>
+        </div>
+        <ReelProgress />
+      </section>
+
+      {/* ============================================================ */}
+      {/* 05 — CHAPTER 03 (free canvas from Figma)                        */}
+      {/* ============================================================ */}
+      <section data-scene="5" className="scene" aria-label="Chapter 03">
+        <div className="absolute inset-0 overflow-hidden [clip-path:inset(var(--hh)_0_0_0)]">
+        <div data-track className="absolute left-0 top-0 w-full flex flex-col will-change-transform">
+        <Canvas spec={C3_CANVAS}>
+          <h2 className="place t-campaign c3-title" style={pos(87, 550)}>
+            <L>Chapter 03</L>
+          </h2>
+          <div className="place flex flex-col items-start gap-1 t-idx" style={pos(1160, 125)}>
+            <L>N°003 / Campaign</L>
+            <button data-goto-scene="4" className="u-link">
+              <L i>← 02 / Cyberpunk</L>
+            </button>
+            <L className="text-mute">Scroll ↓</L>
+          </div>
+          <div className="place flex flex-col items-start gap-3 t-idx" style={pos(1080, 2040)}>
+            <L>03 — End</L>
+            <button data-goto-scene="6" className="u-link self-start">
               <L i>Next — Archive →</L>
             </button>
           </div>
@@ -458,9 +497,9 @@ export default function Experience() {
       </section>
 
       {/* ============================================================ */}
-      {/* 05 — ARCHIVE                                                  */}
+      {/* 06 — ARCHIVE                                                  */}
       {/* ============================================================ */}
-      <section data-scene="5" className="scene" aria-label="Visual archive">
+      <section data-scene="6" className="scene" aria-label="Visual archive">
         {/* An endless canvas: frames scattered across white, dragged or scrolled in any direction. */}
         <div data-archive-scroll data-canvas className="absolute inset-x-0 bottom-0 top-[var(--hh)] overflow-hidden touch-none select-none">
           <div data-archive-grid className="absolute inset-0">
@@ -489,7 +528,7 @@ export default function Experience() {
 
         <div data-archive-head className="pointer-events-none absolute inset-x-0 bottom-0 top-[var(--hh)] z-[3]">
           <div className="absolute left-[var(--m)] top-4 t-idx space-y-1">
-            <L>N°003 / Archive</L>
+            <L>N°004 / Archive</L>
             <L className="text-mute">
               <span data-archive-hint>Drag to explore</span> · <span data-archive-count>33</span> frames
             </L>
@@ -542,8 +581,10 @@ export default function Experience() {
             </L>
           </div>
           <div className="absolute right-[var(--m)] bottom-[var(--m)] t-idx pointer-events-auto">
-            <button data-goto-scene="6" className="u-link">
+            <button data-goto-scene="7" className="u-link relative">
               <L i>Next — Outro →</L>
+              {/* Fills as the visitor keeps scrolling; when full, the archive runs on into the Outro. */}
+              <span data-arch-meter className="absolute left-0 right-0 -bottom-1.5 h-px bg-current origin-left" style={{ transform: "scaleX(0)" }} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -597,7 +638,7 @@ export default function Experience() {
       {/* ============================================================ */}
       {/* 06 — OUTRO                                                    */}
       {/* ============================================================ */}
-      <section data-scene="6" className="scene text-white" aria-label="Closing">
+      <section data-scene="7" className="scene text-white" aria-label="Closing">
         <div data-outro-bg className="absolute inset-0 bg-black" aria-hidden="true" />
         {/* A lens-shaped window onto the film: it opens from a slit and drifts with the pointer. */}
         <div data-outro-lens className="outro-lens" aria-hidden="true">
@@ -629,7 +670,7 @@ export default function Experience() {
               <button data-restart className="u-link t-idx">
                 <L i>Back to beginning ↺</L>
               </button>
-              <button data-goto-scene="7" className="u-link t-idx">
+              <button data-goto-scene="8" className="u-link t-idx">
                 <L i>Process →</L>
               </button>
             </span>
@@ -640,7 +681,7 @@ export default function Experience() {
       {/* ============================================================ */}
       {/* 07 — PROCESS                                                  */}
       {/* ============================================================ */}
-      <section data-scene="7" className="scene" aria-label="Process">
+      <section data-scene="8" className="scene" aria-label="Process">
         {/* One continuous page, scrolled beneath the header; a fluid line runs down through every stage. */}
         <div className="absolute inset-0 overflow-hidden [clip-path:inset(var(--hh)_0_0_0)]">
           <div data-track className="absolute left-0 top-0 w-full will-change-transform">
@@ -651,7 +692,7 @@ export default function Experience() {
             <div data-pintro className="relative grid12 pt-[calc(var(--hh)+24px)] h-[64svh] items-start">
               <div className="col-span-12 md:col-span-7">
                 <div className="t-idx">
-                  <L>N°004 / Process</L>
+                  <L>N°006 / Process</L>
                 </div>
                 <h2 className="t-display mt-4">
                   <L>From prompt</L>
@@ -715,7 +756,7 @@ export default function Experience() {
                 <L>End of process</L>
               </span>
               <span className="col-span-6 text-right">
-                <button data-goto-scene="8" className="u-link">
+                <button data-goto-scene="9" className="u-link">
                   <L i>Next — Designer →</L>
                 </button>
               </span>
@@ -736,10 +777,10 @@ export default function Experience() {
       {/* ============================================================ */}
       {/* 08 — DESIGNER                                                 */}
       {/* ============================================================ */}
-      <section data-scene="8" className="scene overflow-hidden" aria-label="Designer">
+      <section data-scene="9" className="scene overflow-hidden" aria-label="Designer">
         <div className="absolute inset-0 grid12 content-start gap-y-8 pt-[calc(var(--hh)+20px)]">
           <div className="col-span-12 flex justify-between t-idx">
-            <L>N°006 / Designer</L>
+            <L>N°007 / Designer</L>
             <L className="text-mute">VESPER — AGORA 2026</L>
           </div>
 
@@ -802,6 +843,14 @@ export default function Experience() {
         </div>
         {/* Film → logotype: curves run in from the frame edges and become the letter outlines.
             Geometry is laid out by the director; difference blend keeps them legible on film and on white. */}
+        {/* Shade under the header when it surfaces over the film. */}
+        <div data-peek-shade className="absolute inset-x-0 top-0 h-[22svh] bg-gradient-to-b from-black/60 to-transparent pointer-events-none opacity-0" aria-hidden="true" />
+        {/* At the cut from the opening film to the trailer, a lens shuts to a slit, flashes and opens again. */}
+        <svg data-shutter className="absolute inset-0 w-full h-full pointer-events-none invisible" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path fill="#000" fillRule="evenodd" d="" />
+        </svg>
+        <div data-shutter-line className="absolute left-0 right-0 top-1/2 h-[2px] -mt-px bg-white pointer-events-none opacity-0" aria-hidden="true" />
+        <div data-shutter-flash className="absolute inset-0 bg-white pointer-events-none opacity-0 mix-blend-difference" aria-hidden="true" />
         <Weave />
       </section>
 
@@ -871,7 +920,7 @@ export default function Experience() {
         <div className="header-meta flex gap-10 mr-auto ml-[6vw]" aria-hidden="true">
           {CLOCKS.map((c) => (
             <span key={c.tz} className="block">
-              {c.city} {c.coord}
+              {c.city}
               <br />
               <span data-clock={c.tz}>00:00:00</span> {c.label}
             </span>

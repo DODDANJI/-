@@ -902,3 +902,10 @@ html.has-cursor * {
 [data-pline] {
   color: #1a1a1a;
 }
+/* Chapter 03: the title runs up the left edge, as in the Figma frame. */
+.c3-title {
+  font-size: calc(68 * 100vw / 1440);
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  white-space: nowrap;
+}

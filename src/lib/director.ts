@@ -26,13 +26,19 @@ const EASE = "vesper";
 const OUT = "expo.out";
 const IN = "power3.in";
 const BASE = 1000;
-const LAST = 8;
-const S_PROCESS = 7;
-const S_OUTRO = 6;
+const LAST = 9;
+const S_PROCESS = 8;
+/** Where the opening film cuts to the trailer (s), and how long the lens takes to shut before it. */
+const FILM_CUT = 11.46;
+const SHUT = 0.45;
+/** Exhibition: with no input for this long, the site returns to the opening film. */
+const IDLE_MS = 90_000;
+const S_OUTRO = 7;
 const INK = "#191919";
 const S_POST = 3;
 const S_CYBER = 4;
-const S_ARCHIVE = 5;
+const S_ARCHIVE = 6;
+const S_C3 = 5;
 
 type Rect = { l: number; t: number; w: number; h: number };
 type XYS = { x: number; y: number; s: number };
@@ -104,7 +110,7 @@ export class Director {
   private off: Array<() => void> = [];
   private resizeTimer = 0;
   private edge = { armed: false, acc: 0, dir: 0 };
-  private hx: Record<number, number> = { [S_POST]: 0, [S_CYBER]: 0 }; // reel offsets (px)
+  private hx: Record<number, number> = { [S_POST]: 0, [S_CYBER]: 0, [S_C3]: 0, [S_PROCESS]: 0 }; // reel offsets (px)
   private pressAtEdge = 0;
   private touch: { y: number; el: HTMLElement | null; top: boolean; bottom: boolean } | null = null;
 
@@ -168,6 +174,7 @@ export class Director {
     gsap.ticker.add(this.stripTick);
     gsap.ticker.add(this.revealTick);
     gsap.ticker.add(this.lineTick);
+    gsap.ticker.add(this.shutterTick);
     gsap.ticker.add(this.canvasTick);
     this.initCursor();
     this.startClocks();
@@ -203,6 +210,9 @@ export class Director {
     gsap.ticker.remove(this.stripTick);
     gsap.ticker.remove(this.revealTick);
     gsap.ticker.remove(this.lineTick);
+    gsap.ticker.remove(this.shutterTick);
+    clearTimeout(this.idleTimer);
+    clearTimeout(this.peekTimer);
     gsap.ticker.remove(this.canvasTick);
     window.clearInterval(this.clockTimer);
     gsap.killTweensOf("*");
@@ -416,9 +426,24 @@ export class Director {
       }
 
       /* 04 → 05 : the Cyberpunk portrait becomes its own tile in the archive grid. */
+      /* 04 → 05 : the neon reel lifts away frame by frame; Chapter 03's stills open beneath it. */
       case S_CYBER: {
-        const portrait = this.frame(S_CYBER, "last"); // last reel image (track is at its end)
-        const rest = this.frames(S_CYBER).filter((f) => f !== portrait);
+        const out = this.frames(S_CYBER);
+        const inn = this.frames(S_C3);
+        tl.fromTo(logo, this.gs(header), { ...this.gs(header), duration: 0.01 }, 0);
+        show(this.sceneEl(S_C3), 0.02);
+        linesOut(this.lines(S_CYBER), 0, 0.03, 0.55);
+        tl.fromTo(out, { clipPath: "inset(0% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.75, ease: IN, stagger: 0.05 }, 0);
+        tl.fromTo(inn, { clipPath: "inset(100% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.2, stagger: 0.12 }, 0.55);
+        tl.fromTo(this.qa("[data-cimg]", this.sceneEl(S_C3)), { scale: 1.2 }, { scale: 1, duration: 1.6, stagger: 0.12 }, 0.55);
+        linesIn(this.lines(S_C3), 0.8, 0.07);
+        show(this.sceneEl(S_CYBER), 0.8, false);
+        break;
+      }
+
+      case S_C3: {
+        const portrait = this.frame(S_C3, "last"); // last reel image (track is at its end)
+        const rest = this.frames(S_C3).filter((f) => f !== portrait);
         this.centerOn(HANDOFF_TILE, 0.32, 0.42);
         const tile = this.q(`[data-tile="${HANDOFF_TILE}"]`);
         const tileImg = tile.querySelector("[data-tile-img]") as HTMLElement;
@@ -428,7 +453,7 @@ export class Director {
 
         tl.fromTo(logo, this.gs(header), { ...this.gs(header), duration: 0.01 }, 0);
         show(this.sceneEl(S_ARCHIVE), 0.02);
-        linesOut(this.lines(S_CYBER), 0, 0.03, 0.55);
+        linesOut(this.lines(S_C3), 0, 0.03, 0.55);
         tl.fromTo(rest, { clipPath: "inset(0% 0% 0% 0%)" }, { clipPath: "inset(0% 0% 100% 0%)", duration: 0.75, ease: IN, stagger: 0.06 }, 0);
         this.flight(tl, HANDOFF_TILE, rectOf(portrait), rectOf(tileImg), 0.1, 1.3);
         tl.fromTo(portrait, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0.01, immediateRender: false }, 0.11);
@@ -444,7 +469,7 @@ export class Director {
         if (hidden.length)
           tl.fromTo(inner(hidden), { clipPath: "inset(100% 0% 0% 0%)", y: 0, autoAlpha: 1 }, { clipPath: "inset(0% 0% 0% 0%)", y: 0, autoAlpha: 1, duration: 0.01 }, 0.6);
         linesIn(this.qa("[data-archive-head] [data-line]"), 0.75, 0.06);
-        show(this.sceneEl(S_CYBER), 1.42, false);
+        show(this.sceneEl(S_C3), 1.42, false);
         break;
       }
 
@@ -645,7 +670,7 @@ export class Director {
       return;
     }
     if (i === S_ARCHIVE) this.ensureHandoffTile();
-    const prev = i === S_ARCHIVE ? S_CYBER : i <= 2 ? 0 : i - 1; // About's state comes from 00 → 02
+    const prev = i <= 2 ? 0 : i - 1; // About's state comes from 00 → 02
     const tl = i === 0 ? this.build(0).progress(0) : this.build(prev).progress(1);
     tl.kill();
     if (i > 0) this.settleVisibility(i);
@@ -720,10 +745,12 @@ export class Director {
     gsap.set(this.q("[data-glitch]"), { autoAlpha: 0 });
     if (i === S_POST) gsap.set(this.frame(S_POST, "product"), { autoAlpha: 1 });
     if (i === S_CYBER) gsap.set(this.frame(S_CYBER, "last"), { autoAlpha: 1 });
+    if (i === S_C3) gsap.set(this.frame(S_C3, "last"), { autoAlpha: 1 });
     if (i === 0) gsap.set(this.logo, { opacity: 0, zIndex: 61 });
   }
 
   private prepare(from: number, to: number) {
+    if (from === 0) this.hidePeek(true);
     const pair = Math.min(from, to);
     // About's background film runs whenever About is on screen, including its transitions.
     if (Math.max(from, to) >= 1 && Math.min(from, to) <= 2) void this.q<HTMLVideoElement>("[data-about-video]")?.play().catch(() => {});
@@ -741,6 +768,10 @@ export class Director {
     }
     if (pair === S_CYBER) {
       this.setTrack(S_CYBER, Infinity);
+      this.setTrack(S_C3, 0);
+    }
+    if (pair === S_C3) {
+      this.setTrack(S_C3, Infinity);
       // The reel ↔ tile hand-off needs its tile laid out at the top of the archive.
       this.ensureHandoffTile();
       this.centerOn(HANDOFF_TILE, 0.32, 0.42);
@@ -755,7 +786,7 @@ export class Director {
   /* ---------------------------------------------------------------- */
 
   private isCampaign(i = this.scene) {
-    return i === S_POST || i === S_CYBER || i === S_PROCESS;
+    return i === S_POST || i === S_CYBER || i === S_C3 || i === S_PROCESS;
   }
   private track(i: number) {
     return this.q(`[data-scene="${i}"] [data-track]`);
@@ -827,6 +858,7 @@ export class Director {
       this.armReveals(i);
     }
     if (i !== 0) this.film.pause();
+    if (i === S_ARCHIVE) this.resetTravel();
     if (i !== 2) this.q<HTMLVideoElement>("[data-about-video]")?.pause();
     if (i !== S_OUTRO) this.q<HTMLVideoElement>("[data-outro-video]")?.pause();
     if (i === 1 && !this.reduced) {
@@ -881,13 +913,17 @@ export class Director {
     const t = (v.currentTime / v.duration) * n; // position in frames
     const cur = Math.min(n - 1, Math.floor(t));
     gsap.set(strip, { x: this.m.W / 2 - (n + t) * step });
-    gsap.set(this.q("[data-about-progress]"), { scaleX: v.currentTime / v.duration });
-    const sec = Math.floor(v.currentTime);
-    if (sec !== this.stripSec) {
-      this.stripSec = sec;
-      const mmss = (x: number) => `${String(Math.floor(x / 60)).padStart(2, "0")}:${String(Math.floor(x % 60)).padStart(2, "0")}`;
-      this.q("[data-about-time]").textContent = mmss(sec);
-      this.q("[data-about-length]").textContent = mmss(v.duration);
+    // Timecode at 24 fps, under the playhead and at the left; the length on the right.
+    const tc = (x: number) => [Math.floor(x / 60), Math.floor(x % 60), Math.floor((x % 1) * 24)].map((n) => String(n).padStart(2, "0")).join(":");
+    const now = tc(v.currentTime);
+    if (now !== this.stripTc) {
+      this.stripTc = now;
+      this.q("[data-about-time]").textContent = now;
+      this.q("[data-about-timecode]").textContent = now;
+      if (this.stripSec < 0) {
+        this.stripSec = 0;
+        this.q("[data-about-length]").textContent = tc(v.duration);
+      }
     }
     if (cur !== this.stripCur) {
       this.stripCur = cur;
@@ -896,6 +932,7 @@ export class Director {
   };
   private stripCur = -1;
   private stripSec = -1;
+  private stripTc = "";
 
   /* ---------------------------------------------------------------- */
   /* Chapters: images rise into view as the reel scrolls               */
@@ -1114,6 +1151,33 @@ export class Director {
     this.applyCanvas();
   }
 
+  /**
+   * Scrolling on through the archive carries the visit forward: downward travel fills the
+   * meter under "Next — Outro" (in grid mode, only once the end of the page is reached) and,
+   * when it is full, the archive runs on into the Outro.
+   */
+  private travel = 0;
+  private archTravel(dy: number) {
+    if (this.scene !== S_ARCHIVE || this.busy || this.archBusy) return;
+    let d = dy * 1.6;
+    if (this.mode === "grid") {
+      const L = this.camLimits();
+      if (this.cam.ty < L.bottom - 2 && d > 0) d = 0;
+    }
+    const full = this.mode === "grid" ? this.m.H * 0.5 : this.m.H * 1.4;
+    this.travel = Math.max(0, Math.min(full, this.travel + d));
+    const p = this.travel / full;
+    gsap.to(this.q("[data-arch-meter]"), { scaleX: p, duration: 0.4, ease: "power2.out", overwrite: true });
+    if (p >= 1 && this.wheelOk()) {
+      this.travel = 0;
+      this.next();
+    }
+  }
+  private resetTravel() {
+    this.travel = 0;
+    gsap.set(this.q("[data-arch-meter]"), { scaleX: 0 });
+  }
+
   /** Sorted mode scrolls vertically only, between the top of the page and its end. */
   private camLimits() {
     const S = this.q("[data-archive-scroll]");
@@ -1182,8 +1246,10 @@ export class Director {
         if (this.focus.open) return;
         // One notch travels further, so the archive takes fewer scrolls to cross.
         const boost = e.deltaMode === 1 ? 40 : 1;
-        this.cam.tx += e.deltaX * boost * 1.8;
-        this.cam.ty += e.deltaY * boost * 1.8;
+        const dy = e.deltaY * boost;
+        this.cam.tx += e.deltaX * boost * 2.6;
+        this.cam.ty += dy * 2.6;
+        this.archTravel(dy);
       },
       { passive: false },
     );
@@ -1329,7 +1395,8 @@ export class Director {
       const view = !!t?.closest("[data-cframe], [data-tile], [data-about-tile]") && !this.lb.open && !this.focus.open;
       const canvas = !view && !!t?.closest("[data-canvas]") && !this.focus.open;
       const pan = this.mode === "grid" ? "Scroll" : "Drag";
-      const label = this.drag.on ? pan : view ? "View" : canvas ? pan : "";
+      const seek = !!t?.closest("[data-about-tile]");
+      const label = this.drag.on ? pan : seek ? "Play" : view ? "View" : canvas ? pan : "";
       if (c.dataset.label !== label) {
         c.dataset.label = label;
         (c.querySelector(".cursor-label") as HTMLElement).textContent = label;
@@ -1499,6 +1566,77 @@ export class Director {
     this.lineTick();
   }
 
+  /* ---------------------------------------------------------------- */
+  /* Exhibition: idle return, header peek over the film, the cut flash  */
+  /* ---------------------------------------------------------------- */
+
+  private idleTimer = 0;
+  private armIdle() {
+    clearTimeout(this.idleTimer);
+    this.idleTimer = window.setTimeout(() => {
+      if (this.scene !== 0 && !this.busy && !this.lb.open && !this.focus.open) this.goTo(0);
+      else this.armIdle();
+    }, IDLE_MS);
+  }
+
+  private peekTimer = 0;
+  private peeking = false;
+  private peekHeader() {
+    if (this.scene !== 0 || this.busy) return;
+    const h = this.q("[data-header]");
+    clearTimeout(this.peekTimer);
+    if (!this.peeking) {
+      this.peeking = true;
+      gsap.set(h, { zIndex: 62, color: "#ffffff" });
+      gsap.to(h, { autoAlpha: 1, duration: 0.4, overwrite: true });
+      gsap.to(this.q("[data-peek-shade]"), { opacity: 1, duration: 0.4, overwrite: true });
+      gsap.set(this.qa("[data-nav-line]"), { yPercent: 0 });
+    }
+    this.peekTimer = window.setTimeout(() => this.hidePeek(), 2400);
+  }
+  private hidePeek(now = false) {
+    clearTimeout(this.peekTimer);
+    if (!this.peeking) return;
+    this.peeking = false;
+    const h = this.q("[data-header]");
+    gsap.to(this.q("[data-peek-shade]"), { opacity: 0, duration: now ? 0 : 0.6, overwrite: true });
+    if (now) gsap.set(h, { autoAlpha: 0, clearProps: "zIndex" });
+    else gsap.to(h, { autoAlpha: 0, duration: 0.6, overwrite: true, onComplete: () => void gsap.set(h, { clearProps: "zIndex" }) });
+  }
+
+  private shutterFired = false;
+  private shutterTick = () => {
+    if (this.scene !== 0 || this.reduced) return;
+    const v = this.q<HTMLVideoElement>("[data-film-video]");
+    if (!v) return;
+    const t = v.currentTime;
+    if (t < FILM_CUT - 1) this.shutterFired = false;
+    if (this.shutterFired || t < FILM_CUT - SHUT || t > FILM_CUT) return;
+    this.shutterFired = true;
+    this.shutter(FILM_CUT - t);
+  };
+  /** The lens closes to a slit exactly on the cut, a line of light flashes across, and it opens on the trailer. */
+  private shutter(lead: number) {
+    const svg = this.q("[data-shutter]");
+    const path = svg.querySelector("path") as SVGPathElement;
+    const line = this.q("[data-shutter-line]");
+    const flash = this.q("[data-shutter-flash]");
+    const film = this.q("[data-film]");
+    const o = { h: 420 };
+    const draw = () => path.setAttribute("d", `M0 0H100V100H0Z M-100 50Q50 ${50 - o.h} 200 50Q50 ${50 + o.h} -100 50Z`);
+    draw();
+    const tl = gsap.timeline({ onComplete: () => void gsap.set(svg, { autoAlpha: 0 }) });
+    tl.set(svg, { autoAlpha: 1 }, 0);
+    tl.to(o, { h: 0.6, duration: lead, ease: "power3.in", onUpdate: draw }, 0);
+    tl.fromTo(line, { scaleX: 0, opacity: 1 }, { scaleX: 1, duration: 0.18, ease: "power2.out" }, lead - 0.06);
+    tl.fromTo(flash, { opacity: 0 }, { opacity: 1, duration: 0.05 }, lead);
+    tl.to(flash, { opacity: 0, duration: 0.35, ease: "power2.out" }, lead + 0.07);
+    tl.fromTo(film, { scale: 1.18, filter: "contrast(1.4) brightness(1.6)" }, { scale: 1, filter: "contrast(1) brightness(1)", duration: 1.4, ease: "power3.out", clearProps: "scale,filter" }, lead + 0.05);
+    tl.to(o, { h: 420, duration: 1.0, ease: "power3.out", onUpdate: draw }, lead + 0.1);
+    tl.to(line, { opacity: 0, scaleY: 6, duration: 0.5, ease: "power2.out" }, lead + 0.1);
+    tl.set(line, { scaleY: 1 });
+  }
+
   /** Lights the current scene in the header menu (01 belongs to the logotype, 00 to "Intro"). */
   private setNav(i: number) {
     this.qa("[data-nav-goto]").forEach((b) => {
@@ -1584,6 +1722,13 @@ export class Director {
 
     this.listen(w, "keydown", (e: KeyboardEvent) => this.onKey(e));
 
+    // Exhibition: any input keeps the visit alive; after a quiet spell the site returns to the film.
+    const alive = () => this.armIdle();
+    (["pointermove", "pointerdown", "wheel", "keydown", "touchstart"] as const).forEach((e) => this.listen(w, e, alive, { passive: true, capture: true }));
+    this.armIdle();
+    // Over the film, a moving pointer brings up the header for a moment.
+    this.listen(w, "pointermove", () => this.peekHeader());
+
     this.qa("[data-restart]").forEach((b) => this.listen(b, "click", () => this.goTo(0)));
     this.on("[data-home]", () => this.goTo(2));
     this.qa("[data-goto-scene]").forEach((b) => this.listen(b, "click", () => this.goTo(Number(b.dataset.gotoScene))));
@@ -1592,9 +1737,19 @@ export class Director {
     this.qa("[data-world]").forEach((b) => this.listen(b, "click", () => this.setWorld(b.dataset.world as WorldFilter)));
     this.qa("[data-mode]").forEach((b) => this.listen(b, "click", () => this.setMode(b.dataset.mode as Mode)));
     this.qa("[data-tile]").forEach((b) => this.listen(b, "click", () => !this.drag.moved && this.openFocus(b.dataset.tile!)));
+    // About's keyframes double as a timeline: a click jumps the film to that frame.
+    this.qa("[data-about-tile]").forEach((b) =>
+      this.listen(b, "click", () => {
+        const v = this.q<HTMLVideoElement>("[data-about-video]");
+        if (!v?.duration) return;
+        const n = this.qa("[data-about-tile]").length / 3;
+        v.currentTime = ((Number(b.dataset.aboutTile) + 0.02) / n) * v.duration;
+        void v.play().catch(() => {});
+      }),
+    );
     this.bindCanvas();
     this.on("[data-focus-close]", () => this.closeFocus());
-    [S_POST, S_CYBER].forEach((i) =>
+    [S_POST, S_CYBER, S_C3].forEach((i) =>
       this.qa("[data-cframe]", this.sceneEl(i)).forEach((f) => this.listen(f, "click", () => this.openLightbox(i, f))),
     );
     this.on("[data-lb-close]", () => this.closeLightbox());
@@ -1692,7 +1847,7 @@ export class Director {
       this.prev();
     } else if (k === "Home") this.goTo(0);
     else if (k === "End") this.goTo(LAST);
-    else if (/^[0-8]$/.test(k)) this.goTo(Number(k));
+    else if (/^[0-9]$/.test(k)) this.goTo(Number(k));
     else if (k === "Enter" && this.scene === 0 && !onButton) this.goTo(2);
   }
 
@@ -1705,6 +1860,7 @@ export class Director {
     this.applyRest(this.scene);
     this.setTrack(S_POST, this.hx[S_POST]);
     this.setTrack(S_CYBER, this.hx[S_CYBER]);
+    this.setTrack(S_C3, this.hx[S_C3]);
     this.layoutLine();
     this.setTrack(S_PROCESS, this.hx[S_PROCESS]);
     if (this.scene === S_ARCHIVE && W !== this.m.W) this.q("[data-archive-scroll]").scrollTop = 0;
@@ -2007,6 +2163,8 @@ class Film {
     this.onEnded = onEnded;
     this.video = el.querySelector("[data-film-video]");
     if (this.video) {
+      // On show at the exhibition: the film loops until a visitor moves on.
+      this.video.loop = true;
       this.video.addEventListener("ended", this.endedHandler);
       return;
     }
