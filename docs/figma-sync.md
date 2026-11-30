@@ -11,8 +11,9 @@ there and applied back to the code.
 | 02 About | `2796:810` | 1440 × 900 (film frame at 0:09 behind a 60% veil) | `Experience.tsx` scene 2, `director.ts` case 0 |
 | 03 Post-Apocalypse | `2790:810` | 1440 × 4952 (free canvas) | scene 3, `POST_CANVAS` |
 | 04 Cyberpunk | `2790:831` | 1440 × 3834 (composition + vertical reel) | scene 4, `CYBER_REEL` |
-| 05 Archive | `2791:810` | 1440 × 4449 (grid mode) | scene 5, `masonry()` |
-| 06 Outro | `2790:852` | 1440 × 900 | scene 6 |
+| Chapter 03 (Frame 6) | `2803:1051` | 1440 × 2402 (free canvas) | scene 5, `C3_CANVAS` (v47, v48) |
+| 05 Archive | `2791:810` | 1440 × 4449 (grid mode) | scene 6, `scatter()` / `sheet()` |
+| 06 Outro | `2790:852` | 1440 × 900 | scene 7 |
 
 How the frames were made: the running site was measured at 1440 × 900 (every
 text box, image, rule and the logotype), and each frame was rebuilt from those
