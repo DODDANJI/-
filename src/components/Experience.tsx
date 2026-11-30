@@ -253,12 +253,15 @@ function Canvas({ spec, children }: { spec: { h: number; images: Placed[] }; chi
     </div>
   );
 }
-/** Chapter 03 after the Figma frame (1440 × 2402): two studio stills and a vertical title. */
+/** Chapter 03: the frame itself, five product views, after the Figma frame's vertical-title layout. */
 const C3_CANVAS: { h: number; images: Placed[] } = {
-  h: 2402,
+  h: 3160,
   images: [
-    { k: "r0", id: "v47", x: 323, y: 125, w: 794, h: 1059, mw: 84 },
-    { k: "last", id: "v48", x: 406, y: 1332, w: 628, h: 784, mw: 70 },
+    { k: "r0", id: "v47", x: 300, y: 110, w: 840, h: 1050, mw: 92 },
+    { k: "r1", id: "v48", x: 900, y: 1290, w: 460, h: 575, mw: 70, ma: "flex-end" },
+    { k: "r2", id: "v49", x: 180, y: 1400, w: 520, h: 693, mw: 76 },
+    { k: "r3", id: "v50", x: 760, y: 2020, w: 560, h: 700, mw: 80, ma: "flex-end" },
+    { k: "last", id: "v51", x: 160, y: 2250, w: 480, h: 600, mw: 72 },
   ],
 };
 const pos = (x: number, y: number) => ({ "--x": x, "--y": y }) as React.CSSProperties;
@@ -474,18 +477,19 @@ export default function Experience() {
         <div className="absolute inset-0 overflow-hidden [clip-path:inset(var(--hh)_0_0_0)]">
         <div data-track className="absolute left-0 top-0 w-full flex flex-col will-change-transform">
         <Canvas spec={C3_CANVAS}>
-          <h2 className="place t-campaign c3-title" style={pos(87, 550)}>
+          <h2 className="place t-campaign c3-title" style={pos(87, 600)}>
             <L>Chapter 03</L>
           </h2>
           <div className="place flex flex-col items-start gap-1 t-idx" style={pos(1160, 125)}>
             <L>N°003 / Campaign</L>
+            <L className="text-mute">The frame. Five views.</L>
             <button data-goto-scene="4" className="u-link">
               <L i>← 02 / Cyberpunk</L>
             </button>
             <L className="text-mute">Scroll ↓</L>
           </div>
-          <div className="place flex flex-col items-start gap-3 t-idx" style={pos(1080, 2040)}>
-            <L>03 — End</L>
+          <div className="place flex flex-col items-start gap-3 t-idx" style={pos(760, 2900)}>
+            <L>03 / The Frame — End</L>
             <button data-goto-scene="6" className="u-link self-start">
               <L i>Next — Archive →</L>
             </button>

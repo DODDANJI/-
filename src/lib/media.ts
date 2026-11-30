@@ -86,8 +86,11 @@ export const MEDIA: Media[] = [
   { id: "v44", w: 1202, h: 1600, cat: "campaign", world: "cyber", title: "Mirror Pair", desc: "Two profiles face to face across a line of light." },
   { id: "v45", w: 1179, h: 1572, cat: "mood", world: "cyber", title: "Rain City", desc: "Towers in the rain, seen from a balcony." },
   { id: "v46", w: 1179, h: 1101, cat: "mood", world: "cyber", title: "Neon Corridor", desc: "Pink and blue lines running into fog." },
-  { id: "v47", w: 794, h: 1059, cat: "product", world: "shared", title: "Tortoise Stack", desc: "Shields in tortoise, smoke and amber, piled on white." },
-  { id: "v48", w: 628, h: 784, cat: "product", world: "shared", title: "Amber Hold", desc: "A gloved hand lifts a translucent amber frame to the light." },
+  { id: "v47", w: 1122, h: 1402, cat: "product", world: "shared", title: "Front", desc: "Brushed silver brow, half-rim gradient lens, clear pads." },
+  { id: "v48", w: 1122, h: 1402, cat: "product", world: "shared", title: "Profile", desc: "The infinity hinge in side view: one wire looping into tortoise." },
+  { id: "v49", w: 1086, h: 1448, cat: "product", world: "shared", title: "From Above", desc: "Temples open wide; the lens throws an amber shadow." },
+  { id: "v50", w: 1122, h: 1402, cat: "product", world: "shared", title: "Folded", desc: "Rose-to-amber gradient, temples folded beneath the brow." },
+  { id: "v51", w: 1122, h: 1402, cat: "product", world: "shared", title: "Open, Three-Quarter", desc: "The frame lifted on its temples, hinges catching the light." },
 ];
 
 export const MEDIA_BY_ID: Record<string, Media> = Object.fromEntries(MEDIA.map((m) => [m.id, m]));
@@ -100,7 +103,7 @@ export const ARCHIVE_ORDER = [
   "v25", "v06", "v26", "v13", "v09", "v22", "v02", "v18", "v12", "v31",
   "v11", "v04", "v24", "v07", "v19", "v15", "v01", "v33", "v29", "v10",
   "v21", "v28", "v05", "v17", "v23", "v08", "v14", "v32", "v20", "v16",
-  "v30", "v03", "v27", "v37", "v35", "v42", "v43", "v36", "v40", "v45", "v38", "v39", "v44", "v41", "v46", "v47", "v48",
+  "v30", "v03", "v27", "v37", "v35", "v42", "v43", "v36", "v40", "v45", "v38", "v39", "v44", "v41", "v46", "v47", "v48", "v49", "v50", "v51",
 ];
 
 /** Keyframes of the opening film, one per ~second, in order (public/film/keys). */
@@ -118,7 +121,7 @@ export const CAMPAIGN = {
   // Both chapters are laid out as free canvases (POST_CANVAS / CYBER_CANVAS in Experience.tsx, from Figma).
   post: { product: "v28" },
   cyber: { last: "v46" },
-  c3: { last: "v48" },
+  c3: { last: "v51" },
 } as const;
 
 /** The last Cyberpunk frame flies into its tile in the archive. */
@@ -130,7 +133,7 @@ export const SCENES = [
   { name: "About", note: "Eyewear as a sculptural statement", preview: "v06" },
   { name: "Chapter 1", note: "01 / Post-Apocalypse", preview: "v22" },
   { name: "Chapter 2", note: "02 / Cyberpunk", preview: "v26" },
-  { name: "Chapter 3", note: "03 / Studio", preview: "v47" },
+  { name: "Chapter 3", note: "03 / The Frame", preview: "v47" },
   { name: "Archive", note: "Form, detail and visual identity", preview: "v07" },
   { name: "Outro", note: "Beyond the way we see", preview: "v28" },
   { name: "Process", note: "From prompt to page", preview: "v07" },
