@@ -175,6 +175,8 @@ button {
   position: fixed;
   inset: 0;
   overflow: hidden;
+  /* The page colour lives here too, so the cursor's difference blend has something to invert. */
+  background: var(--color-canvas);
   touch-action: none;
 }
 
@@ -516,30 +518,41 @@ button {
   height: 0;
   pointer-events: none;
   opacity: 0;
+  mix-blend-mode: difference;
   transition: opacity 0.3s ease;
 }
-/* The lens as glass: no outline, an inner shadow at its rim and a soft outer glow. */
-.cursor-lens {
+.cursor-dot,
+.cursor-ring {
   position: absolute;
   left: 0;
   top: 0;
-  width: 38px;
-  height: 19px;
-  transform: translate(-50%, -50%);
-  fill: rgba(255, 255, 255, 0.28);
-  stroke: none;
-  overflow: visible;
-  filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 10px rgba(0, 0, 0, 0.28));
+  border-radius: 999px;
+  will-change: transform;
+}
+/* The dot sits on the pointer. */
+.cursor-dot {
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  background: #fff;
+  transition: scale 0.3s var(--ease), opacity 0.2s ease;
+}
+/* The ring trails it, one hairline thick. */
+.cursor-ring {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  translate: -50% -50%;
   transition:
     width 0.45s var(--ease),
     height 0.45s var(--ease),
-    fill 0.3s ease;
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    scale 0.25s var(--ease);
 }
 .cursor-label {
-  position: absolute;
-  left: 0;
-  top: 0;
-  transform: translate(-50%, -50%);
   font-family: var(--font-mono);
   font-size: 10px;
   letter-spacing: 0.12em;
@@ -549,31 +562,41 @@ button {
   opacity: 0;
   transition: opacity 0.25s ease;
 }
-.cursor.is-view .cursor-lens {
-  width: 104px;
+/* Over buttons and links the ring opens a little and the dot goes. */
+.cursor.is-link .cursor-ring {
+  width: 52px;
   height: 52px;
-  fill: rgba(17, 17, 17, 0.82);
+}
+.cursor.is-link .cursor-dot {
+  scale: 0;
+}
+/* Over images: a solid disc that reads "View" (no blending, so the photo stays true). */
+.cursor.is-view {
+  mix-blend-mode: normal;
+}
+.cursor.is-view .cursor-ring {
+  width: 88px;
+  height: 88px;
+  background: rgba(17, 17, 17, 0.86);
+  border-color: transparent;
+}
+.cursor.is-view .cursor-dot {
+  opacity: 0;
 }
 .cursor.is-view .cursor-label {
   opacity: 1;
 }
-/* Over the film: a white lens with dark type, readable on any frame. */
-.cursor.is-view.is-wide .cursor-lens {
+/* Over the film: a white pill with dark type, readable on any frame. */
+.cursor.is-view.is-wide .cursor-ring {
   width: 236px;
-  height: 66px;
-  fill: rgba(255, 255, 255, 0.9);
+  height: 52px;
+  background: rgba(255, 255, 255, 0.92);
 }
 .cursor.is-wide .cursor-label {
   color: #000;
 }
-.cursor.is-link .cursor-lens {
-  width: 12px;
-  height: 6px;
-  fill: #fff;
-}
-.cursor.is-down .cursor-lens {
-  width: 26px;
-  height: 13px;
+.cursor.is-down .cursor-ring {
+  scale: 0.82;
 }
 html.has-cursor,
 html.has-cursor * {

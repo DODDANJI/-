@@ -994,25 +994,12 @@ export default function Experience() {
       {/* Veil for jumps across several scenes. */}
       <div data-jump className="absolute inset-0 z-[85] pointer-events-none invisible" aria-hidden="true" />
 
-      {/* Cursor: a lens that opens up over images (fine pointers only). */}
+      {/* Cursor: a dot with a thin ring that trails it; the ring opens over images (fine pointers only). */}
       <div data-cursor className="cursor" aria-hidden="true">
-        <svg viewBox="0 0 40 20" preserveAspectRatio="none" className="cursor-lens">
-          <defs>
-            {/* Glass: a dark inner shadow along the rim. */}
-            <filter id="cursor-inner" x="-20%" y="-40%" width="140%" height="180%">
-              <feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="blur" />
-              <feComposite in="SourceAlpha" in2="blur" operator="arithmetic" k2="1" k3="-1" result="rim" />
-              <feFlood floodColor="#000" floodOpacity="0.55" />
-              <feComposite in2="rim" operator="in" result="shade" />
-              <feMerge>
-                <feMergeNode in="SourceGraphic" />
-                <feMergeNode in="shade" />
-              </feMerge>
-            </filter>
-          </defs>
-          <path d="M1 10Q20 -1.5 39 10Q20 21.5 1 10Z" filter="url(#cursor-inner)" />
-        </svg>
-        <span className="cursor-label">View</span>
+        <span className="cursor-ring">
+          <span className="cursor-label">View</span>
+        </span>
+        <span className="cursor-dot" />
       </div>
 
       {/* ============================================================ */}

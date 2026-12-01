@@ -1443,7 +1443,7 @@ export class Director {
   /* Cursor                                                            */
   /* ---------------------------------------------------------------- */
 
-  /** Back to the plain lens (e.g. when a detail view opens under a still pointer). */
+  /** Back to the plain dot and ring (e.g. when a detail view opens under a still pointer). */
   private resetCursor() {
     const c = this.q("[data-cursor]");
     if (!c) return;
@@ -1456,12 +1456,19 @@ export class Director {
     const c = this.q("[data-cursor]");
     if (!c) return;
     document.documentElement.classList.add("has-cursor");
-    const toX = gsap.quickTo(c, "x", { duration: 0.35, ease: "power3.out" });
-    const toY = gsap.quickTo(c, "y", { duration: 0.35, ease: "power3.out" });
+    // The dot is on the pointer; the ring follows a beat behind.
+    const dot = c.querySelector(".cursor-dot");
+    const ring = c.querySelector(".cursor-ring");
+    const dX = gsap.quickTo(dot, "x", { duration: 0.06, ease: "none" });
+    const dY = gsap.quickTo(dot, "y", { duration: 0.06, ease: "none" });
+    const rX = gsap.quickTo(ring, "x", { duration: 0.45, ease: "power3.out" });
+    const rY = gsap.quickTo(ring, "y", { duration: 0.45, ease: "power3.out" });
     const w = window;
     this.listen(w, "pointermove", (e: PointerEvent) => {
-      toX(e.clientX);
-      toY(e.clientY);
+      dX(e.clientX);
+      dY(e.clientY);
+      rX(e.clientX);
+      rY(e.clientY);
       gsap.killTweensOf(c, "opacity");
       gsap.set(c, { opacity: 1 });
       const t = e.target as Element | null;
