@@ -1030,15 +1030,16 @@ export class Director {
       // Depth: each image drifts inside its frame as it travels through the viewport.
       const p = (r.top + r.height / 2 - H / 2) / H;
       (f.querySelector("[data-cimg]") as HTMLElement).style.translate = `0 ${(-p * 5).toFixed(2)}%`;
-      if (!("pending" in f.dataset) || this.busy || r.top > H * 0.9 || r.bottom < H * 0.1) continue;
+      if (!("pending" in f.dataset) || this.busy || r.top > H * 0.97 || r.bottom < H * 0.03) continue;
       delete f.dataset.pending;
       const img = f.querySelector("[data-cimg]") as HTMLElement;
       const tl = gsap.timeline({ onComplete: () => void gsap.set([img, f.querySelector("[data-cframe-inner]")], { clearProps: "clipPath,filter,backgroundColor" }) });
-      tl.to(img, { clipPath: "ellipse(70% 3% at 50% 50%)", duration: 0.5, ease: "power3.out" }, 0);
-      tl.to(img, { clipPath: "ellipse(80% 80% at 50% 50%)", duration: 1.1, ease: EASE }, 0.38);
-      tl.to(img, { filter: "blur(0px)", duration: 1.3, ease: "power2.out" }, 0.25);
-      tl.to(img, { scale: 1, duration: 1.7, ease: EASE }, 0);
-      tl.fromTo(f, { "--sheen": "-60%" }, { "--sheen": "160%", duration: 1.5, ease: "power2.inOut" }, 0.55);
+      // Quick: the whole lens opens in about 0.7 s.
+      tl.to(img, { clipPath: "ellipse(70% 3% at 50% 50%)", duration: 0.18, ease: "power3.out" }, 0);
+      tl.to(img, { clipPath: "ellipse(80% 80% at 50% 50%)", duration: 0.45, ease: EASE }, 0.12);
+      tl.to(img, { filter: "blur(0px)", duration: 0.5, ease: "power2.out" }, 0.05);
+      tl.to(img, { scale: 1, duration: 0.7, ease: EASE }, 0);
+      tl.fromTo(f, { "--sheen": "-60%" }, { "--sheen": "160%", duration: 0.6, ease: "power2.inOut" }, 0.2);
     }
   };
 
@@ -1776,23 +1777,14 @@ export class Director {
       const kind = el.dataset.anim;
       if (kind === "spread") {
         // Colour opens from the centre of the diagram outwards.
-        tl.fromTo(el, { clipPath: "circle(0px at 720px 312px)" }, { clipPath: "circle(760px at 720px 312px)", duration: 2.0, ease: "power2.inOut" }, at);
+        tl.fromTo(el, { clipPath: "circle(0px at 50% 312px)" }, { clipPath: "circle(900px at 50% 312px)", duration: 2.0, ease: "power2.inOut" }, at);
       } else if (kind === "draw") {
         // The sight lines run out from the observer to the worlds.
         tl.fromTo(el, { clipPath: "inset(0% 100% 0% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.6, ease: "power2.inOut" }, at);
       } else if (kind === "wander") {
-        // VESPER drifts across the map, hesitating, and settles in its corner.
-        const path = [
-          { x: -470, y: 330 },
-          { x: -560, y: 80 },
-          { x: -170, y: 380 },
-          { x: -300, y: 150 },
-          { x: 40, y: 60 },
-          { x: 0, y: 0 },
-        ];
-        tl.set(el, { x: -470, y: 330, opacity: 0 }, at);
-        tl.to(el, { opacity: 1, duration: 0.4 }, at);
-        path.slice(1).forEach((p, k) => tl.to(el, { ...p, duration: k === path.length - 2 ? 0.9 : 0.55, ease: k === path.length - 2 ? "power3.out" : "sine.inOut" }, at + 0.2 + k * 0.55));
+        // VESPER stays in its place and blinks, like the evening star coming out.
+        tl.set(el, { x: 0, y: 0, opacity: 0 }, at);
+        [1, 0.15, 1, 0.25, 1].forEach((o, k) => tl.to(el, { opacity: o, duration: k === 4 ? 0.5 : 0.22, ease: "sine.inOut" }, at + 0.15 + k * 0.26));
       }
     }
   }

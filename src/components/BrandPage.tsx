@@ -5,7 +5,7 @@
  * pictogram opens the rest. The director scales each frame to the screen and plays the
  * page's own motion (data-anim) as it arrives:
  *   spread — colour spreads from the centre of the diagram outwards (page 3)
- *   wander — the VESPER marker drifts across the map before it settles (page 5)
+ *   wander — the VESPER marker blinks in its place on the map (page 5)
  *   draw   — the sight lines draw out from the observer to the worlds (page 6)
  * Pages 7–9 (data-bmorph) share one layout, so only their images and words change.
  */
@@ -123,15 +123,34 @@ function BetweenWorlds() {
             <img alt="" className="block max-w-none size-full" src={A("p3-e8.svg")} />
           </div>
         </div>
-        <p className={`${v} left-[calc(50%-17.2px)] top-[calc(20%+124.89px)]`}>VESPER</p>
-        {[98.95, 124.58, 150.21].map((t) => (
-          <p key={t} className={`${v} left-[calc(50%-118.49px)]`} style={{ top: `calc(20% + ${t}px)` }}>
-            VESPER
+        {/* where the two worlds overlap, their colours mix into the brand's dusk brown */}
+        <svg className="absolute -translate-x-1/2 left-1/2 top-[172px] w-[400px] h-[280px] overflow-visible" viewBox="-200 -140 400 280" aria-hidden="true">
+          <defs>
+            <clipPath id="bw-left">
+              <circle cx="-79.5" cy="0" r="124" />
+            </clipPath>
+            <radialGradient id="bw-mix" cx="0" cy="0" r="125" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stopColor="#7d665b" />
+              <stop offset="0.6" stopColor="#9c8273" />
+              <stop offset="1" stopColor="#b8a093" />
+            </radialGradient>
+            <filter id="bw-soft" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="4" />
+            </filter>
+          </defs>
+          <g clipPath="url(#bw-left)">
+            <circle cx="80.5" cy="0" r="124" fill="url(#bw-mix)" filter="url(#bw-soft)" />
+          </g>
+        </svg>
+        <p className={`${v} -translate-x-1/2 left-1/2 text-white top-[calc(20%+124.89px)]`}>VESPER</p>
+        {(["Reality", "Present", "Nature"] as const).map((w, k) => (
+          <p key={w} className={`${v} -translate-x-1/2 left-[calc(50%-112px)] text-center`} style={{ top: `calc(20% + ${[98.95, 124.58, 150.21][k]}px)` }}>
+            {w}
           </p>
         ))}
-        {[98.95, 124.58, 150.21].map((t) => (
-          <p key={`r${t}`} className={`${v} left-[calc(50%+79.83px)]`} style={{ top: `calc(20% + ${t}px)` }}>
-            VESPER
+        {(["Unreality", "Future", "Artificiality"] as const).map((w, k) => (
+          <p key={w} className={`${v} -translate-x-1/2 left-[calc(50%+114px)] text-center`} style={{ top: `calc(20% + ${[98.95, 124.58, 150.21][k]}px)` }}>
+            {w}
           </p>
         ))}
       </div>
@@ -225,7 +244,7 @@ function Positioning() {
         <p className={`${ko} left-[261.66px] top-[180.35px]`}>럭셔리 패션</p>
         <p className={`${lab} text-[#8e8e8e] left-[364.98px] top-[575.24px]`}>Universal - Functional</p>
         <p className={`${lab} text-[#8e8e8e] left-[364.98px] top-[0.13px]`}>Experimental - Sculptural</p>
-        {/* VESPER drifts across the map, then settles where it belongs */}
+        {/* VESPER blinks in its place on the map, like the evening star coming out */}
         <div data-anim="wander" className="absolute inset-0">
           <div className="absolute left-[701.32px] size-[72.319px] top-[70.15px]">
             <div className="absolute inset-[-19.84%]">
