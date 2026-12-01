@@ -30,11 +30,11 @@ const PROCESS = [
     word: "BRIEF",
     prompt: "brief.md\n› one silver frame / two worlds\n› desert at dusk — city at night\n› AGORA 2026, VESPER",
     stage: "Concept",
-    koText: "하나의 실버 프레임, 두 개의 세계. 브리프는 그 경계를 정한다. 황혼의 사막과 한밤의 도시.",
+    koText: "하나의 실버 프레임, 두 개의 세계. 브리프와 무드보드로 사막과 네온 도시의 방향을 정한다.",
     ko: "기획",
     tools: ["Brief", "Moodboard"],
     imgs: [src("v13", "md"), src("v26", "md")],
-    text: "One silver frame, two worlds. The brief draws the boundary: a desert at dusk, a city at night.",
+    text: "One silver frame, two worlds. A brief and a moodboard set the desert and the neon city.",
     out: "Brief",
   },
   {
@@ -42,11 +42,11 @@ const PROCESS = [
     word: "PROMPT",
     prompt: "prompt ›\nfuturistic eyewear, one polished silver wire, infinity hinge, amber-to-clear gradient lens, model in desert wind, golden hour, editorial, 85mm --ar 4:5 --style raw",
     stage: "Image",
-    koText: "아직 존재하지 않는 세계에 프레임을 놓는다. 렌더와 인물 컷을 다듬어, 어느 세계에서도 조형이 흐트러지지 않게 한다.",
+    koText: "제품 렌더와 모델 컷을 생성하고 다듬어, 두 세계 어디에서도 프레임의 형태가 흐트러지지 않게 한다.",
     ko: "이미지",
     tools: ["ChatGPT Image", "Krea"],
     imgs: [src("v07", "md"), src("v18", "md")],
-    text: "The frame is set in worlds that do not yet exist, refined until its form holds in both.",
+    text: "Product renders and model portraits are generated and refined so the frame stays true in both worlds.",
     out: "Stills",
   },
   {
@@ -54,11 +54,11 @@ const PROCESS = [
     word: "MOTION",
     prompt: "seedance › image to video\n› 12 s · 24 fps · slow push-in\n› hair in the wind, a flare crosses the lens\n› then the city: neon, rain, a turn of the head",
     stage: "Film",
-    koText: "멈춰 있던 장면이 움직이기 시작한다. 오프닝 필름과 트레일러는 빛과 시간이 렌즈 위를 지나가게 한다.",
+    koText: "스틸 이미지에 움직임을 더해 오프닝 필름과 사이버펑크 트레일러를 만든다.",
     ko: "영상",
     tools: ["Seedance"],
     imgs: [FILM_KEYS[5], FILM_KEYS[18]],
-    text: "Stillness turns to motion. In the opening film and the trailer, light and time pass across the lens.",
+    text: "Stills are set in motion: the opening film and the Cyberpunk trailer.",
     out: "Films",
   },
   {
@@ -66,11 +66,11 @@ const PROCESS = [
     word: "LAYOUT",
     prompt: "figma › frames 02 – 07\n› 1440 × 900 · grid 12 · margin 40\n› Inter / IBM Plex Mono\n› VSP/26 — every scene as a frame",
     stage: "Design",
-    koText: "로고타입과 타이포그래피, 레이아웃을 하나의 언어로 묶고, 모든 장면을 하나의 프레임으로 구성한다.",
+    koText: "로고타입과 타이포그래피, 레이아웃, 그리고 모든 장면을 프레임으로 구성한다.",
     ko: "디자인",
     tools: ["Figma"],
     imgs: ["/process/design.jpg"],
-    text: "Logotype, type and layout become one language; every scene is set as a frame.",
+    text: "Logotype, type, layouts and every scene are composed as frames.",
     out: "Frames",
   },
   {
@@ -78,11 +78,11 @@ const PROCESS = [
     word: "CODE",
     prompt: "claude ›\nmake the archive an endless canvas, no overlaps;\nthe grid scrolls with an end;\nopen each lens as it scrolls in.",
     stage: "Web",
-    koText: "세계는 걸어 들어갈 수 있는 공간이 된다. Claude와 함께 장면과 전환, 끝없는 아카이브를 구현하고 다시 피그마로 되돌린다.",
+    koText: "Claude와 함께 장면과 전환, 아카이브 캔버스를 갖춘 인터랙티브 사이트로 구현하고, 다시 피그마에 동기화한다.",
     ko: "웹",
     tools: ["Claude Code", "Next.js", "GSAP"],
     imgs: ["/process/web.jpg"],
-    text: "The worlds become a place to walk through: scenes, transitions and an endless archive, built with Claude and returned to Figma.",
+    text: "The site is built with Claude — scenes, transitions, the archive canvas — and synced back to Figma.",
     out: "",
   },
 ];
@@ -697,9 +697,9 @@ export default function Experience() {
                 </h2>
               </div>
               <p className="col-span-12 md:col-start-9 md:col-span-4 t-body text-mute md:mt-12">
-                <L>Every form begins as a sentence. Five stages carry VESPER from a brief to a living site, with AI beside the hand at each one.</L>
+                <L>How VESPER is made: five stages, from a brief to a working site, with AI at every step.</L>
                 <L className="process-ko mt-3">
-                  <span lang="ko">모든 형태는 하나의 문장에서 시작된다. VESPER는 다섯 단계를 거쳐 브리프에서 살아 움직이는 사이트에 이르고, 모든 단계에서 AI는 손과 함께 움직인다.</span>
+                  <span lang="ko">VESPER가 만들어지는 과정이다. 브리프에서 실제로 작동하는 사이트까지 다섯 단계로 이루어지며, 모든 단계에 AI가 함께한다.</span>
                 </L>
               </p>
             </div>
