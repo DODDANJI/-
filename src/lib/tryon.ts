@@ -1,8 +1,11 @@
 /**
- * Photobooth: the visitor's webcam, mirrored, with the VESPER frame placed on the face.
- * Face landmarks come from MediaPipe's FaceLandmarker, run locally in the browser
- * (model and wasm are served from /tryon/). Nothing leaves the page: a capture is drawn
- * into a framed print on a canvas and offered as a download.
+ * Photobooth: the visitor's webcam, mirrored, with the VESPER frame worn on the face.
+ * Face landmarks and head pose come from MediaPipe's FaceLandmarker, run locally in the
+ * browser (model and wasm are served from /tryon/). The frame is the 3D model
+ * (glasses.glb, from the Tripo scan, reduced to ~90k triangles): it follows the head's
+ * position, size, tilt and turn, and an invisible head behind it hides the far temple.
+ * If WebGL or the model is unavailable, the flat cut-out (glasses.png) is used instead.
+ * Nothing leaves the page: a capture is drawn into a framed print on a canvas.
  */
 import { LOGO_PATHS, LOGO_VIEWBOX } from "./logo";
 
@@ -13,11 +16,96 @@ const LENS_L = 0.262;
 const LENS_R = 0.738;
 const LENS_Y = 0.47;
 
-type Pose = { x: number; y: number; w: number; a: number };
+/* The 3D model (metres): lens centres 65.6 mm apart, origin on the front plane at lens height. */
+const LENS_GAP_M = 0.0656;
+const LENS_MID_Y = -0.0037;
+
+type Pose = { x: number; y: number; w: number; a: number; m?: number[] };
 type Landmarker = {
-  detectForVideo(v: HTMLVideoElement, t: number): { faceLandmarks: { x: number; y: number; z: number }[][] };
+  detectForVideo(
+    v: HTMLVideoElement,
+    t: number,
+  ): { faceLandmarks: { x: number; y: number; z: number }[][]; facialTransformationMatrixes?: { data: number[] }[] };
   close(): void;
 };
+type Three = typeof import("three");
+type Layer = {
+  T: Three;
+  renderer: import("three").WebGLRenderer;
+  scene: import("three").Scene;
+  camera: import("three").OrthographicCamera;
+  rig: import("three").Group;
+};
+
+let layerP: Promise<Layer | null> | null = null;
+/** The WebGL layer with the frame loaded, or null when it cannot be had. */
+function loadLayer(): Promise<Layer | null> {
+  layerP ??= (async () => {
+    try {
+      const T = await import("three");
+      const { GLTFLoader } = await import("three/examples/jsm/loaders/GLTFLoader.js");
+      const { MeshoptDecoder } = await import("three/examples/jsm/libs/meshopt_decoder.module.js");
+      const { RoomEnvironment } = await import("three/examples/jsm/environments/RoomEnvironment.js");
+      const renderer = new T.WebGLRenderer({ alpha: true, antialias: true, preserveDrawingBuffer: true });
+      renderer.setClearColor(0x000000, 0);
+      renderer.outputColorSpace = T.SRGBColorSpace;
+      renderer.toneMapping = T.ACESFilmicToneMapping;
+      const scene = new T.Scene();
+      const pm = new T.PMREMGenerator(renderer);
+      scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+      const key = new T.DirectionalLight(0xfff4e8, 2.2);
+      key.position.set(0.4, 1, 1);
+      const rim = new T.DirectionalLight(0xdfd6ed, 1.2);
+      rim.position.set(-1, 0.3, -0.5);
+      scene.add(key, rim, new T.AmbientLight(0xffffff, 0.25));
+      const camera = new T.OrthographicCamera(0, 1, 0, -1, -10000, 10000);
+      const loader = new GLTFLoader();
+      loader.setMeshoptDecoder(MeshoptDecoder);
+      const gltf = await loader.loadAsync(`${BASE}glasses.glb`);
+      const model = gltf.scene;
+      model.traverse((o) => {
+        const mesh = o as import("three").Mesh;
+        if (!mesh.isMesh) return;
+        const name = (mesh.name || mesh.parent?.name || "").toLowerCase();
+        if (name.includes("lens")) {
+          // Amber at the top, clearing towards the bottom: the gradient lens.
+          const g = mesh.geometry;
+          const pos = g.getAttribute("position");
+          const col = new Float32Array(pos.count * 4);
+          for (let i = 0; i < pos.count; i++) {
+            const t = Math.min(1, Math.max(0, (pos.getY(i) + 0.023) / 0.039)); // 0 bottom … 1 top
+            col.set([0.83, 0.55 + 0.25 * (1 - t), 0.38 + 0.4 * (1 - t), 0.18 + 0.45 * t], i * 4);
+          }
+          g.setAttribute("color", new T.BufferAttribute(col, 4));
+          mesh.material = new T.MeshPhysicalMaterial({ vertexColors: true, transparent: true, roughness: 0.05, metalness: 0, clearcoat: 1, depthWrite: false, side: T.DoubleSide });
+          mesh.renderOrder = 2;
+        } else if (name.includes("pad")) {
+          mesh.material = new T.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.45, roughness: 0.3, depthWrite: false });
+          mesh.renderOrder = 2;
+        } else {
+          // Champagne silver, as in the product photographs.
+          mesh.material = new T.MeshPhysicalMaterial({ color: 0xead8c4, metalness: 1, roughness: 0.16, envMapIntensity: 1.7, clearcoat: 0.6, clearcoatRoughness: 0.1 });
+          mesh.renderOrder = 1;
+        }
+      });
+      // The frame sits about 15 mm in front of the eyes and the pupils ride a little above the
+      // lens centres, as glasses sit on the nose; the rig turns about the eyes.
+      model.position.set(0, -LENS_MID_Y - 0.005, 0.015);
+      // An unseen head behind the frame: it writes depth only, so the far temple hides behind it.
+      const head = new T.Mesh(new T.SphereGeometry(1, 32, 24), new T.MeshBasicMaterial({ colorWrite: false }));
+      head.scale.set(0.071, 0.115, 0.085);
+      head.position.set(0, -0.02, -0.1);
+      head.renderOrder = 0;
+      const rig = new T.Group();
+      rig.add(head, model);
+      scene.add(rig);
+      return { T, renderer, scene, camera, rig };
+    } catch {
+      return null;
+    }
+  })();
+  return layerP;
+}
 
 let landmarkerP: Promise<Landmarker> | null = null;
 function loadLandmarker(): Promise<Landmarker> {
@@ -29,6 +117,7 @@ function loadLandmarker(): Promise<Landmarker> {
         baseOptions: { modelAssetPath: `${BASE}face_landmarker.task`, delegate },
         runningMode: "VIDEO",
         numFaces: 1,
+        outputFacialTransformationMatrixes: true,
       });
     return (await make("GPU").catch(() => make("CPU"))) as unknown as Landmarker;
   })();
@@ -47,6 +136,7 @@ export class Booth {
   private pose: Pose | null = null;
   private lost = 0;
   private on = false;
+  private layer: Layer | null = null;
   state: BoothState = "idle";
 
   constructor(
@@ -69,10 +159,12 @@ export class Booth {
     this.on = true;
     this.set("starting");
     try {
-      const [stream, lm] = await Promise.all([
+      const [stream, lm, layer] = await Promise.all([
         navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1280 }, height: { ideal: 960 }, facingMode: "user" }, audio: false }),
         loadLandmarker(),
+        loadLayer(),
       ]);
+      this.layer = layer;
       if (!this.on) {
         stream.getTracks().forEach((t) => t.stop());
         return;
@@ -83,6 +175,14 @@ export class Booth {
       await this.video.play();
       this.canvas.width = this.video.videoWidth || 1280;
       this.canvas.height = this.video.videoHeight || 960;
+      if (this.layer) {
+        const { renderer, camera } = this.layer;
+        renderer.setPixelRatio(1);
+        renderer.setSize(this.canvas.width, this.canvas.height, false);
+        camera.right = this.canvas.width;
+        camera.bottom = -this.canvas.height;
+        camera.updateProjectionMatrix();
+      }
       this.set("noface");
       this.loop();
     } catch {
@@ -107,8 +207,11 @@ export class Booth {
     const v = this.video;
     if (v.readyState < 2 || !this.lm) return;
     let face: { x: number; y: number }[] | undefined;
+    let mat: number[] | undefined;
     try {
-      face = this.lm.detectForVideo(v, performance.now()).faceLandmarks[0];
+      const r = this.lm.detectForVideo(v, performance.now());
+      face = r.faceLandmarks[0];
+      mat = r.facialTransformationMatrixes?.[0]?.data;
     } catch {
       face = undefined;
     }
@@ -126,10 +229,13 @@ export class Booth {
       const e2 = mid(362, 263);
       const [l, r] = e1.x < e2.x ? [e1, e2] : [e2, e1];
       const d = Math.hypot(r.x - l.x, r.y - l.y);
-      const next: Pose = { x: (l.x + r.x) / 2, y: (l.y + r.y) / 2, w: (d / (LENS_R - LENS_L)) * 1.04, a: Math.atan2(r.y - l.y, r.x - l.x) };
+      const next: Pose = { x: (l.x + r.x) / 2, y: (l.y + r.y) / 2, w: (d / (LENS_R - LENS_L)) * 1.04, a: Math.atan2(r.y - l.y, r.x - l.x), m: mat };
       const p = this.pose;
       const k = 0.45; // smoothing: steady without lag
-      this.pose = p ? { x: p.x + (next.x - p.x) * k, y: p.y + (next.y - p.y) * k, w: p.w + (next.w - p.w) * k, a: p.a + (next.a - p.a) * k } : next;
+      const lerpM = (a?: number[], b?: number[]) => (a && b ? a.map((x, i) => x + (b[i] - x) * k) : b);
+      this.pose = p
+        ? { x: p.x + (next.x - p.x) * k, y: p.y + (next.y - p.y) * k, w: p.w + (next.w - p.w) * k, a: p.a + (next.a - p.a) * k, m: lerpM(p.m, next.m) }
+        : next;
       this.lost = 0;
       if (this.state === "noface") this.set("live");
     } else if (++this.lost > 8) {
@@ -147,6 +253,7 @@ export class Booth {
     ctx.drawImage(this.video, 0, 0, W, H);
     ctx.restore();
     const p = this.pose;
+    if (p && this.layer && this.draw3d(ctx, p, W, H)) return;
     const g = this.glasses;
     if (!p || !g.complete || !g.naturalWidth) return;
     const gw = p.w;
@@ -156,6 +263,32 @@ export class Booth {
     ctx.rotate(p.a);
     ctx.drawImage(g, -gw / 2, -gh * LENS_Y, gw, gh);
     ctx.restore();
+  }
+
+  /** The 3D frame on the face, rendered over the mirrored video. False if it could not be drawn. */
+  private draw3d(ctx: CanvasRenderingContext2D, p: Pose, W: number, H: number) {
+    const { T, renderer, scene, camera, rig } = this.layer!;
+    // Size from the eyes (pupil distance ≈ lens-centre distance), place at the eyes' midpoint.
+    const eyeGap = (p.w * (LENS_R - LENS_L)) / 1.04;
+    const s = (eyeGap / LENS_GAP_M) * 1.04;
+    rig.position.set(p.x, -p.y, 0);
+    rig.scale.setScalar(s);
+    if (p.m) {
+      // Head rotation from MediaPipe's pose, mirrored to match the mirrored picture.
+      const m = new T.Matrix4().fromArray(p.m);
+      const q = new T.Quaternion();
+      m.decompose(new T.Vector3(), q, new T.Vector3());
+      rig.quaternion.set(q.x, -q.y, -q.z, q.w);
+    } else {
+      rig.quaternion.setFromAxisAngle(new T.Vector3(0, 0, 1), -p.a);
+    }
+    try {
+      renderer.render(scene, camera);
+      ctx.drawImage(renderer.domElement, 0, 0, W, H);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   /** The current frame as a framed print (data URL), or null when nothing is live. */
