@@ -17,6 +17,8 @@ const plexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: "VESPER — Futuristic Eyewear · AGORA 2026",
   description: "VESPER, a futuristic eyewear project presented at AGORA 2026. A study in form and perception.",
+  // The copy is set in English on purpose: keep browsers from machine-translating it.
+  other: { google: "notranslate" },
 };
 
 export const viewport: Viewport = {
@@ -28,7 +30,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} ${plexMono.variable}`}>
+    <html lang="en" translate="no" className={`notranslate ${inter.variable} ${plexMono.variable}`}>
       <head>
         <link
           rel="stylesheet"
