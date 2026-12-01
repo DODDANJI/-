@@ -1993,3 +1993,45 @@ html.has-cursor * {
   text-shadow: 0 0 40px rgba(0, 0, 0, 0.25);
 }
 .booth-flash { position: absolute; inset: 0; background: #fff; opacity: 0; pointer-events: none; }
+
+/* ------------------------------------------------------------------ */
+/* Text silhouettes                                                    */
+/* Korean breaks between words, never inside one; paragraphs avoid    */
+/* one-word last lines; headings and centred blocks are balanced so    */
+/* every line runs about the same length.                              */
+/* ------------------------------------------------------------------ */
+html {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+p,
+li,
+figcaption {
+  text-wrap: pretty;
+}
+h1,
+h2,
+h3,
+h4,
+.t-display,
+.t-h1,
+.t-h2,
+.t-h3,
+.text-center,
+.text-center p {
+  text-wrap: balance;
+}
+/* Korean reads a touch tighter and with a steady leading. */
+[lang="ko"],
+.t-ko,
+.t-about-ko,
+.process-ko {
+  letter-spacing: -0.02em;
+}
+.t-about-ko {
+  line-height: 1.85;
+}
+.t-about-en {
+  line-height: 1.7;
+  letter-spacing: 0.002em;
+}

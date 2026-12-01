@@ -22,9 +22,9 @@ function Frame({ children, morph = false }: { children: React.ReactNode; morph?:
   );
 }
 
-const MONO = "absolute fb-mono text-[#8b8780] text-[10.5px] leading-[15.8px] tracking-[1.3px] whitespace-nowrap";
+const MONO = "absolute fb-mono text-[#8b8780] text-[10.5px] leading-[15.8px] tracking-[0.12em] whitespace-nowrap";
 const TITLE = "absolute fb-inter text-[#191919] text-[43.2px] leading-[43.2px] tracking-[-1.5px] whitespace-nowrap";
-const SUB = "absolute fb-ko text-[#8b8780] text-[13px] leading-[19.5px] tracking-[-0.1px] whitespace-nowrap";
+const SUB = "absolute fb-ko text-[#8b8780] text-[13px] leading-[19.5px] tracking-[-0.02em] whitespace-nowrap";
 
 /* 01 — Cover */
 function Cover() {
@@ -54,7 +54,7 @@ function EveningStar() {
           <div key={`${x}-${y}`} className="absolute bg-[#d9d9d9]" style={{ left: x, top: y, width: s, height: s }} />
         ))}
         <p className="absolute fb-inter leading-[57.114px] left-[calc(50%-264px)] text-[#191919] text-[69.25px] top-[354px] tracking-[-1.9831px] whitespace-nowrap">The Evening Star</p>
-        <div className="-translate-x-1/2 absolute fb-ko left-[calc(50%+1px)] text-[#4a4744] text-[14.7px] text-center top-[457px] tracking-[-0.1px] w-[756px] leading-[27.9px]">
+        <div className="-translate-x-1/2 absolute fb-ko left-[calc(50%+1px)] text-[#4a4744] text-[14.7px] text-center top-[457px] tracking-[-0.02em] w-[756px] leading-[1.75]">
           <p>낮과 밤이 교차하는 황혼의 시간. 익숙한 세계가 서서히 낯선 모습으로 전환되는 순간을 의미한다.</p>
           <p>VESPER는 이러한 경계의 순간에서 영감을 받아 기존의 관습과 정형화된 아름다움을 벗어나 새로운 미적 가능성을 탐구한다.</p>
         </div>
@@ -75,7 +75,7 @@ function BetweenWorlds() {
     <Frame>
       <p className={`${TITLE} left-[40px] top-[60px]`}>Between Worlds</p>
       <p className={`${SUB} left-[40px] top-[111.2px]`}>세계와 세계의 경계</p>
-      <p className="absolute fb-ko left-[calc(20%+182px)] text-[#4a4744] text-[14.7px] top-[64px] tracking-[-0.1px] w-[887px] leading-[22.9px]">
+      <p className="absolute fb-ko left-[calc(20%+182px)] text-[#4a4744] text-[14.7px] top-[64px] tracking-[-0.02em] w-[887px] leading-[22.9px]">
         아이웨어는 인간의 시선과 외부 세계 사이에 존재하는 오브제다. VESPER는 아이웨어를 단순한 패션 액세서리가 아닌, 세계를 바라보는 방식을 변화시키는 매개체로 해석한다. 현실과 비현실, 자연과
         인공, 현재와 미래. 서로 다른 영역의 경계를 탐구하고 그 사이에서 새로운 조형적 아름다움을 발견한다.
       </p>
@@ -128,7 +128,7 @@ function BetweenWorlds() {
         <p className={`${SUB} left-[40px] top-[75.2px]`}>태도 · 원리 · 방향</p>
         {values.map(([n, en, ko, text, x]) => (
           <div key={n}>
-            <p className="absolute fb-mono leading-[16.5px] text-[#8b8780] text-[11px] top-[102px] tracking-[1.3px]" style={{ left: x }}>
+            <p className="absolute fb-mono leading-[16.5px] text-[#8b8780] text-[11px] top-[102px] tracking-[0.12em]" style={{ left: x }}>
               {n}
             </p>
             <p className="absolute fb-inter leading-[33.3px] text-[#191919] text-[31.7px] top-[144.5px] tracking-[-1px]" style={{ left: x }}>
@@ -137,7 +137,7 @@ function BetweenWorlds() {
             <p className={`${SUB} top-[185.8px]`} style={{ left: x }}>
               {ko}
             </p>
-            <p className="absolute fb-ko leading-[27.9px] text-[#4a4744] text-[14.7px] top-[225px] tracking-[-0.1px]" style={{ left: x }}>
+            <p className="absolute fb-ko leading-[1.75] text-[#4a4744] text-[14.7px] top-[225px] tracking-[-0.02em]" style={{ left: x }}>
               {text}
             </p>
           </div>
@@ -153,12 +153,12 @@ function Positioning() {
   const yTicks = [34.57, 118.37, 209.05, 384.68, 468.48, 559.16];
   const dots: [number, number][] = [[203.12, 404.2], [653.1, 390.43], [529.13, 217.09], [241, 165.42]];
   const lab = "absolute fb-inter leading-[22.672px] text-[15.067px] tracking-[0.4305px] whitespace-nowrap";
-  const ko = "absolute fb-ko leading-[18.137px] text-[12.053px] text-black tracking-[1.4923px] whitespace-nowrap";
+  const ko = "absolute fb-ko leading-[18.137px] text-[12.053px] text-black tracking-[0.12em] whitespace-nowrap";
   return (
     <Frame>
       <p className={`${TITLE} left-[40px] top-[60px]`}>Positioning</p>
       <p className={`${SUB} left-[40px] top-[111.2px]`}>세계관 기반의 실험적 패션 아이웨어</p>
-      <p className="absolute fb-ko h-[54px] leading-[27.9px] left-[40px] text-[#4a4744] text-[14.7px] top-[167px] tracking-[-0.1206px] w-[459px]">
+      <p className="absolute fb-ko h-[54px] leading-[1.75] left-[40px] text-[#4a4744] text-[14.7px] top-[167px] tracking-[-0.1206px] w-[459px]">
         기능과 외형을 넘어 아이웨어에 독자적인 서사와 감각을 부여하며, 세계관을 기반으로 새로운 미적 가능성을 탐구하는 실험적 아이웨어 브랜드를 지향한다.
       </p>
       <div className="absolute h-[617px] left-[499px] top-[175px] w-[895.255px]">
@@ -231,8 +231,8 @@ function Positioning() {
 
 /* 06 — The world is not fixed */
 function WorldNotFixed() {
-  const lbl = "absolute fb-mono leading-[18.254px] text-[#8b8780] text-[12.131px] tracking-[1.5019px] whitespace-nowrap";
-  const w = "absolute fb-inter leading-[20.183px] text-[#191919] text-[20.183px] tracking-[1.7116px] whitespace-nowrap";
+  const lbl = "absolute fb-mono leading-[18.254px] text-[#8b8780] text-[12.131px] tracking-[0.12em] whitespace-nowrap";
+  const w = "absolute fb-inter leading-[20.183px] text-[#191919] text-[20.183px] tracking-[0.12em] whitespace-nowrap";
   return (
     <Frame>
       {(["p6-e18.svg", "p6-e19.svg", "p6-e20.svg"] as const).map((f, i) => (
@@ -244,7 +244,7 @@ function WorldNotFixed() {
       ))}
       <p className="absolute fb-inter leading-[57.114px] left-[40px] text-[#191919] text-[69.25px] top-[calc(80%-24px)] tracking-[-1.9831px] whitespace-nowrap">The world is not fixed.</p>
       <p className="absolute fb-ko leading-[1.5] left-[40px] text-[#191919] text-[28.108px] top-[calc(80%+44px)] tracking-[-0.5795px] whitespace-nowrap">세계는 하나의 모습으로 고정되어 있지 않다.</p>
-      <p className="absolute fb-ko leading-[27.9px] left-[calc(40%+163px)] text-[#4a4744] text-[14.7px] top-[calc(80%-22px)] tracking-[-0.1px] w-[640px]">
+      <p className="absolute fb-ko leading-[1.75] left-[calc(40%+163px)] text-[#4a4744] text-[14.7px] top-[calc(80%-22px)] tracking-[-0.02em] w-[640px]">
         VESPER는 세계를 하나의 고정된 형태로 바라보지 않는다. 같은 대상도 빛과 환경, 시대적 맥락, 바라보는 시선에 따라 새로운 형태와 의미를 갖는다. VESPER는 이러한 인식의 변화에 주목하며, 하나의
         오브제가 서로 다른 세계 속에서 어떻게 재해석될 수 있는지를 제품과 캠페인을 통해 탐구한다.
       </p>
@@ -291,7 +291,7 @@ function Axis({ a, b, ko, img1, img2, gap, koLeft, koTop }: { a: string; b: stri
             <p className="absolute fb-inter leading-[43.2px] top-0 text-[#191919] text-[28.8px] tracking-[-0.9px]" style={{ left: gap }}>
               {b}
             </p>
-            <p className="absolute fb-ko leading-[27.9px] text-[#4a4744] text-[14.7px] tracking-[-0.1px]" style={{ left: koLeft, top: koTop }}>
+            <p className="absolute fb-ko leading-[1.75] text-[#4a4744] text-[14.7px] tracking-[-0.02em]" style={{ left: koLeft, top: koTop }}>
               {ko}
             </p>
           </div>
@@ -356,12 +356,12 @@ function Collection() {
     <Frame>
       <p className={`${TITLE} left-[40px] top-[60px]`}>Collection 001</p>
       <p className={`${SUB} left-[40px] top-[111.2px]`}>One form, two worlds.</p>
-      <p className="absolute fb-mono leading-[17.852px] left-[calc(20%+273px)] text-[#8b8780] text-[11.864px] top-[calc(20%+48px)] tracking-[1.4688px] whitespace-nowrap">WORLD 01 — THE DECONSTRUCTED FUTURE</p>
+      <p className="absolute fb-mono leading-[17.852px] left-[calc(20%+273px)] text-[#8b8780] text-[11.864px] top-[calc(20%+48px)] tracking-[0.12em] whitespace-nowrap">WORLD 01 — THE DECONSTRUCTED FUTURE</p>
       <p className="absolute fb-inter leading-[37.625px] left-[calc(20%+236px)] text-[#191919] text-[35.817px] top-[calc(20%+75.11px)] tracking-[-1.1299px] whitespace-nowrap">When civilization fades.</p>
-      <p className="absolute fb-mono leading-[17.852px] left-[calc(20%+268px)] text-[#8b8780] text-[11.864px] top-[121px] tracking-[1.4688px] whitespace-nowrap">WORLD 02 — THE HYPERDEVELOPED FUTURE</p>
+      <p className="absolute fb-mono leading-[17.852px] left-[calc(20%+268px)] text-[#8b8780] text-[11.864px] top-[121px] tracking-[0.12em] whitespace-nowrap">WORLD 02 — THE HYPERDEVELOPED FUTURE</p>
       <p className="absolute fb-inter leading-[37.625px] left-[calc(20%+172px)] text-[#191919] text-[35.817px] top-[148.11px] tracking-[-1.1299px] whitespace-nowrap">When civilization exceeds itself.</p>
       <div className="-translate-x-1/2 absolute h-[399px] left-1/2 top-[calc(20%+155px)] w-[978.807px]">
-        <p className="-translate-x-1/2 absolute fb-ko leading-[27.9px] left-[calc(50%+0.34px)] text-[#4a4744] text-[14.7px] tracking-[-0.1px] text-center top-[325px] w-[640px]">
+        <p className="-translate-x-1/2 absolute fb-ko leading-[1.75] left-[calc(50%+0.34px)] text-[#4a4744] text-[14.7px] tracking-[-0.02em] text-center top-[325px] w-[640px]">
           미래는 하나의 정해진 모습으로 존재하지 않는다. 첫 번째 컬렉션은 상반된 두 미래 속에서 하나의 아이웨어가 어떤 의미를 갖는지 탐구한다. 환경과 인물, 빛과 색은 변하지만 조형은 유지된다.
         </p>
         <p className={`${t13} left-[182.85px] text-[#191919] top-[239.27px]`}>해체된 미래</p>
@@ -424,11 +424,11 @@ function Typography() {
       <p className="absolute fb-inter leading-[47.7px] left-[calc(20%+127px)] text-[#191919] text-[51.8px] top-[calc(40%+80px)] tracking-[-2.6px] whitespace-nowrap">The evening star.</p>
       <p className="absolute fb-inter leading-[47.7px] left-[calc(20%+127px)] text-[#858585] text-[51.8px] top-[calc(40%+133px)] tracking-[-2.6px] whitespace-nowrap">One form, two worlds.</p>
       <p className={`${MONO} left-[calc(20%+127px)] top-[calc(60%+127px)]`}>03 — RECORD · MONOSPACE</p>
-      <div className="absolute fb-mono left-[calc(20%+127px)] text-[#191919] text-[14px] top-[calc(60%+158.8px)] tracking-[1.1px] w-[788.7px] leading-[29.4px]">
+      <div className="absolute fb-mono left-[calc(20%+127px)] text-[#191919] text-[14px] top-[calc(60%+158.8px)] tracking-[0.12em] w-[788.7px] leading-[29.4px]">
         <p>VESPER / ARCHIVE — N° 001 DUSK</p>
         <p>00:26:14:02 — FRAME 032</p>
       </div>
-      <button data-goto-scene="8" className="absolute right-[40px] bottom-[40px] fb-mono text-[10.5px] tracking-[1.3px] text-[#191919] u-link">
+      <button data-goto-scene="8" className="absolute right-[40px] bottom-[40px] fb-mono text-[10.5px] tracking-[0.12em] text-[#191919] u-link">
         NEXT — PROCESS →
       </button>
     </Frame>
