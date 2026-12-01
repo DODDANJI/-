@@ -466,21 +466,32 @@ button {
   margin-inline: calc(var(--m) * -1) !important;
 }
 @media (min-width: 768px) {
+  /* One Figma pixel on screen: the 1440 × 900 frame fitted whole (by width or by height,
+     whichever is tighter), so a 16:9 screen keeps the 16:10 composition, centred. */
+  :root {
+    --cu: min(calc(100vw / 1440), calc(100svh / 900));
+    --cx: calc((100vw - 1440 * var(--cu)) / 2);
+  }
   .canvas {
     display: block;
     padding: 0;
-    height: calc(var(--ch) * 100vw / 1440);
+    height: calc(var(--ch) * var(--cu));
   }
   .canvas > .place {
     position: absolute;
-    left: calc(var(--x) * 100vw / 1440);
-    top: calc(var(--y) * 100vw / 1440);
+    left: calc(var(--cx) + var(--x) * var(--cu));
+    top: calc(var(--y) * var(--cu));
   }
   .canvas > .place-box {
-    width: calc(var(--w) * 100vw / 1440);
-    height: calc(var(--h) * 100vw / 1440);
+    width: calc(var(--w) * var(--cu));
+    height: calc(var(--h) * var(--cu));
     aspect-ratio: auto;
     margin: 0 !important;
+  }
+  /* Full-bleed frames still run edge to edge. */
+  .canvas > .place-bleed {
+    left: 0;
+    width: 100vw;
   }
 }
 
@@ -945,7 +956,7 @@ html.has-cursor * {
 }
 /* Chapter 03: the title runs up the left edge, as in the Figma frame. */
 .c3-title {
-  font-size: calc(68 * 100vw / 1440);
+  font-size: calc(68 * var(--cu, 100vw / 1440));
   writing-mode: vertical-rl;
   transform: rotate(180deg);
   white-space: nowrap;
