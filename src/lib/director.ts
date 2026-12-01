@@ -103,6 +103,16 @@ export class Director {
   private busy = false;
   private navEnd = 0;
   private lastWheel = 0;
+  /**
+   * Wheel gestures, counted. A gesture starts after a pause, or when the deltas grow again
+   * after decaying: a Magic Mouse or trackpad keeps sending momentum for a second or two
+   * after the finger lifts, so a fresh swipe often arrives with no pause at all.
+   */
+  private gesture = 0;
+  private navGesture = -1;
+  private reachGesture = -1;
+  private wheelAbs = 0;
+  private wheelDecay = false;
   private wheelGap = 1e4;
   private reduced: boolean;
   private m = { W: 0, H: 0, hh: 64, mob: false, margin: 40 };
@@ -707,6 +717,7 @@ export class Director {
     tl.add(() => {
       this.busy = false;
       this.navEnd = performance.now();
+      this.navGesture = this.gesture;
       this.arrive(target);
     }, "-=0.25");
   }
@@ -754,6 +765,7 @@ export class Director {
       if (this.scene === target) {
         this.busy = false;
         this.navEnd = performance.now();
+      this.navGesture = this.gesture;
         this.arrive(target);
         // Film → logotype → About plays as one run; any navigation in between takes over.
         if (opts.then !== undefined) {
@@ -876,7 +888,7 @@ export class Director {
     const i = this.scene;
     if (!this.isCampaign(i) || this.busy || this.lb.open) return;
     const now = performance.now();
-    if (wheel && now - this.navEnd < 700 && this.wheelGap < 200) return; // inertia from the previous scene
+    if (wheel && this.gesture === this.navGesture && now - this.navEnd < 1500) return; // momentum from the previous scene
     const dir = Math.sign(d);
     if (!dir) return;
     const max = this.trackMax(i);
@@ -885,7 +897,7 @@ export class Director {
     if (atEdge) {
       if (this.edge.dir !== dir) this.edge = { armed: false, acc: 0, dir };
       if (!this.edge.armed) {
-        if (wheel ? this.wheelGap > 220 : this.pressAtEdge === dir) this.edge.armed = true;
+        if (wheel ? this.gesture !== this.reachGesture : this.pressAtEdge === dir) this.edge.armed = true;
         else return;
       }
       this.edge.acc += Math.abs(d);
@@ -897,6 +909,7 @@ export class Director {
       return;
     }
     this.edge = { armed: false, acc: 0, dir: 0 };
+    if (wheel) this.reachGesture = this.gesture; // the swipe that reaches the end does not also leave
     this.setTrack(i, cur + d * (wheel ? 1.15 : 1.8), this.reduced ? 0 : 0.9);
   }
 
@@ -940,11 +953,12 @@ export class Director {
     this.goTo(this.scene - 1);
   }
 
-  /** Wheel gestures are accepted only as fresh gestures, so trackpad inertia never skips a scene. */
+  /** Wheel gestures are accepted only as fresh gestures, so momentum never skips a scene. */
   private wheelOk() {
     const now = performance.now();
     if (this.busy || this.archBusy || this.focus.open) return false;
-    if (now - this.navEnd < 650 && this.wheelGap < 200) return false;
+    // The swipe (and its momentum) that brought this scene does not also leave it; a new one does.
+    if (this.gesture === this.navGesture) return false;
     return now - this.navEnd > 250;
   }
 
@@ -1833,6 +1847,7 @@ export class Director {
       gsap.set(from, { autoAlpha: 0, yPercent: 0, zIndex: 0 });
       this.busy = false;
       this.navEnd = performance.now();
+      this.navGesture = this.gesture;
     }, 1.02);
   }
   /** One scroll, one page. Returns false when there is no page that way (the scene changes). */
@@ -1876,6 +1891,7 @@ export class Director {
       gsap.set(next, { zIndex: 1 });
       this.busy = false;
       this.navEnd = performance.now();
+      this.navGesture = this.gesture;
     }, 1.02);
     return true;
   }
@@ -1965,10 +1981,16 @@ export class Director {
     this.listen(
       w,
       "wheel",
-      () => {
+      (e: WheelEvent) => {
         const now = performance.now();
         this.wheelGap = now - this.lastWheel;
         this.lastWheel = now;
+        const a = Math.max(Math.abs(e.deltaY), Math.abs(e.deltaX));
+        if (this.wheelGap > 220 || (this.wheelDecay && a > this.wheelAbs * 1.35 + 1.5)) {
+          this.gesture++;
+          this.wheelDecay = false;
+        } else if (a < this.wheelAbs) this.wheelDecay = true;
+        this.wheelAbs = a;
       },
       { capture: true, passive: true },
     );
@@ -2132,6 +2154,7 @@ export class Director {
     const atEdge = (dir > 0 && bottom) || (dir < 0 && top);
     if (!atEdge) {
       this.edge = { armed: false, acc: 0, dir: 0 };
+      this.reachGesture = this.gesture;
       return;
     }
     if (!scrollable) {
@@ -2144,7 +2167,7 @@ export class Director {
     // Arrive at the edge, pause (end of gesture / inertia), then a new push changes scene.
     if (this.edge.dir !== dir) this.edge = { armed: false, acc: 0, dir };
     if (!this.edge.armed) {
-      if (this.wheelGap > 220) this.edge.armed = true;
+      if (this.gesture !== this.reachGesture) this.edge.armed = true;
       else return;
     }
     this.edge.acc += Math.abs(e.deltaY);
