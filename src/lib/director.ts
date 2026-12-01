@@ -1756,11 +1756,16 @@ export class Director {
     if (!box) return;
     const W = box.clientWidth;
     const H = box.clientHeight;
-    // Every page is a 1440 × 900 Figma frame, fitted whole to the screen and centred.
+    // Every page is a 1440 × 900 Figma frame, fitted whole to the screen. The sheet then
+    // widens to the screen so its 40 px margins land on the header's: titles start under
+    // the logotype and the right edge meets the menu's end. Centred content stays centred.
     const k = Math.min(W / 1440, H / 900);
+    const x = this.m.margin - 40 * k;
+    const bw = Math.max(1440, (W - 2 * x) / k);
+    box.style.setProperty("--bw", `${bw}px`);
     for (const page of this.brandPages()) {
       const fit = page.querySelector("[data-bfit]") as HTMLElement;
-      gsap.set(fit, { scale: k, x: (W - 1440 * k) / 2, y: (H - 900 * k) / 2 });
+      gsap.set(fit, { scale: k, x: bw === 1440 ? (W - 1440 * k) / 2 : x, y: (H - 900 * k) / 2 });
     }
   }
   /** A page's own motion, played as it arrives (see BrandPage: spread, wander, draw). */

@@ -16,7 +16,7 @@ function Frame({ children, morph = false }: { children: React.ReactNode; morph?:
   return (
     <div data-bpage className="bp-page" {...(morph ? { "data-bmorph": "" } : {})}>
       <div data-bfit className="bp-fit">
-        <div className="bg-white relative w-[1440px] h-[900px]">{children}</div>
+        <div className="bg-white relative w-[var(--bw,1440px)] h-[900px]">{children}</div>
       </div>
     </div>
   );
@@ -30,12 +30,12 @@ const SUB = "absolute fb-ko text-[#8b8780] text-[13px] leading-[19.5px] tracking
 function Cover() {
   return (
     <Frame>
-      <div className="absolute h-[601px] left-0 top-[20px] w-[1440px]">
+      <div className="absolute h-[601px] left-0 top-[20px] w-full">
         <p className={`${MONO} left-[40px] top-[40px]`}>VESPER — BRAND BOOK</p>
-        <p className={`${MONO} -translate-x-1/2 left-[721.05px] top-[40px] w-[444.7px] text-center`}>01. Brand Identity</p>
-        <p className="absolute fb-light leading-[1.5] left-[calc(50%-182px)] text-[#191919] text-[33.605px] top-[511px] tracking-[0.3913px] whitespace-nowrap">Beyond the way we see.</p>
-        <p className="absolute fb-ko leading-[1.5] left-[507px] text-[#191919] text-[28.108px] top-[475px] tracking-[-0.5795px] whitespace-nowrap">우리가 세계를 바라보는 방식, 그 너머.</p>
-        <div className="absolute inset-[46.27%_21.11%_30.59%_21.25%]">
+        <p className={`${MONO} -translate-x-1/2 left-1/2 top-[40px] w-[444.7px] text-center`}>01. Brand Identity</p>
+        <p className="absolute -translate-x-1/2 left-1/2 text-center fb-light leading-[1.5] text-[#191919] text-[33.605px] top-[511px] tracking-[0.01em] whitespace-nowrap">Beyond the way we see.</p>
+        <p className="absolute -translate-x-1/2 left-1/2 text-center fb-ko leading-[1.5] text-[#191919] text-[28.108px] top-[475px] tracking-[-0.02em] whitespace-nowrap">우리가 세계를 바라보는 방식, 그 너머.</p>
+        <div className="absolute -translate-x-1/2 left-1/2 top-[278px] w-[830px] h-[138px]">
           <img alt="VESPER" className="absolute block inset-0 max-w-none size-full" src={A("cover-logo.svg")} />
         </div>
       </div>
@@ -45,19 +45,31 @@ function Cover() {
 
 /* 02 — The Evening Star */
 function EveningStar() {
-  const sq: [number, number, number][] = [[63, 287, 226], [214, 203, 138], [1099, 538, 138], [902, 110, 138], [507, 607, 107], [622, 566, 55], [1133, 287, 226]];
+  // Evening skies (Wikimedia Commons, free licences; credits on the page).
+  const sq: [number, number, number, string][] = [
+    [63, 287, 226, "p2-venus.jpg"],
+    [214, 203, 138, "p2-paranal.jpg"],
+    [1099, 538, 138, "p2-valley.jpg"],
+    [902, 110, 138, "p2-dusk.jpg"],
+    [507, 607, 107, "p2-belt.jpg"],
+    [622, 566, 55, "p2-gradient.jpg"],
+    [1133, 287, 226, "p2-city.jpg"],
+  ];
   return (
     <Frame>
-      <div className="absolute h-[754px] left-0 top-[20px] w-[1440px]">
+      <div className="absolute h-[754px] left-0 top-[20px] w-full">
         <p className={`${MONO} -translate-x-1/2 left-[721.05px] top-[40px] w-[444.7px] text-center`}>02. Brand Naming</p>
-        {sq.map(([x, y, s]) => (
-          <div key={`${x}-${y}`} className="absolute bg-[#d9d9d9]" style={{ left: x, top: y, width: s, height: s }} />
+        {sq.map(([x, y, s, f]) => (
+          <img key={f} alt="" className="absolute object-cover" style={{ left: `${(x / 1440) * 100}%`, top: y, width: s, height: s }} src={A(f)} />
         ))}
-        <p className="absolute fb-inter leading-[57.114px] left-[calc(50%-264px)] text-[#191919] text-[69.25px] top-[354px] tracking-[-1.9831px] whitespace-nowrap">The Evening Star</p>
-        <div className="-translate-x-1/2 absolute fb-ko left-[calc(50%+1px)] text-[#4a4744] text-[14.7px] text-center top-[457px] tracking-[-0.02em] w-[756px] leading-[1.75]">
+        <p className="absolute -translate-x-1/2 left-1/2 fb-inter leading-[57.114px] text-[#191919] text-[69.25px] top-[354px] tracking-[-0.0286em] whitespace-nowrap">The Evening Star</p>
+        <div className="-translate-x-1/2 absolute fb-ko left-1/2 text-[#4a4744] text-[14.7px] text-center top-[457px] tracking-[-0.02em] w-[756px] leading-[1.75]">
           <p>낮과 밤이 교차하는 황혼의 시간. 익숙한 세계가 서서히 낯선 모습으로 전환되는 순간을 의미한다.</p>
           <p>VESPER는 이러한 경계의 순간에서 영감을 받아 기존의 관습과 정형화된 아름다움을 벗어나 새로운 미적 가능성을 탐구한다.</p>
         </div>
+        <p className={`${MONO} left-[40px] top-[816px] !text-[9px] opacity-80`}>
+          Photographs — Wikimedia Commons: J. Simonet (CC BY-SA 4.0) · C. Liefke/ESO (CC BY 4.0) · Patrick_K59 (CC BY 2.0) · T. Tscharntke (public domain) · K. Duryee (CC BY 4.0) · Kuhnmi (CC BY-SA 4.0)
+        </p>
       </div>
     </Frame>
   );
@@ -123,7 +135,7 @@ function BetweenWorlds() {
           </p>
         ))}
       </div>
-      <div className="absolute h-[293px] left-0 top-[calc(40%+168px)] w-[1440px] whitespace-nowrap">
+      <div className="absolute h-[293px] left-0 top-[calc(40%+168px)] w-full whitespace-nowrap">
         <p className={`${TITLE} left-[40px] top-[24px]`}>Core Values</p>
         <p className={`${SUB} left-[40px] top-[75.2px]`}>태도 · 원리 · 방향</p>
         {values.map(([n, en, ko, text, x]) => (
@@ -161,7 +173,7 @@ function Positioning() {
       <p className="absolute fb-ko h-[54px] leading-[1.75] left-[40px] text-[#4a4744] text-[14.7px] top-[167px] tracking-[-0.1206px] w-[459px]">
         기능과 외형을 넘어 아이웨어에 독자적인 서사와 감각을 부여하며, 세계관을 기반으로 새로운 미적 가능성을 탐구하는 실험적 아이웨어 브랜드를 지향한다.
       </p>
-      <div className="absolute h-[617px] left-[499px] top-[175px] w-[895.255px]">
+      <div className="absolute h-[617px] right-[45.75px] top-[175px] w-[895.255px]">
         <div className="absolute h-[524.028px] left-[447.63px] top-[34.57px] w-0">
           <div className="absolute inset-[0_-0.57px]">
             <img alt="" className="block max-w-none size-full" src={A("p5-v222.svg")} />
@@ -248,14 +260,14 @@ function WorldNotFixed() {
         VESPER는 세계를 하나의 고정된 형태로 바라보지 않는다. 같은 대상도 빛과 환경, 시대적 맥락, 바라보는 시선에 따라 새로운 형태와 의미를 갖는다. VESPER는 이러한 인식의 변화에 주목하며, 하나의
         오브제가 서로 다른 세계 속에서 어떻게 재해석될 수 있는지를 제품과 캠페인을 통해 탐구한다.
       </p>
-      <p className={`${lbl} left-[247px] top-[calc(40%+74.84px)]`}>세계를 바라보는 인간</p>
+      <p className={`${lbl} left-[calc(20%-41px)] top-[calc(40%+74.84px)]`}>세계를 바라보는 인간</p>
       <p className={`${lbl} left-[calc(20%+247.84px)] top-[calc(60%+46.18px)]`}>시선을 잇는 아이웨어</p>
       <p className={`${lbl} left-[calc(20%+252.46px)] top-[calc(60%+27.71px)]`}>vesper eyewear</p>
       <p className={`${lbl} left-[calc(60%+161.7px)] top-[calc(60%+87px)]`}>다양하게 인식되는 세계</p>
-      <div className="absolute h-[50.018px] left-[263.18px] top-[calc(20%+168.18px)] w-[98.782px]">
+      <div className="absolute h-[50.018px] left-[calc(20%-24.82px)] top-[calc(20%+168.18px)] w-[98.782px]">
         <img alt="" className="absolute block inset-0 max-w-none size-full" src={A("p6-g459.svg")} />
       </div>
-      <p className={`${w} left-[263.18px] top-[calc(40%+52.87px)]`}>Observer</p>
+      <p className={`${w} left-[calc(20%-24.82px)] top-[calc(40%+52.87px)]`}>Observer</p>
       <p className={`${w} left-[calc(60%+182.5px)] top-[calc(20%-3.96px)]`}>WORLD A</p>
       <p className={`${w} left-[calc(60%+182.5px)] top-[calc(40%+3.21px)]`}>WORLD B</p>
       <p className={`${w} left-[calc(60%+182.5px)] top-[calc(60%+21px)]`}>WORLD C</p>
@@ -265,19 +277,20 @@ function WorldNotFixed() {
           <img alt="" className="block max-w-none size-full" src={A("p6-v240.svg")} />
         </div>
       </div>
-      {["calc(20% + 46.87px)", "calc(20% + 146.22px)", "calc(40% + 65.6px)"].map((t) => (
-        <div key={t} className="absolute bg-[#d9d9d9] left-[calc(20%+266.32px)] size-[94.738px]" style={{ top: t }} />
+      {/* VESPER itself, three views: the eyewear the sight passes through */}
+      {["calc(20% + 46.87px)", "calc(20% + 146.22px)", "calc(40% + 65.6px)"].map((t, i) => (
+        <img key={t} alt="" className="absolute object-cover left-[calc(20%+266.32px)] size-[94.738px]" style={{ top: t }} src={A(`p6-frame${i + 1}.jpg`)} />
       ))}
     </Frame>
   );
 }
 
 /* 07–09 — the three axes: one layout, the images and words change */
-function Axis({ a, b, ko, img1, img2, gap, koLeft, koTop }: { a: string; b: string; ko: string; img1: string; img2: string; gap: number; koLeft: number; koTop: number }) {
+function Axis({ a, b, ko, img1, img2, gap, koTop }: { a: string; b: string; ko: string; img1: string; img2: string; gap: number; koTop: number }) {
   return (
     <Frame morph>
-      <div className="absolute h-[447px] left-0 top-[calc(20%+46px)] w-[1440px]">
-        <div className="absolute flex flex-col gap-[30px] items-center left-[383px] top-[40px] w-[674px]">
+      <div className="absolute h-[447px] left-0 top-[calc(20%+46px)] w-full">
+        <div className="absolute flex flex-col gap-[30px] items-center -translate-x-1/2 left-1/2 top-[40px] w-[674px]">
           <div className="relative w-[674px] h-[248px]">
             <div className="absolute h-[247px] left-0 top-0 w-[330px]">
               <img alt="" className="absolute inset-0 max-w-none object-cover size-full" src={A(img1)} />
@@ -291,7 +304,7 @@ function Axis({ a, b, ko, img1, img2, gap, koLeft, koTop }: { a: string; b: stri
             <p className="absolute fb-inter leading-[43.2px] top-0 text-[#191919] text-[28.8px] tracking-[-0.9px]" style={{ left: gap }}>
               {b}
             </p>
-            <p className="absolute fb-ko leading-[1.75] text-[#4a4744] text-[14.7px] tracking-[-0.02em]" style={{ left: koLeft, top: koTop }}>
+            <p className="absolute -translate-x-1/2 left-1/2 text-center fb-ko leading-[1.75] text-[#4a4744] text-[14.7px] tracking-[-0.02em]" style={{ top: koTop }}>
               {ko}
             </p>
           </div>
@@ -316,31 +329,31 @@ function Symbols() {
   ] as const;
   return (
     <Frame>
-      <div className="absolute h-[510px] left-0 top-[100px] w-[1440px]">
+      <div className="absolute h-[510px] left-0 top-[100px] w-full">
         <p className={`${TITLE} left-[40px] top-[-40px]`}>Symbols</p>
         <p className={`${SUB} left-[40px] top-[11.2px]`}>세계관의 상징 체계</p>
         {items.map(([en, x, ko, kx]) => (
           <div key={en}>
-            <p className="absolute fb-inter leading-[19.9px] text-[#191919] text-[19px] top-[422px] tracking-[-0.6px] whitespace-nowrap" style={{ left: x }}>
+            <p className="absolute fb-inter leading-[19.9px] text-[#191919] text-[19px] top-[422px] tracking-[-0.6px] whitespace-nowrap" style={{ left: `${(x / 1440) * 100}%` }}>
               {en}
             </p>
-            <p className={`${SUB} top-[449.9px]`} style={{ left: kx }}>
+            <p className={`${SUB} top-[449.9px]`} style={{ left: `${(kx / 1440) * 100}%` }}>
               {ko}
             </p>
           </div>
         ))}
-        <div className="absolute left-[126px] size-[147px] top-[210px]">
+        <div className="absolute left-[8.75%] size-[147px] top-[210px]">
           <img alt="" className="absolute block inset-0 max-w-none size-full" src={A("p10-star.svg")} />
         </div>
-        <div className="absolute h-[88.199px] left-[471px] top-[239px] w-[174.187px]">
+        <div className="absolute h-[88.199px] left-[32.71%] top-[239px] w-[174.187px]">
           <img alt="" className="absolute block inset-0 max-w-none size-full" src={A("p10-eye.svg")} />
         </div>
-        <div className="absolute h-[73.36px] left-[816px] top-[246px] w-[173px]">
+        <div className="absolute h-[73.36px] left-[56.67%] top-[246px] w-[173px]">
           <div className="absolute inset-[-4.77%_-2.02%]">
             <img alt="" className="block max-w-none size-full" src={A("p10-loop.svg")} />
           </div>
         </div>
-        <div className="absolute left-[1153px] size-[152px] top-[207px]" style={{ backgroundImage: "linear-gradient(180deg, rgb(227, 203, 177) 12.019%, rgb(223, 214, 237) 31.731%, rgb(223, 214, 237) 69.712%, rgb(102, 86, 79) 100%)" }} />
+        <div className="absolute left-[80.07%] size-[152px] top-[207px]" style={{ backgroundImage: "linear-gradient(180deg, rgb(227, 203, 177) 12.019%, rgb(223, 214, 237) 31.731%, rgb(223, 214, 237) 69.712%, rgb(102, 86, 79) 100%)" }} />
       </div>
     </Frame>
   );
@@ -356,10 +369,10 @@ function Collection() {
     <Frame>
       <p className={`${TITLE} left-[40px] top-[60px]`}>Collection 001</p>
       <p className={`${SUB} left-[40px] top-[111.2px]`}>One form, two worlds.</p>
-      <p className="absolute fb-mono leading-[17.852px] left-[calc(20%+273px)] text-[#8b8780] text-[11.864px] top-[calc(20%+48px)] tracking-[0.12em] whitespace-nowrap">WORLD 01 — THE DECONSTRUCTED FUTURE</p>
-      <p className="absolute fb-inter leading-[37.625px] left-[calc(20%+236px)] text-[#191919] text-[35.817px] top-[calc(20%+75.11px)] tracking-[-1.1299px] whitespace-nowrap">When civilization fades.</p>
-      <p className="absolute fb-mono leading-[17.852px] left-[calc(20%+268px)] text-[#8b8780] text-[11.864px] top-[121px] tracking-[0.12em] whitespace-nowrap">WORLD 02 — THE HYPERDEVELOPED FUTURE</p>
-      <p className="absolute fb-inter leading-[37.625px] left-[calc(20%+172px)] text-[#191919] text-[35.817px] top-[148.11px] tracking-[-1.1299px] whitespace-nowrap">When civilization exceeds itself.</p>
+      <p className="absolute fb-mono leading-[17.852px] -translate-x-1/2 left-1/2 text-center text-[#8b8780] text-[11.864px] top-[calc(20%+48px)] tracking-[0.12em] whitespace-nowrap">WORLD 01 — THE DECONSTRUCTED FUTURE</p>
+      <p className="absolute fb-inter leading-[37.625px] -translate-x-1/2 left-1/2 text-center text-[#191919] text-[35.817px] top-[calc(20%+75.11px)] tracking-[-1.1299px] whitespace-nowrap">When civilization fades.</p>
+      <p className="absolute fb-mono leading-[17.852px] -translate-x-1/2 left-1/2 text-center text-[#8b8780] text-[11.864px] top-[121px] tracking-[0.12em] whitespace-nowrap">WORLD 02 — THE HYPERDEVELOPED FUTURE</p>
+      <p className="absolute fb-inter leading-[37.625px] -translate-x-1/2 left-1/2 text-center text-[#191919] text-[35.817px] top-[148.11px] tracking-[-1.1299px] whitespace-nowrap">When civilization exceeds itself.</p>
       <div className="-translate-x-1/2 absolute h-[399px] left-1/2 top-[calc(20%+155px)] w-[978.807px]">
         <p className="-translate-x-1/2 absolute fb-ko leading-[1.75] left-[calc(50%+0.34px)] text-[#4a4744] text-[14.7px] tracking-[-0.02em] text-center top-[325px] w-[640px]">
           미래는 하나의 정해진 모습으로 존재하지 않는다. 첫 번째 컬렉션은 상반된 두 미래 속에서 하나의 아이웨어가 어떤 의미를 갖는지 탐구한다. 환경과 인물, 빛과 색은 변하지만 조형은 유지된다.
@@ -392,7 +405,7 @@ function Collection() {
           <img alt="" className="absolute block inset-0 max-w-none size-full" src={A("p11-e27.svg")} />
         </div>
       </div>
-      <div className={`${col} left-[110px] w-[94px]`}>
+      <div className={`${col} left-[7.64%] w-[94px]`}>
         {left.map((t) => (
           <p key={t} className="w-full whitespace-nowrap">
             {t}
@@ -443,9 +456,9 @@ export default function BrandPage() {
       <BetweenWorlds />
       <Positioning />
       <WorldNotFixed />
-      <Axis a="Reality" b="Unreality" gap={442} koLeft={53} koTop={52} img1="p7-a.jpg" img2="p7-b.jpg" ko="현실적인 제품을 비현실적인 공간과 서사 속에 배치해 새로운 감각을 유도한다." />
-      <Axis a="Present" b="Future" gap={464} koLeft={79} koTop={61.2} img1="p8-a.jpg" img2="p8-b.jpg" ko="현재의 기술과 소재로 아직 존재하지 않는 시대의 미적 언어를 탐구한다." />
-      <Axis a="Nature" b="Artificiality" gap={432} koLeft={28} koTop={61.2} img1="p9-a.jpg" img2="p9-b.jpg" ko="유기적인 곡선과 정교한 구조, 서로 다른 기원의 형태와 소재를 하나의 조형으로 잇는다." />
+      <Axis a="Reality" b="Unreality" gap={442} koTop={52} img1="p7-a.jpg" img2="p7-b.jpg" ko="현실적인 제품을 비현실적인 공간과 서사 속에 배치해 새로운 감각을 유도한다." />
+      <Axis a="Present" b="Future" gap={464} koTop={61.2} img1="p8-a.jpg" img2="p8-b.jpg" ko="현재의 기술과 소재로 아직 존재하지 않는 시대의 미적 언어를 탐구한다." />
+      <Axis a="Nature" b="Artificiality" gap={432} koTop={61.2} img1="p9-a.jpg" img2="p9-b.jpg" ko="유기적인 곡선과 정교한 구조, 서로 다른 기원의 형태와 소재를 하나의 조형으로 잇는다." />
       <Symbols />
       <Collection />
       <Typography />
