@@ -38,6 +38,8 @@ const FILM_CUT = 11.46;
 const SHUT = 0.45;
 /** Exhibition: with no input for this long, the site returns to the opening film. */
 const IDLE_MS = 90_000;
+/** About moves on to Chapter 1 by itself after this long without input. */
+const ABOUT_MS = 60_000;
 /** Longest a scene-to-scene transition may run (s). */
 const MAX_STEP = 1.5;
 const INK = "#191919";
@@ -233,6 +235,7 @@ export class Director {
     gsap.ticker.remove(this.lineTick);
     gsap.ticker.remove(this.shutterTick);
     clearTimeout(this.idleTimer);
+    clearTimeout(this.aboutTimer);
     clearTimeout(this.peekTimer);
     gsap.ticker.remove(this.canvasTick);
     window.clearInterval(this.clockTimer);
@@ -692,6 +695,7 @@ export class Director {
     tl.add(() => {
       const from = this.scene;
       if (from === 0) this.hidePeek(true);
+      this.aboutHint(false);
       if (this.lb.open) this.closeLightbox();
       if (this.focus.open) this.closeFocus(true);
       // Leaving the film by a jump: first the state the opening hands on (logotype, header, menu).
@@ -819,6 +823,7 @@ export class Director {
   }
 
   private prepare(from: number, to: number) {
+    if (from === 2) this.aboutHint(false);
     if (from === 0) this.hidePeek(true);
     const pair = Math.min(from, to);
     // About's background film runs whenever About is on screen, including its transitions.
@@ -925,6 +930,11 @@ export class Director {
   }
 
   private arrive(i: number) {
+    // The cursor's label belongs to the scene it was set in (e.g. "skip" over the film):
+    // clear it on arrival rather than wait for the pointer to move.
+    this.resetCursor();
+    this.aboutHint(i === 2);
+    this.armAbout();
     if (i === S_TRYON) void this.booth?.start();
     else this.booth?.stop();
     if (this.isCampaign(i)) {
@@ -1462,7 +1472,7 @@ export class Director {
   private resetCursor() {
     const c = this.q("[data-cursor]");
     if (!c) return;
-    c.classList.remove("is-view", "is-link");
+    c.classList.remove("is-view", "is-link", "is-wide");
     c.dataset.label = "";
     (c.querySelector(".cursor-label") as HTMLElement).textContent = "";
   }
@@ -1665,7 +1675,25 @@ export class Director {
   /* ---------------------------------------------------------------- */
 
   private idleTimer = 0;
+  private aboutTimer = 0;
+  /** In About, with no input for a minute, the site moves on to Chapter 1. */
+  private armAbout() {
+    clearTimeout(this.aboutTimer);
+    if (this.scene !== 2) return;
+    this.aboutTimer = window.setTimeout(() => {
+      if (this.scene === 2 && !this.busy && !this.lb.open && !this.focus.open) this.goTo(S_POST);
+      else this.armAbout();
+    }, ABOUT_MS);
+  }
+  private aboutHint(on: boolean) {
+    const h = this.q("[data-about-hint]");
+    if (!h) return;
+    gsap.killTweensOf(h);
+    if (on) gsap.fromTo(h, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.8, delay: 1.2, ease: OUT });
+    else gsap.set(h, { autoAlpha: 0 });
+  }
   private armIdle() {
+    this.armAbout();
     clearTimeout(this.idleTimer);
     this.idleTimer = window.setTimeout(() => {
       if (this.scene !== 0 && !this.busy && !this.lb.open && !this.focus.open) this.goTo(0);
@@ -2115,6 +2143,12 @@ export class Director {
     // Over the film, a moving pointer brings up the header for a moment.
     this.listen(w, "pointermove", () => this.peekHeader());
 
+    // About: a click anywhere (but a keyframe, which seeks the film, or a control) moves on.
+    this.listen(this.sceneEl(2), "click", (e: MouseEvent) => {
+      const t = e.target as Element | null;
+      if (this.scene !== 2 || this.busy || t?.closest("[data-about-tile], button, a, [data-header]")) return;
+      this.goTo(S_POST);
+    });
     this.qa("[data-restart]").forEach((b) => this.listen(b, "click", () => this.goTo(0)));
     this.on("[data-home]", () => this.goTo(2));
     this.qa("[data-goto-scene]").forEach((b) => this.listen(b, "click", () => this.goTo(Number(b.dataset.gotoScene))));

@@ -382,6 +382,18 @@ export default function Experience() {
           </div>
         </div>
 
+        {/* Once the copy is in: a mouse pictogram asks for the wheel, blinking softly. */}
+        <div data-about-hint className="absolute left-1/2 -translate-x-1/2 bottom-[calc(var(--band-lift)+var(--band)+3.5svh)] text-white pointer-events-none invisible max-md:hidden" aria-hidden="true">
+          <div className="about-hint flex flex-col items-center gap-2">
+            <svg viewBox="0 0 24 36" className="w-[18px] h-[27px]" fill="none" stroke="currentColor" strokeWidth="1.3">
+              <rect x="1.5" y="1.5" width="21" height="33" rx="10.5" />
+              <line className="about-hint-wheel" x1="12" y1="8" x2="12" y2="13" strokeLinecap="round" />
+            </svg>
+            <span className="t-cap">Scroll or click to continue</span>
+            <span lang="ko" className="about-hint-ko">마우스 휠을 굴리거나 클릭해 주세요</span>
+          </div>
+        </div>
+
         {/* Keyframes of the background film: the strip runs with playback, the current frame centred and lit. */}
         <div data-about-band className="absolute inset-x-0 bottom-[var(--band-lift)] h-[var(--band)] bg-black/30 overflow-hidden">
           <div data-about-strip className="absolute left-0 top-[8px] bottom-[34px] flex gap-[5px] will-change-transform">

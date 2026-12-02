@@ -2055,3 +2055,26 @@ h4,
   animation: booth-in 0.6s var(--ease, ease) both;
 }
 @keyframes booth-in { from { opacity: 0; translate: 0 -12px; } to { opacity: 1; translate: 0 0; } }
+
+/* About: the scroll hint blinks softly; the wheel inside the mouse rolls down. */
+.about-hint {
+  animation: about-blink 1.8s ease-in-out infinite;
+}
+.about-hint-ko {
+  font-family: var(--font-ko);
+  font-size: 11px;
+  letter-spacing: -0.01em;
+  opacity: 0.8;
+}
+.about-hint-wheel {
+  animation: about-wheel 1.8s ease-in-out infinite;
+}
+@keyframes about-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+@keyframes about-wheel {
+  0% { transform: translateY(0); opacity: 1; }
+  70% { transform: translateY(6px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 0; }
+}
