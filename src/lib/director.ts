@@ -1941,6 +1941,7 @@ export class Director {
   /* Try on : the photobooth                                          */
   /* ---------------------------------------------------------------- */
   private booth: Booth | null = null;
+  private boothBack = 0;
   private shooting = false;
 
   private bindBooth() {
@@ -1964,7 +1965,6 @@ export class Director {
     });
     const shoot = sec.querySelector<HTMLButtonElement>("[data-booth-shoot]")!;
     const count = sec.querySelector<HTMLElement>("[data-booth-count]")!;
-    const flash = sec.querySelector<HTMLElement>("[data-booth-flash]")!;
     const print = sec.querySelector<HTMLImageElement>("[data-booth-print]")!;
     const save = sec.querySelector<HTMLAnchorElement>("[data-booth-save]")!;
     this.listen(shoot, "click", () => {
@@ -1991,11 +1991,21 @@ export class Director {
         const d = new Date();
         save.download = `vesper-try-on-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}${String(d.getSeconds()).padStart(2, "0")}.jpg`;
         sec.dataset.booth = "result";
-        msg.textContent = "Your photo — save it, or take another.";
+        msg.textContent = "Your photo — save it. Back to the mirror in 5 s.";
       }, [], 3);
-      tl.fromTo(flash, { opacity: 0.95 }, { opacity: 0, duration: 0.7, ease: "power2.out" }, 3);
+      // Five seconds on the photo, then back to the mirror for the next person.
+      tl.call(() => {
+        clearTimeout(this.boothBack);
+        this.boothBack = window.setTimeout(() => {
+          if (sec.dataset.booth !== "result") return;
+          const st = this.booth?.state ?? "idle";
+          sec.dataset.booth = st;
+          msg.textContent = TEXT[st];
+        }, 5000);
+      }, [], 3.05);
     });
     this.listen(sec.querySelector<HTMLElement>("[data-booth-retake]")!, "click", () => {
+      clearTimeout(this.boothBack);
       const s = this.booth?.state ?? "idle";
       sec.dataset.booth = s;
       msg.textContent = TEXT[s];
@@ -2036,9 +2046,12 @@ export class Director {
     const img = new Image();
     img.onload = () => {
       const c = document.createElement("canvas");
-      c.width = 240;
-      c.height = 300;
-      c.getContext("2d")!.drawImage(img, 0, 0, 240, 300);
+      c.width = 320;
+      c.height = 240;
+      const k = Math.max(320 / img.width, 240 / img.height);
+      const w = 320 / k;
+      const h = 240 / k;
+      c.getContext("2d")!.drawImage(img, (img.width - w) / 2, (img.height - h) / 2, w, h, 0, 0, 320, 240);
       const thumb = c.toDataURL("image/jpeg", 0.8);
       let list = [thumb, ...this.archiveList()].slice(0, Director.ARCHIVE_MAX);
       // If storage is full, keep fewer rather than none.

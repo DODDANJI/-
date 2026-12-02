@@ -910,7 +910,6 @@ export default function Experience() {
             <canvas data-booth-canvas className="booth-mirror" />
             <img data-booth-print alt="Your VESPER photo" className="booth-print" />
             <span data-booth-count className="booth-count" aria-hidden="true" />
-            <span data-booth-flash className="booth-flash" aria-hidden="true" />
           </div>
           {/* Right edge: everyone who has tried it on, newest first (kept on this screen only). */}
           <aside className="col-start-12 col-span-1 flex flex-col min-h-0 t-idx" aria-label="Archive of photos taken here">

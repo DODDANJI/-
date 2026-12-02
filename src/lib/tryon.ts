@@ -5,9 +5,8 @@
  * (glasses.glb, from the Tripo scan, reduced to ~90k triangles): it follows the head's
  * position, size, tilt and turn, and an invisible head behind it hides the far temple.
  * If WebGL or the model is unavailable, the flat cut-out (glasses.png) is used instead.
- * Nothing leaves the page: a capture is drawn into a framed print on a canvas.
+ * Nothing leaves the page: a capture is the picture itself, shown and offered as a download.
  */
-import { LOGO_PATHS, LOGO_VIEWBOX } from "./logo";
 
 const BASE = "/tryon/";
 
@@ -290,55 +289,9 @@ export class Booth {
     }
   }
 
-  /** The current frame as a framed print (data URL), or null when nothing is live. */
+  /** The current frame, just the photo (mirrored picture with the frame worn), as a JPEG data URL. */
   capture(): string | null {
     if (!this.on || !this.stream) return null;
-    const src = this.canvas;
-    const PW = 1200;
-    const PH = 1500;
-    const m = 60;
-    const out = document.createElement("canvas");
-    out.width = PW;
-    out.height = PH;
-    const c = out.getContext("2d")!;
-    c.fillStyle = "#f6f5f2";
-    c.fillRect(0, 0, PW, PH);
-    // Photo: cover-cropped into the upper area.
-    const bw = PW - m * 2;
-    const bh = PH - m - 300;
-    const s = Math.max(bw / src.width, bh / src.height);
-    const sw = bw / s;
-    const sh = bh / s;
-    c.drawImage(src, (src.width - sw) / 2, (src.height - sh) / 2, sw, sh, m, m, bw, bh);
-    // Logotype, drawn from its own paths.
-    const [, , vw, vh] = LOGO_VIEWBOX.split(" ").map(Number);
-    const lw = 520;
-    const ls = lw / vw;
-    const ly = PH - 150 - vh * ls;
-    c.save();
-    c.translate(m, ly);
-    c.scale(ls, ls);
-    const grad = c.createLinearGradient(0, 0, 0, vh);
-    grad.addColorStop(0, "#7B766C");
-    grad.addColorStop(0.44, "#3F3927");
-    grad.addColorStop(1, "#66564F");
-    c.fillStyle = grad;
-    for (const d of LOGO_PATHS) c.fill(new Path2D(d));
-    c.restore();
-    // Caption: one line of type.
-    const now = new Date();
-    const two = (n: number) => String(n).padStart(2, "0");
-    const stamp = `${now.getFullYear()}.${two(now.getMonth() + 1)}.${two(now.getDate())} ${two(now.getHours())}:${two(now.getMinutes())}`;
-    c.fillStyle = "#191919";
-    c.font = '500 22px "IBM Plex Mono", ui-monospace, monospace';
-    c.textBaseline = "alphabetic";
-    c.fillText("VESPER — TRY ON", m, PH - 70);
-    c.textAlign = "right";
-    c.fillText(`AGORA 2026 — ${stamp}`, PW - m, PH - 70);
-    c.fillStyle = "#d39761";
-    c.beginPath();
-    c.arc(PW - m - 6, ly + (vh * ls) / 2, 6, 0, Math.PI * 2);
-    c.fill();
-    return out.toDataURL("image/jpeg", 0.92);
+    return this.canvas.toDataURL("image/jpeg", 0.92);
   }
 }
