@@ -1980,11 +1980,13 @@ html.has-cursor * {
 [data-booth="result"] .booth-done { display: flex !important; }
 [data-booth="idle"] .booth-start, [data-booth="denied"] .booth-start { display: inline-block !important; }
 .booth-shutter {
-  width: 64px; height: 64px; border-radius: 50%; border: 1px solid currentColor;
-  display: grid; place-items: center; transition: transform 0.3s var(--ease, ease);
+  width: 72px; height: 72px; border-radius: 50%; border: 1px solid currentColor;
+  display: grid; place-items: center; color: var(--color-ink);
+  transition: background-color 0.3s ease, color 0.3s ease, scale 0.3s var(--ease, ease);
 }
-.booth-shutter span { width: 48px; height: 48px; border-radius: 50%; background: var(--amber); transition: transform 0.3s ease; }
-.booth-shutter:hover span { transform: scale(0.9); }
+.booth-shutter svg { width: 30px; height: 30px; }
+.booth-shutter:hover { background: var(--color-ink); color: #fff; }
+.booth-shutter:active { scale: 0.94; }
 .booth-shutter:disabled { opacity: 0.4; }
 .booth-count {
   position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
@@ -2044,3 +2046,12 @@ h4,
 .stage :focus:not(:focus-visible) {
   outline: none;
 }
+
+/* The archive strip: small prints, newest on top. */
+.booth-archive { scrollbar-width: none; }
+.booth-archive::-webkit-scrollbar { display: none; }
+.booth-archive img {
+  width: 100%; aspect-ratio: 4 / 5; object-fit: cover; background: #ecebe7;
+  animation: booth-in 0.6s var(--ease, ease) both;
+}
+@keyframes booth-in { from { opacity: 0; translate: 0 -12px; } to { opacity: 1; translate: 0 0; } }

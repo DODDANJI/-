@@ -871,10 +871,13 @@ export default function Experience() {
                 Camera off
               </p>
               <div className="booth-live flex items-center gap-5">
+                {/* The shutter: a camera pictogram in a ring. */}
                 <button data-booth-shoot className="booth-shutter" aria-label="Take a photo">
-                  <span />
+                  <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                    <path d="M4 10.5h6l2.2-3h7.6l2.2 3h6v14H4z" strokeLinejoin="round" />
+                    <circle cx="16" cy="17.2" r="4.6" />
+                  </svg>
                 </button>
-                <span className="text-mute">Take a photo</span>
               </div>
               <div className="booth-done flex gap-6">
                 <a data-booth-save className="u-link" download="vesper-try-on.jpg" href="#">
@@ -890,13 +893,21 @@ export default function Experience() {
               <p className="text-mute">Nothing leaves this screen.</p>
             </div>
           </div>
-          {/* Right: the mirror, then the print. */}
-          <div className="col-start-5 col-span-8 relative booth-stage min-h-0">
+          {/* Middle: the mirror, then the print. */}
+          <div className="col-start-5 col-span-7 relative booth-stage min-h-0">
             <canvas data-booth-canvas className="booth-mirror" />
             <img data-booth-print alt="Your VESPER photo" className="booth-print" />
             <span data-booth-count className="booth-count" aria-hidden="true" />
             <span data-booth-flash className="booth-flash" aria-hidden="true" />
           </div>
+          {/* Right edge: everyone who has tried it on, newest first (kept on this screen only). */}
+          <aside className="col-start-12 col-span-1 flex flex-col min-h-0 t-idx" aria-label="Archive of photos taken here">
+            <p className="flex justify-between">
+              <span>Archive</span>
+              <span data-booth-total className="text-mute">000</span>
+            </p>
+            <div data-booth-archive className="booth-archive mt-3 flex-1 min-h-0 overflow-y-auto flex flex-col gap-2" />
+          </aside>
         </div>
         <div className="absolute inset-x-0 bottom-0 px-[var(--m)] pb-[var(--m)] flex justify-between items-end t-idx">
           <L>© 2026 Kim Doyeon — VESPER</L>

@@ -1959,6 +1959,7 @@ export class Director {
         if (!url) return;
         print.src = url;
         save.href = url;
+        this.archivePhoto(url);
         const d = new Date();
         save.download = `vesper-try-on-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}${String(d.getSeconds()).padStart(2, "0")}.jpg`;
         sec.dataset.booth = "result";
@@ -1972,6 +1973,58 @@ export class Director {
       msg.textContent = TEXT[s];
     });
     this.listen(sec.querySelector<HTMLElement>("[data-booth-start]")!, "click", () => void this.booth?.start());
+    this.renderArchive();
+  }
+
+  /* The booth's archive: small copies of every print, kept in this browser only (newest first). */
+  private static ARCHIVE_KEY = "vesper-booth-archive";
+  private static ARCHIVE_MAX = 60;
+  private archiveList(): string[] {
+    try {
+      const v = JSON.parse(localStorage.getItem(Director.ARCHIVE_KEY) || "[]");
+      return Array.isArray(v) ? v.filter((x) => typeof x === "string" && x.startsWith("data:image/")) : [];
+    } catch {
+      return [];
+    }
+  }
+  private renderArchive() {
+    const box = this.q("[data-booth-archive]");
+    if (!box) return;
+    const list = this.archiveList();
+    box.replaceChildren(
+      ...list.map((src) => {
+        const img = document.createElement("img");
+        img.src = src;
+        img.alt = "";
+        img.draggable = false;
+        return img;
+      }),
+    );
+    const total = this.q("[data-booth-total]");
+    if (total) total.textContent = String(list.length).padStart(3, "0");
+  }
+  /** A small copy of the print joins the archive. */
+  private archivePhoto(url: string) {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = 240;
+      c.height = 300;
+      c.getContext("2d")!.drawImage(img, 0, 0, 240, 300);
+      const thumb = c.toDataURL("image/jpeg", 0.8);
+      let list = [thumb, ...this.archiveList()].slice(0, Director.ARCHIVE_MAX);
+      // If storage is full, keep fewer rather than none.
+      while (list.length) {
+        try {
+          localStorage.setItem(Director.ARCHIVE_KEY, JSON.stringify(list));
+          break;
+        } catch {
+          list = list.slice(0, Math.floor(list.length * 0.7));
+        }
+      }
+      this.renderArchive();
+    };
+    img.src = url;
   }
 
   private bind() {
