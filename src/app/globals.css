@@ -538,7 +538,6 @@ button {
   left: 0;
   top: 0;
   border-radius: 999px;
-  will-change: transform;
 }
 /* The dot sits on the pointer. */
 .cursor-dot {
@@ -2035,4 +2034,13 @@ h4,
 .t-about-en {
   line-height: 1.7;
   letter-spacing: 0.002em;
+}
+
+/* Exhibition: clicks and double-clicks never leave a text-selection box on the page. */
+.stage {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.stage :focus:not(:focus-visible) {
+  outline: none;
 }

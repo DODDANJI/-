@@ -2138,7 +2138,9 @@ export class Director {
   }
 
   private edges(el: HTMLElement) {
-    const scrollable = el.scrollHeight > el.clientHeight + 2;
+    // A few pixels of overflow (font rounding on another screen) is not a scroller: it would
+    // hold the wheel at an edge it can never quite reach.
+    const scrollable = el.scrollHeight > el.clientHeight + 24;
     return {
       top: !scrollable || el.scrollTop <= 1,
       bottom: !scrollable || el.scrollTop + el.clientHeight >= el.scrollHeight - 2,
@@ -2150,7 +2152,7 @@ export class Director {
     const dir = Math.sign(e.deltaY);
     if (!dir) return;
     const { top, bottom } = this.edges(el);
-    const scrollable = el.scrollHeight > el.clientHeight + 2;
+    const scrollable = el.scrollHeight > el.clientHeight + 24;
     const atEdge = (dir > 0 && bottom) || (dir < 0 && top);
     if (!atEdge) {
       this.edge = { armed: false, acc: 0, dir: 0 };

@@ -372,7 +372,7 @@ export default function Experience() {
             <path d="M0 2Q50 -0.4 100 2Q50 4.4 0 2Z" fill="currentColor" />
           </svg>
 
-          <div data-scroll className="min-h-0 overflow-y-auto mt-[4svh] md:mt-[7svh] w-full flex flex-col items-center gap-[3.2svh] md:gap-[var(--about-gap)] text-center text-white/70">
+          <div data-scroll className="min-h-0 overflow-y-auto md:overflow-hidden mt-[4svh] md:mt-[7svh] w-full flex flex-col items-center gap-[3.2svh] md:gap-[var(--about-gap)] text-center text-white/70">
             <L className="max-w-[34rem] md:max-w-[62vw] t-about-ko">
               <p lang="ko">VESPER는 유려한 곡선과 정교한 금속 구조가 조화를 이루는 퓨처리스틱 아이웨어 브랜드이다. 얼굴의 윤곽을 따라 흐르는 실버 메탈 프레임과 무한한 연결을 상징하는 인피니티 힌지를 통해 독창적인 실루엣을 완성했다. 은은한 그라데이션 렌즈와 서로 다른 소재의 대비는 미래적인 감각에 우아함을 더하며, 기능을 넘어 하나의 조형적 오브제로서 새로운 아이웨어의 가능성을 제안한다.</p>
             </L>

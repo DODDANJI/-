@@ -37,6 +37,102 @@ type Layer = {
   rig: import("three").Group;
 };
 
+/** Canvas textures: brushed metal (roughness and bump) and tortoiseshell. */
+function makeTextures(T: Three) {
+  const brushed = document.createElement("canvas");
+  brushed.width = brushed.height = 512;
+  const b = brushed.getContext("2d")!;
+  b.fillStyle = "#7a7a7a";
+  b.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 2600; i++) {
+    const y = Math.random() * 512;
+    const g = 90 + Math.random() * 90;
+    b.strokeStyle = `rgba(${g},${g},${g},${0.25 + Math.random() * 0.35})`;
+    b.lineWidth = Math.random() * 1.4;
+    b.beginPath();
+    const x = Math.random() * 512;
+    b.moveTo(x - 160, y);
+    b.lineTo(x + 160, y + (Math.random() - 0.5) * 2);
+    b.stroke();
+  }
+  const tort = document.createElement("canvas");
+  tort.width = tort.height = 512;
+  const t = tort.getContext("2d")!;
+  const base = t.createLinearGradient(0, 0, 512, 512);
+  base.addColorStop(0, "#c9852f");
+  base.addColorStop(1, "#a8601c");
+  t.fillStyle = base;
+  t.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 140; i++) {
+    const x = Math.random() * 512;
+    const y = Math.random() * 512;
+    const r = 8 + Math.random() * 46;
+    const g = t.createRadialGradient(x, y, 0, x, y, r);
+    const dark = Math.random() < 0.6;
+    g.addColorStop(0, dark ? "rgba(52,22,8,0.85)" : "rgba(236,170,80,0.55)");
+    g.addColorStop(1, "rgba(52,22,8,0)");
+    t.fillStyle = g;
+    t.beginPath();
+    t.ellipse(x, y, r * (1.6 + Math.random()), r, Math.random() * Math.PI, 0, Math.PI * 2);
+    t.fill();
+  }
+  const mk = (c: HTMLCanvasElement, srgb: boolean) => {
+    const x = new T.CanvasTexture(c);
+    x.wrapS = x.wrapT = T.RepeatWrapping;
+    if (srgb) x.colorSpace = T.SRGBColorSpace;
+    return x;
+  };
+  return { brushed: mk(brushed, false), tortoise: mk(tort, true) };
+}
+
+/** UVs by box projection (the scan has none): each face takes the plane it faces most. */
+function boxUV(T: Three, g: import("three").BufferGeometry, k: number) {
+  const src = g.index ? g.toNonIndexed() : g;
+  if (src !== g) {
+    g.copy(src);
+  }
+  g.computeVertexNormals();
+  const p = g.getAttribute("position");
+  const n = g.getAttribute("normal");
+  const uv = new Float32Array(p.count * 2);
+  for (let i = 0; i < p.count; i += 3) {
+    const nx = Math.abs(n.getX(i) + n.getX(i + 1) + n.getX(i + 2));
+    const ny = Math.abs(n.getY(i) + n.getY(i + 1) + n.getY(i + 2));
+    const nz = Math.abs(n.getZ(i) + n.getZ(i + 1) + n.getZ(i + 2));
+    for (let j = i; j < i + 3; j++) {
+      const [u, v] = nx >= ny && nx >= nz ? [p.getZ(j), p.getY(j)] : ny >= nz ? [p.getX(j), p.getZ(j)] : [p.getX(j), p.getY(j)];
+      uv[j * 2] = u * k;
+      uv[j * 2 + 1] = v * k * 6; // brushed lines run along the frame
+    }
+  }
+  g.setAttribute("uv", new T.BufferAttribute(uv, 2));
+}
+
+/** Two material groups: metal (0) and the tortoiseshell temple tips (1), behind the hinges. */
+function splitTemples(T: Three, g: import("three").BufferGeometry) {
+  const p = g.getAttribute("position");
+  const metal: number[] = [];
+  const shell: number[] = [];
+  for (let i = 0; i < p.count; i += 3) {
+    const z = (p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2)) / 3;
+    const x = Math.abs((p.getX(i) + p.getX(i + 1) + p.getX(i + 2)) / 3);
+    (z < -0.03 && x > 0.05 ? shell : metal).push(i, i + 1, i + 2);
+  }
+  // Reorder the triangles so each material is one contiguous group.
+  const order = [...metal, ...shell];
+  for (const name of Object.keys(g.attributes)) {
+    const a = g.getAttribute(name);
+    const out = new Float32Array(order.length * a.itemSize);
+    order.forEach((v, k) => {
+      for (let c = 0; c < a.itemSize; c++) out[k * a.itemSize + c] = a.array[v * a.itemSize + c] as number;
+    });
+    g.setAttribute(name, new T.BufferAttribute(out, a.itemSize));
+  }
+  g.clearGroups();
+  g.addGroup(0, metal.length, 0);
+  g.addGroup(metal.length, shell.length, 1);
+}
+
 let layerP: Promise<Layer | null> | null = null;
 /** The WebGL layer with the frame loaded, or null when it cannot be had. */
 function loadLayer(): Promise<Layer | null> {
@@ -63,6 +159,7 @@ function loadLayer(): Promise<Layer | null> {
       loader.setMeshoptDecoder(MeshoptDecoder);
       const gltf = await loader.loadAsync(`${BASE}glasses.glb`);
       const model = gltf.scene;
+      const tex = makeTextures(T);
       model.traverse((o) => {
         const mesh = o as import("three").Mesh;
         if (!mesh.isMesh) return;
@@ -80,11 +177,16 @@ function loadLayer(): Promise<Layer | null> {
           mesh.material = new T.MeshPhysicalMaterial({ vertexColors: true, transparent: true, roughness: 0.05, metalness: 0, clearcoat: 1, depthWrite: false, side: T.DoubleSide });
           mesh.renderOrder = 2;
         } else if (name.includes("pad")) {
-          mesh.material = new T.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.45, roughness: 0.3, depthWrite: false });
+          mesh.material = new T.MeshPhysicalMaterial({ color: 0xf2ece6, transparent: true, opacity: 0.22, roughness: 0.2, depthWrite: false });
           mesh.renderOrder = 2;
         } else {
-          // Champagne silver, as in the product photographs.
-          mesh.material = new T.MeshPhysicalMaterial({ color: 0xead8c4, metalness: 1, roughness: 0.16, envMapIntensity: 1.7, clearcoat: 0.6, clearcoatRoughness: 0.1 });
+          // Champagne silver, brushed along the frame; the temples' tips are tortoiseshell acetate.
+          boxUV(T, mesh.geometry, 90);
+          splitTemples(T, mesh.geometry);
+          mesh.material = [
+            new T.MeshPhysicalMaterial({ color: 0xead8c4, metalness: 1, roughness: 0.2, roughnessMap: tex.brushed, bumpMap: tex.brushed, bumpScale: 0.4, envMapIntensity: 1.7, clearcoat: 0.5, clearcoatRoughness: 0.12 }),
+            new T.MeshPhysicalMaterial({ map: tex.tortoise, metalness: 0, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.1 }),
+          ];
           mesh.renderOrder = 1;
         }
       });
@@ -270,7 +372,7 @@ export class Booth {
     const { T, renderer, scene, camera, rig } = this.layer!;
     // Size from the eyes (pupil distance ≈ lens-centre distance), place at the eyes' midpoint.
     const eyeGap = (p.w * (LENS_R - LENS_L)) / 1.04;
-    const s = (eyeGap / LENS_GAP_M) * 1.04;
+    const s = (eyeGap / LENS_GAP_M) * 1.16; // a touch larger than life reads better on screen
     rig.position.set(p.x, -p.y, 0);
     rig.scale.setScalar(s);
     if (p.m) {
