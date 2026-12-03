@@ -910,11 +910,6 @@ export default function Experience() {
             <canvas data-booth-canvas className="booth-mirror" />
             <img data-booth-print alt="Your VESPER photo" className="booth-print" />
             <span data-booth-count className="booth-count" aria-hidden="true" />
-            {/* Download: a QR to the photo (a temporary link, about an hour). */}
-            <div data-booth-qr data-state="wait" className="booth-qr t-cap">
-              <img data-booth-qr-img alt="QR code to download this photo" />
-              <p data-booth-qr-text>Preparing QR…</p>
-            </div>
           </div>
           {/* Right edge: everyone who has tried it on, newest first (kept on this screen only). */}
           <aside className="col-start-12 col-span-1 flex flex-col min-h-0 t-idx" aria-label="Archive of photos taken here">

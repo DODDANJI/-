@@ -1,15 +1,13 @@
 /**
  * The photobooth's archive, kept in this browser only (IndexedDB): every photo taken at
  * the booth, full size for viewing and a small copy for the strip, newest first.
- * For the download QR, a photo is uploaded to tmpfiles.org (a free host that deletes
- * files after about an hour) and the link is remembered with the photo while it lasts.
+ * Nothing is uploaded anywhere.
  */
-export type BoothPhoto = { id: number; ts: number; full: string; thumb: string; url?: string; urlAt?: number };
+export type BoothPhoto = { id: number; ts: number; full: string; thumb: string };
 
 const DB = "vesper-booth";
 const STORE = "photos";
 const MAX = 200;
-const LINK_LIFE = 55 * 60 * 1000;
 
 function open(): Promise<IDBDatabase> {
   return new Promise((res, rej) => {
@@ -55,42 +53,6 @@ export async function addPhoto(full: string, thumb: string): Promise<number | un
     return undefined;
   }
 }
-async function savePhoto(p: BoothPhoto) {
-  try {
-    await run("readwrite", (s) => s.put(p));
-  } catch {
-    /* the link just won't be remembered */
-  }
-}
-
-/** A download link for the photo (uploaded on demand, reused while it lasts), or null. */
-export async function linkFor(p: BoothPhoto): Promise<string | null> {
-  if (p.url && p.urlAt && Date.now() - p.urlAt < LINK_LIFE) return p.url;
-  try {
-    const blob = await (await fetch(p.full)).blob();
-    const form = new FormData();
-    form.append("file", blob, `vesper-try-on-${p.id}.jpg`);
-    const r = await fetch("https://tmpfiles.org/api/v1/upload", { method: "POST", body: form });
-    const j = await r.json();
-    const page: string | undefined = j?.data?.url;
-    if (!page || !/^https?:\/\/tmpfiles\.org\//.test(page)) return null;
-    // The page link shows a preview; the /dl/ link is the file itself.
-    const url = page.replace(/^http:/, "https:").replace("tmpfiles.org/", "tmpfiles.org/dl/");
-    p.url = url;
-    p.urlAt = Date.now();
-    if (p.id) await savePhoto(p);
-    return url;
-  } catch {
-    return null;
-  }
-}
-
-/** Remembers a download link found for a photo before it was stored. */
-export async function rememberLink(id: number, url: string, at: number) {
-  const p = await getPhoto(id);
-  if (p) await savePhoto({ ...p, url, urlAt: at });
-}
-
 /** Photos the strip held before the archive moved to IndexedDB (small copies only). */
 export async function migrateOld(key: string) {
   try {

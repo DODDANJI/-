@@ -2079,12 +2079,3 @@ h4,
   100% { transform: translateY(0); opacity: 0; }
 }
 
-/* The download QR, at the photo's lower right while a photo is shown. */
-.booth-qr {
-  position: absolute; right: 16px; bottom: 16px; width: 148px; padding: 10px 10px 8px;
-  background: #fff; color: var(--color-ink); display: none; flex-direction: column; gap: 6px;
-  text-align: center;
-}
-.booth-qr img { width: 100%; aspect-ratio: 1; image-rendering: pixelated; background: #f2f2f2; }
-.booth-qr[data-state="off"] img { display: none; }
-[data-booth="result"] .booth-qr { display: flex; }
