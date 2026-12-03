@@ -2048,6 +2048,8 @@ h4,
 /* The archive strip: small prints, newest on top. */
 .booth-archive { scrollbar-width: none; }
 .booth-archive::-webkit-scrollbar { display: none; }
+.booth-archive button { display: block; width: 100%; cursor: pointer; }
+.booth-archive button:hover img { opacity: 0.75; }
 .booth-archive img {
   width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #ecebe7;
   animation: booth-in 0.6s var(--ease, ease) both;
@@ -2076,3 +2078,13 @@ h4,
   70% { transform: translateY(6px); opacity: 0; }
   100% { transform: translateY(0); opacity: 0; }
 }
+
+/* The download QR, at the photo's lower right while a photo is shown. */
+.booth-qr {
+  position: absolute; right: 16px; bottom: 16px; width: 148px; padding: 10px 10px 8px;
+  background: #fff; color: var(--color-ink); display: none; flex-direction: column; gap: 6px;
+  text-align: center;
+}
+.booth-qr img { width: 100%; aspect-ratio: 1; image-rendering: pixelated; background: #f2f2f2; }
+.booth-qr[data-state="off"] img { display: none; }
+[data-booth="result"] .booth-qr { display: flex; }

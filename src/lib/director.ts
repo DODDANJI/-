@@ -18,6 +18,8 @@ import { Observer } from "gsap/Observer";
 import { CustomEase } from "gsap/CustomEase";
 import { LOGO_RATIO } from "./logo";
 import { Booth, type BoothState } from "./tryon";
+import { addPhoto, getPhoto, linkFor, listPhotos, migrateOld, rememberLink, type BoothPhoto } from "./boothStore";
+import qrcode from "qrcode-generator";
 import { ARCHIVE_ORDER, CAMPAIGN, CATEGORY_LABEL, HANDOFF_TILE, MEDIA_BY_ID, SCENES, WORLD_LABEL, ratio, src, type Category, type World } from "./media";
 
 gsap.registerPlugin(Flip, Observer, CustomEase);
@@ -1965,8 +1967,13 @@ export class Director {
     });
     const shoot = sec.querySelector<HTMLButtonElement>("[data-booth-shoot]")!;
     const count = sec.querySelector<HTMLElement>("[data-booth-count]")!;
-    const print = sec.querySelector<HTMLImageElement>("[data-booth-print]")!;
-    const save = sec.querySelector<HTMLAnchorElement>("[data-booth-save]")!;
+    const back = () => {
+      clearTimeout(this.boothBack);
+      const st = this.booth?.state ?? "idle";
+      sec.dataset.booth = st;
+      msg.textContent = TEXT[st];
+    };
+    this.boothBackTo = back;
     this.listen(shoot, "click", () => {
       if (this.shooting || !this.booth) return;
       this.shooting = true;
@@ -1985,88 +1992,121 @@ export class Director {
         const url = this.booth?.capture();
         count.textContent = "";
         if (!url) return;
-        print.src = url;
-        save.href = url;
-        this.archivePhoto(url);
-        const d = new Date();
-        save.download = `vesper-try-on-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}-${String(d.getHours()).padStart(2, "0")}${String(d.getMinutes()).padStart(2, "0")}${String(d.getSeconds()).padStart(2, "0")}.jpg`;
-        sec.dataset.booth = "result";
-        msg.textContent = "Your photo — save it. Back to the mirror in 5 s.";
+        // Five seconds on the photo (fifteen once its download QR is up), then the mirror again.
+        void this.keepPhoto(url); // first, so the view below waits for the stored photo
+        void this.showPhoto({ id: 0, ts: Date.now(), full: url, thumb: url }, 5000, "Your photo — scan the QR to download.");
       }, [], 3);
-      // Five seconds on the photo, then back to the mirror for the next person.
-      tl.call(() => {
-        clearTimeout(this.boothBack);
-        this.boothBack = window.setTimeout(() => {
-          if (sec.dataset.booth !== "result") return;
-          const st = this.booth?.state ?? "idle";
-          sec.dataset.booth = st;
-          msg.textContent = TEXT[st];
-        }, 5000);
-      }, [], 3.05);
     });
-    this.listen(sec.querySelector<HTMLElement>("[data-booth-retake]")!, "click", () => {
-      clearTimeout(this.boothBack);
-      const s = this.booth?.state ?? "idle";
-      sec.dataset.booth = s;
-      msg.textContent = TEXT[s];
-    });
+    this.listen(sec.querySelector<HTMLElement>("[data-booth-retake]")!, "click", back);
     this.listen(sec.querySelector<HTMLElement>("[data-booth-start]")!, "click", () => void this.booth?.start());
-    this.renderArchive();
+    // A photo in the archive opens large, with its download QR.
+    const box = this.q("[data-booth-archive]");
+    this.listen(box, "click", (e: MouseEvent) => {
+      const b = (e.target as Element).closest<HTMLElement>("[data-photo]");
+      if (!b) return;
+      void getPhoto(Number(b.dataset.photo)).then((p) => p && this.showPhoto(p, 15000, "From the archive — scan the QR to download."));
+    });
+    void migrateOld("vesper-booth-archive").then(() => this.renderArchive());
   }
 
-  /* The booth's archive: small copies of every print, kept in this browser only (newest first). */
-  private static ARCHIVE_KEY = "vesper-booth-archive";
-  private static ARCHIVE_MAX = 60;
-  private archiveList(): string[] {
-    try {
-      const v = JSON.parse(localStorage.getItem(Director.ARCHIVE_KEY) || "[]");
-      return Array.isArray(v) ? v.filter((x) => typeof x === "string" && x.startsWith("data:image/")) : [];
-    } catch {
-      return [];
+  /* ---------------------------------------------------------------- */
+  /* The booth's archive and photo view                                */
+  /* ---------------------------------------------------------------- */
+
+  private boothBackTo: () => void = () => {};
+  private shown = 0; // the photo on view (a token, so a late QR never lands on the next photo)
+
+  /** Shows a photo in the stage with Save and its download QR; back to the mirror after `hold`. */
+  private async showPhoto(p: BoothPhoto, hold: number, text: string) {
+    const sec = this.sceneEl(S_TRYON);
+    const token = ++this.shown;
+    const print = sec.querySelector<HTMLImageElement>("[data-booth-print]")!;
+    const save = sec.querySelector<HTMLAnchorElement>("[data-booth-save]")!;
+    const qr = sec.querySelector<HTMLElement>("[data-booth-qr]")!;
+    const qrImg = sec.querySelector<HTMLImageElement>("[data-booth-qr-img]")!;
+    const qrText = sec.querySelector<HTMLElement>("[data-booth-qr-text]")!;
+    print.src = p.full;
+    save.href = p.full;
+    const d = new Date(p.ts);
+    const two = (n: number) => String(n).padStart(2, "0");
+    save.download = `vesper-try-on-${d.getFullYear()}${two(d.getMonth() + 1)}${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}.jpg`;
+    sec.dataset.booth = "result";
+    this.q("[data-booth-msg]").textContent = text;
+    qr.dataset.state = "wait";
+    qrImg.removeAttribute("src");
+    qrText.textContent = "Preparing QR…";
+    const arm = (ms: number) => {
+      clearTimeout(this.boothBack);
+      this.boothBack = window.setTimeout(() => {
+        if (sec.dataset.booth === "result" && this.shown === token) this.boothBackTo();
+      }, ms);
+    };
+    arm(hold);
+    // A fresh photo uploads at once; the link joins its stored copy once that exists.
+    const stored = p.id ? null : this.pendingPhoto;
+    const url = await linkFor(p);
+    if (url && stored) void stored.then((ph) => ph && rememberLink(ph.id, url, p.urlAt ?? Date.now()));
+    if (this.shown !== token || sec.dataset.booth !== "result") return;
+    if (!url) {
+      qr.dataset.state = "off";
+      qrText.textContent = "QR unavailable — use Save photo.";
+      return;
     }
+    const code = qrcode(0, "M");
+    code.addData(url);
+    code.make();
+    qrImg.src = code.createDataURL(5, 2);
+    qr.dataset.state = "on";
+    qrText.textContent = "Scan to download · 1 h";
+    arm(Math.max(hold, 15000)); // time to scan
   }
-  private renderArchive() {
+
+  /** Stores a new photo (full size and a small copy) and refreshes the strip. */
+  private pendingPhoto: Promise<BoothPhoto | undefined> = Promise.resolve(undefined);
+  private keepPhoto(url: string) {
+    this.pendingPhoto = new Promise<BoothPhoto | undefined>((res) => {
+      const img = new Image();
+      img.onload = async () => {
+        const c = document.createElement("canvas");
+        c.width = 320;
+        c.height = 240;
+        const k = Math.max(320 / img.width, 240 / img.height);
+        const w = 320 / k;
+        const h = 240 / k;
+        c.getContext("2d")!.drawImage(img, (img.width - w) / 2, (img.height - h) / 2, w, h, 0, 0, 320, 240);
+        const thumb = c.toDataURL("image/jpeg", 0.8);
+        const id = await addPhoto(url, thumb);
+        await this.renderArchive();
+        res(id ? await getPhoto(id) : undefined);
+      };
+      img.onerror = () => res(undefined);
+      img.src = url;
+    });
+    return this.pendingPhoto;
+  }
+
+  /** The strip: everyone who has tried it on, newest first; the wheel scrolls back through it. */
+  private async renderArchive() {
     const box = this.q("[data-booth-archive]");
     if (!box) return;
-    const list = this.archiveList();
+    const list = await listPhotos();
     box.replaceChildren(
-      ...list.map((src) => {
+      ...list.map((ph) => {
+        const b = document.createElement("button");
+        b.dataset.photo = String(ph.id);
+        b.setAttribute("aria-label", `Photo ${new Date(ph.ts).toLocaleString()}`);
         const img = document.createElement("img");
-        img.src = src;
+        img.src = ph.thumb;
         img.alt = "";
         img.draggable = false;
-        return img;
+        b.append(img);
+        return b;
       }),
     );
     const total = this.q("[data-booth-total]");
     if (total) total.textContent = String(list.length).padStart(3, "0");
   }
-  /** A small copy of the print joins the archive. */
-  private archivePhoto(url: string) {
-    const img = new Image();
-    img.onload = () => {
-      const c = document.createElement("canvas");
-      c.width = 320;
-      c.height = 240;
-      const k = Math.max(320 / img.width, 240 / img.height);
-      const w = 320 / k;
-      const h = 240 / k;
-      c.getContext("2d")!.drawImage(img, (img.width - w) / 2, (img.height - h) / 2, w, h, 0, 0, 320, 240);
-      const thumb = c.toDataURL("image/jpeg", 0.8);
-      let list = [thumb, ...this.archiveList()].slice(0, Director.ARCHIVE_MAX);
-      // If storage is full, keep fewer rather than none.
-      while (list.length) {
-        try {
-          localStorage.setItem(Director.ARCHIVE_KEY, JSON.stringify(list));
-          break;
-        } catch {
-          list = list.slice(0, Math.floor(list.length * 0.7));
-        }
-      }
-      this.renderArchive();
-    };
-    img.src = url;
-  }
+
 
   private bind() {
     this.bindBooth();
@@ -2096,7 +2136,7 @@ export class Director {
       tolerance: 12,
       lockAxis: true,
       preventDefault: true,
-      ignore: "[data-scroll], [data-focus], [data-lb], [data-canvas]",
+      ignore: "[data-scroll], [data-focus], [data-lb], [data-canvas], [data-booth-archive]",
       onPress: () => {
         // A touch that starts at a reel end may change scene; one that arrives there may not.
         if (!this.isCampaign()) return;
